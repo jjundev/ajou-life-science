@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>융모와 두 흡수 경로 3D</title>
+<!-- 생성 파일: .assets/자료_인터렉티브_01_융모와_두_흡수_경로/Main.dc.html을 고친 뒤 bio-interactive/scripts/build.cjs로 다시 만드세요. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+body{margin:0}
+.app{--radius:8px;--tap:48px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--dur:220ms;--dur-exit:150ms;--ease-out:cubic-bezier(.2,.8,.2,1);--scrim:rgba(0,0,0,.4);
+  position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;box-sizing:border-box;
+  background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sans-serif;font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.app *,.app *::before,.app *::after{box-sizing:border-box}
+.app button{font-family:inherit;color:inherit}
+.app :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+
+.topbar{display:flex;align-items:center;gap:var(--s2);min-height:56px;padding:var(--s2) var(--s3);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:17px;font-weight:700;white-space:nowrap}
+.text-btn{flex:none;min-height:44px;min-width:44px;padding:0 var(--s3);border:0;border-radius:var(--radius);background:transparent;color:var(--ink);font:600 14px/1 'Pretendard',system-ui,sans-serif;cursor:pointer}
+.panel-toggle{display:inline-flex;align-items:center;gap:var(--s1);padding:0 var(--s2)}
+.panel-toggle svg,.theme-toggle svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel-toggle .strip{fill:transparent;stroke:none;transition:fill 150ms ease-out}
+.panel-toggle[aria-expanded="true"]{color:var(--accent-ink)}
+.panel-toggle[aria-expanded="true"] .strip{fill:currentColor}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;padding:0}
+.seg{flex:none;display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:var(--radius)}
+.seg button{min-height:40px;padding:0 var(--s3);border:0;border-radius:6px;background:transparent;color:var(--ink-2);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--btn-bg);color:var(--on-btn)}
+
+.layout{display:grid;grid-template-columns:auto minmax(320px,1fr) auto;min-height:0}
+.panel{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--bg);color:var(--ink)}
+.panel-left{grid-column:1;width:clamp(260px,20vw,320px);border-right:1px solid var(--line)}
+.panel-right{grid-column:3;width:clamp(320px,24vw,400px);border-left:1px solid var(--line)}
+.panel-inner{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--s4) var(--s4) var(--s6)}
+.panel-inner::-webkit-scrollbar{width:8px}
+.panel-inner::-webkit-scrollbar-track{background:transparent}
+.panel-inner::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:8px;border:2px solid var(--bg)}
+.panel-inner::-webkit-scrollbar-thumb:hover{background:var(--scroll-hover)}
+@supports (scrollbar-color:auto){.panel-inner{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}}
+.panel-head{display:flex;align-items:center;gap:var(--s2);min-height:44px;margin-bottom:var(--s2)}
+.panel-head h2{flex:1 1 0;min-width:0;margin:0;font-size:22px;line-height:1.4}
+.stage{grid-column:2;position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--bg)}
+.scrim{display:none}
+.panel-resize{display:none}
+
+.sec{margin-top:var(--s5);padding-top:var(--s5);border-top:1px solid var(--line)}
+.panel-head + .sec,.panel-head + div > .sec:first-child{margin-top:0;padding-top:0;border-top:0}
+.sec-title{display:block;margin:0 0 var(--s3);font-size:19px;font-weight:700;line-height:1.4;letter-spacing:-0.01em}
+.sub{margin:var(--s3) 0 0;font-size:14px;line-height:1.6;color:var(--ink-2)}
+
+.opt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.btn{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:var(--tap);padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;line-height:1.3;text-align:left;cursor:pointer}
+.btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink)}
+.btn .box{flex:none;width:12px;height:12px;border-radius:3px;border:1.5px solid currentColor}
+.btn[aria-pressed="true"] .box{background:currentColor}
+.steps{display:flex;flex-direction:column;gap:var(--s2)}
+.steps .btn{padding:var(--s2) var(--s3);gap:var(--s3)}
+.step-num{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid;font-size:12px;font-weight:700;color:var(--ink)}
+.step-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.step-txt b{font-size:15px;font-weight:700}
+.step-txt span{font-size:13px;font-weight:500;color:var(--ink-2)}
+.detail{margin-top:var(--s3);padding:var(--s4);border-radius:var(--radius);background:var(--surface);font-size:15px;line-height:1.7}
+
+
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{padding:var(--s3);border-radius:var(--radius);background:var(--surface)}
+.tile b{display:block;font-size:20px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.events{display:flex;flex-direction:column;gap:var(--s2)}
+.event{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.6}
+.dot{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2) var(--s3);font-size:13px;color:var(--ink-2)}
+.legend div{display:flex;align-items:center;gap:var(--s2)}
+.sw{flex:none;width:16px;height:6px;border-radius:3px}
+.sw.ball{width:12px;height:12px;border-radius:50%}
+.sec.warn{border-top:0;padding:var(--s4);border-radius:var(--radius);background:var(--surface);font-size:15px;line-height:1.7}
+.warn .sec-title{color:var(--warn);font-size:17px}
+.mistake{margin-top:var(--s3)}
+.mistake b{display:block;font-weight:700}
+.mistake span{color:var(--ink-2)}
+
+.canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.canvas.is-fixed{cursor:default}
+.view-btns{position:absolute;top:var(--s3);right:var(--s3);display:flex;gap:6px}
+.icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);cursor:pointer}
+.icon-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink)}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.float{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.hover-card{position:absolute;left:var(--s3);bottom:var(--s3);display:flex;flex-direction:column;gap:2px;padding:var(--s3) var(--s4);pointer-events:none}
+.hover-card .k{font-size:13px;color:var(--ink-2)}
+.hover-card .v{font-size:18px;font-weight:700}
+.playbar{position:absolute;left:var(--s3);right:var(--s3);bottom:var(--s3);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3)}
+.play{flex:none;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--radius);background:var(--btn-bg);color:var(--on-btn) !important;cursor:pointer}
+.play svg{width:18px;height:18px;fill:currentColor}
+.scrub{flex:1 1 200px;min-width:160px;display:flex;flex-direction:column;gap:2px}
+.scrub span{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.scrub input{width:100%;height:24px;margin:0;accent-color:var(--accent)}
+.speeds{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:var(--radius)}
+.speeds button{min-width:48px;height:40px;padding:0 var(--s2);border:0;border-radius:6px;background:transparent;color:var(--ink-2);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+.speeds button[aria-pressed="true"]{background:var(--btn-bg);color:var(--on-btn)}
+
+@media (hover:hover){.btn:hover,.icon-btn:hover{background:var(--surface)}.text-btn:hover{background:var(--surface)}}
+@media (min-width:1024px){
+  .panel-head{display:none}
+  .layout{--pl:var(--pl-user,clamp(260px,20vw,320px));--pr:var(--pr-user,clamp(320px,24vw,400px))}
+  .panel{width:0;border-width:0;visibility:hidden;transition:width var(--dur-exit) ease-in,visibility 0s linear var(--dur-exit)}
+  .panel-left.is-open{width:var(--pl)}
+  .panel-right.is-open{width:var(--pr)}
+  .panel.is-open{visibility:visible;border-width:1px;transition:width var(--dur) var(--ease-out)}
+  .panel-left .panel-inner{width:var(--pl)}
+  .panel-right .panel-inner{width:var(--pr);align-self:flex-end}
+  .layout.is-resizing .panel{transition:none}
+  .layout.is-resizing{cursor:col-resize;user-select:none}
+  .panel-resize{display:block;position:absolute;top:0;bottom:0;z-index:2;width:12px;padding:0;border:0;background:transparent;cursor:col-resize;touch-action:none}
+  .panel-left .panel-resize{right:0}
+  .panel-right .panel-resize{left:0}
+  .panel-resize::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;transition:opacity 150ms ease-out}
+  .panel-left .panel-resize::after{right:0}
+  .panel-right .panel-resize::after{left:0}
+  .panel-resize:focus-visible{outline:none}
+  .panel-resize:focus-visible::after,.is-resizing .panel-resize:active::after{opacity:1}
+  @media (hover:hover){.panel-resize:hover::after{opacity:1}}
+}
+@media (max-width: 1023.98px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .stage{grid-column:1}
+  .panel{position:fixed;top:0;bottom:0;z-index:40;visibility:hidden;transition:transform var(--dur-exit) ease-in,visibility 0s linear var(--dur-exit)}
+  .panel-left{left:0;width:min(304px,88vw);transform:translateX(-100%)}
+  .panel-right{right:0;width:min(360px,88vw);transform:translateX(100%)}
+  .panel.is-open{visibility:visible;transform:none;transition:transform var(--dur) var(--ease-out)}
+  .panel-inner{padding-top:calc(var(--s3) + env(safe-area-inset-top));padding-bottom:calc(var(--s6) + env(safe-area-inset-bottom))}
+  .scrim{display:block;position:fixed;inset:0;z-index:35;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity var(--dur-exit) ease-in,visibility 0s linear var(--dur-exit)}
+  .scrim.is-on{opacity:1;visibility:visible;transition:opacity var(--dur) var(--ease-out)}
+}
+@media (max-width:640px){.brand{display:none}.topbar{justify-content:space-between}}
+@media (max-width:480px){.panel-toggle span{display:none}.seg button{padding:0 var(--s2)}}
+@media (prefers-reduced-motion:reduce){.panel,.panel.is-open,.scrim,.scrim.is-on,.panel-toggle .strip,.panel-resize::after{transition:none}}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div class="app" onKeyDown="{{onKey}}" style="--bg: {{th.bg}}; --surface: {{th.surface}}; --ink: {{th.ink}}; --ink-2: {{th.ink2}}; --line: {{th.line}}; --accent: {{th.accent}}; --accent-ink: {{th.accentInk}}; --btn-bg: {{th.btnBg}}; --on-btn: {{th.onBtn}}; --warn: {{th.warn}}; --prof: {{th.prof}}; --supp: {{th.supp}}; --danger: {{th.danger}}; --scroll: {{th.scroll}}; --scroll-hover: {{th.scrollHover}}">
+<header class="topbar">
+<button class="text-btn panel-toggle" type="button" aria-label="조작 패널" aria-expanded="{{leftExpanded}}" onClick="{{toggleLeft}}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"></rect><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path></svg><span>조작</span></button>
+<strong class="brand">융모와 두 흡수 경로 3D</strong>
+<sc-if value="{{hasModes}}" hint-placeholder-val="{{ true }}">
+<div class="seg" role="group" aria-label="보기 선택">
+<sc-for list="{{modes}}" as="md" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{md.pressed}}" onClick="{{md.pick}}">{{md.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<button class="text-btn theme-toggle" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+</button>
+<button class="text-btn panel-toggle" type="button" aria-label="설명 패널" aria-expanded="{{rightExpanded}}" onClick="{{toggleRight}}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"></rect><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M15 4v16"></path></svg><span>설명</span></button>
+</header>
+
+<div class="layout {{layoutCls}}" style="{{layoutStyle}}">
+<aside class="panel panel-left {{leftCls}}" aria-label="조작">
+<div class="panel-resize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="220" aria-valuemax="480" aria-valuenow="{{leftWNow}}" ref="{{leftHandleRef}}"></div>
+<div class="panel-inner">
+<div class="panel-head"><h2>조작</h2><button class="text-btn" type="button" onClick="{{closePanels}}">닫기</button></div>
+
+<sc-if value="{{hasToggles}}" hint-placeholder-val="{{ true }}">
+<div class="sec">
+<h3 class="sec-title">보기 옵션</h3>
+<div class="opt">
+<sc-for list="{{toggles}}" as="t" hint-placeholder-count="2">
+<button class="btn" type="button" aria-pressed="{{t.pressed}}" onClick="{{t.toggle}}"><span class="box" aria-hidden="true"></span>{{t.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- SLOT:left -->
+<sc-if value="{{is.struct}}" hint-placeholder-val="{{ true }}">
+<div class="sec">
+<h3 class="sec-title">부위 강조</h3>
+<div class="opt">
+<sc-for list="{{partFilters}}" as="pf" hint-placeholder-count="4">
+<button class="btn" type="button" aria-pressed="{{pf.pressed}}" onClick="{{pf.pick}}"><span class="box" aria-hidden="true"></span>{{pf.label}}</button>
+</sc-for>
+</div>
+<div class="detail" aria-live="polite">{{partNote}}</div>
+</div>
+</sc-if>
+<sc-if value="{{is.absorb}}" hint-placeholder-val="{{ false }}">
+<div class="sec">
+<h3 class="sec-title">경로 강조</h3>
+<div class="steps">
+<sc-for list="{{pathFilters}}" as="rt" hint-placeholder-count="3">
+<button class="btn" type="button" aria-pressed="{{rt.pressed}}" onClick="{{rt.pick}}"><span class="box" aria-hidden="true"></span><span>{{rt.label}}</span></button>
+</sc-for>
+</div>
+<p class="sub">경로를 고르면 반대쪽을 흐리게 해 비교할 수 있어요.</p>
+</div>
+</sc-if>
+<!-- /SLOT:left -->
+
+<sc-if value="{{hasSteps}}" hint-placeholder-val="{{ true }}">
+<div class="sec">
+<h3 class="sec-title">단계</h3>
+<div class="steps">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="2">
+<button class="btn" type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}"><span class="step-num num" style="border-color: {{s.c}}">{{s.num}}</span><span class="step-txt"><b>{{s.title}}</b><span>{{s.who}}</span></span></button>
+</sc-for>
+</div>
+<sc-if value="{{hasStep}}" hint-placeholder-val="{{ false }}">
+<div class="detail" aria-live="polite">{{stepDetail}}</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</aside>
+
+<section class="stage" aria-label="모형 보기">
+<canvas class="canvas {{canvasCls}}" ref="{{canvasRef}}" role="img" aria-label="{{canvasLabel}}"></canvas>
+<div class="view-btns">
+<button class="icon-btn" type="button" aria-label="확대" onClick="{{zoomIn}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button class="icon-btn" type="button" aria-label="축소" onClick="{{zoomOut}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<button class="icon-btn" type="button" aria-label="시점 처음으로" onClick="{{resetView}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"></path><path d="M4 4v5h5"></path></svg></button>
+</div>
+
+<sc-if value="{{hasPlayback}}" hint-placeholder-val="{{ false }}">
+<div class="playbar float">
+<button class="play" type="button" aria-label="{{playLabel}}" onClick="{{togglePlay}}">
+<sc-if value="{{isPlaying}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+<sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"></path></svg></sc-if>
+</button>
+<label class="scrub">
+<span>{{fLabel}}</span>
+<input type="range" min="0" max="{{fMax10}}" step="1" value="{{fInt}}" onChange="{{onScrub}}">
+</label>
+<div class="speeds" role="group" aria-label="재생 속도">
+<sc-for list="{{speeds}}" as="sp" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{sp.pressed}}" onClick="{{sp.pick}}">{{sp.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</section>
+
+<aside class="panel panel-right {{rightCls}}" aria-label="설명">
+<div class="panel-resize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="280" aria-valuemax="720" aria-valuenow="{{rightWNow}}" ref="{{rightHandleRef}}"></div>
+<div class="panel-inner">
+<div class="panel-head"><h2>설명</h2><button class="text-btn" type="button" onClick="{{closePanels}}">닫기</button></div>
+
+<!-- SLOT:right -->
+<sc-if value="{{is.struct}}" hint-placeholder-val="{{ true }}">
+<div>
+<div class="sec">
+<h3 class="sec-title">숫자로 보는 융모</h3>
+<div class="tiles">
+<div class="tile"><b>약 300 m²</b><span>소장 흡수 표면적</span></div>
+<div class="tile"><b>2단 돌기</b><span>장벽 융모 · 세포 미세융모</span></div>
+<div class="tile"><b>모세혈관·림프관</b><span>융모 내부 운반관</span></div>
+<div class="tile"><b>작은 지름</b><span>소장은 길고 지름이 작음</span></div>
+</div>
+</div>
+<div class="sec">
+<h3 class="sec-title">범례</h3>
+<div class="legend">
+<div><span class="sw ball" style="background: {{legend.epi}}"></span>상피세포</div>
+<div><span class="sw" style="background: {{legend.micro}}"></span>미세융모</div>
+<div><span class="sw" style="background: {{legend.art}}"></span>모세혈관 (동맥쪽)</div>
+<div><span class="sw" style="background: {{legend.vein}}"></span>모세혈관 (정맥쪽)</div>
+<div><span class="sw" style="background: {{legend.lymph}}"></span>중심 림프관</div>
+<div><span class="sw ball" style="background: {{legend.wall}}"></span>소장 장벽</div>
+</div>
+<p class="sub">단면 절개를 끄면 상피세포와 미세융모로 덮인 융모 바깥쪽 전체를 볼 수 있어요.</p>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{is.absorb}}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="sec" aria-live="polite">
+<h3 class="sec-title">지금 일어나는 일</h3>
+<div class="events">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="2">
+<div class="event"><span class="dot" style="background: {{e.c}}"></span><span>{{e.text}}</span></div>
+</sc-for>
+</div>
+</div>
+<div class="sec">
+<h3 class="sec-title">{{routeInfo.title}}</h3>
+<div class="tiles">
+<div class="tile"><b>{{routeInfo.entry}}</b><span>유입 방식</span></div>
+<div class="tile"><b>{{routeInfo.inside}}</b><span>세포 내 변화</span></div>
+<div class="tile"><b>{{routeInfo.vessel}}</b><span>첫 진입 관</span></div>
+<div class="tile"><b>{{routeInfo.after}}</b><span>이후 경로</span></div>
+</div>
+</div>
+<div class="sec">
+<h3 class="sec-title">범례</h3>
+<div class="legend">
+<div><span class="sw ball" style="background: {{legend.gluc}}"></span>포도당</div>
+<div><span class="sw ball" style="background: {{legend.aa}}"></span>아미노산</div>
+<div><span class="sw ball" style="background: {{legend.trans}}"></span>막 수송체</div>
+<div><span class="sw" style="background: {{legend.lipid}}"></span>지방산·중성지방</div>
+<div><span class="sw ball" style="background: {{legend.chylo}}"></span>유미입자</div>
+<div><span class="sw" style="background: {{legend.art}}"></span>모세혈관</div>
+<div><span class="sw" style="background: {{legend.lymph}}"></span>림프관</div>
+<div><span class="sw" style="background: {{legend.micro}}"></span>미세융모 막</div>
+</div>
+<p class="sub">수용성 소단위는 모세혈관→간문맥→간으로, 유미입자는 림프관을 거쳐 혈액에 합류해요.</p>
+</div>
+</div>
+</sc-if>
+<!-- /SLOT:right -->
+
+<div class="sec warn">
+<h3 class="sec-title">꼭 기억해요</h3>
+<sc-for list="{{mistakes}}" as="m" hint-placeholder-count="3">
+<div class="mistake"><b>{{m.title}}</b><span>{{m.text}}</span></div>
+</sc-for>
+</div>
+</div>
+</aside>
+</div>
+<div class="scrim {{scrimCls}}" aria-hidden="true" onClick="{{closePanels}}"></div>
+</div>
+</template>
+<script>
+// Minimal x-dc runtime for opening the canvas component as a plain HTML page.
+// Supports what Main.dc.html uses: {{dotted.path}} holes in text and attributes,
+// event attributes (onClick, onKeyDown, onMouseEnter, onMouseLeave, onChange),
+// callback ref, <sc-if value> and <sc-for list as>.
+const DC_EVENTS = { onclick: 'click', onkeydown: 'keydown', onmouseenter: 'mouseenter', onmouseleave: 'mouseleave', onchange: 'input' };
+const DC_HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
+let dcSchedule = () => {};
+
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(u) {
+    this.state = Object.assign({}, this.state, typeof u === 'function' ? u(this.state) : u);
+    dcSchedule();
+  }
+}
+
+function dcGet(scope, path) {
+  let o = scope;
+  for (const k of path.split('.')) { if (o == null) return undefined; o = o[k]; }
+  return o;
+}
+function dcInterp(str, scope) {
+  return str.replace(DC_HOLE, (_, p) => { const v = dcGet(scope, p); return v == null ? '' : String(v); });
+}
+function dcSingle(str) {
+  const m = str.match(/^\s*\{\{\s*([\w.$]+)\s*\}\}\s*$/);
+  return m ? m[1] : null;
+}
+
+// Compiles one node in place; pushes updaters that take the current scope.
+function dcCompile(node, ups) {
+  if (node.nodeType === 3) {
+    if (!node.data.includes('{{')) return;
+    const src = node.data;
+    let last;
+    ups.push((s) => { const v = dcInterp(src, s); if (v !== last) { node.data = v; last = v; } });
+    return;
+  }
+  if (node.nodeType !== 1) return;
+  const tag = node.tagName.toLowerCase();
+  if (tag === 'sc-if' || tag === 'sc-for') { dcBlock(node, tag, ups); return; }
+  for (const a of [...node.attributes]) {
+    const name = a.name, val = a.value;
+    if (name.startsWith('hint-')) { node.removeAttribute(name); continue; }
+    if (!val.includes('{{')) continue;
+    node.removeAttribute(name);
+    if (DC_EVENTS[name]) {
+      const p = dcSingle(val);
+      let cur;
+      node.addEventListener(DC_EVENTS[name], (e) => { const f = dcGet(cur, p); if (typeof f === 'function') f(e); });
+      ups.push((s) => { cur = s; });
+    } else if (name === 'ref') {
+      const p = dcSingle(val);
+      let done = false;
+      ups.push((s) => { if (!done) { done = true; const f = dcGet(s, p); if (typeof f === 'function') f(node); } });
+    } else {
+      let last;
+      ups.push((s) => {
+        const v = dcInterp(val, s);
+        if (v === last) return;
+        last = v;
+        if (name === 'value' && 'value' in node) node.value = v; else node.setAttribute(name, v);
+      });
+    }
+  }
+  for (const c of [...node.childNodes]) dcCompile(c, ups);
+}
+
+function dcBlock(el, tag, ups) {
+  const anchor = document.createComment(tag);
+  el.parentNode.replaceChild(anchor, el);
+  const tpl = document.createDocumentFragment();
+  while (el.firstChild) tpl.appendChild(el.firstChild);
+  const make = () => {
+    const frag = tpl.cloneNode(true), u = [];
+    for (const c of [...frag.childNodes]) dcCompile(c, u);
+    return { frag: frag, nodes: [...frag.childNodes], u: u };
+  };
+  if (tag === 'sc-if') {
+    const p = dcSingle(el.getAttribute('value') || '');
+    let inst = null;
+    ups.push((s) => {
+      const on = !!dcGet(s, p);
+      if (!on) { if (inst) { inst.nodes.forEach((n) => n.remove()); inst = null; } return; }
+      if (!inst) { inst = make(); anchor.parentNode.insertBefore(inst.frag, anchor); }
+      inst.u.forEach((f) => f(s));
+    });
+  } else {
+    const p = dcSingle(el.getAttribute('list') || ''), as = el.getAttribute('as');
+    const insts = [];
+    ups.push((s) => {
+      const list = dcGet(s, p) || [];
+      while (insts.length > list.length) insts.pop().nodes.forEach((n) => n.remove());
+      while (insts.length < list.length) { const i = make(); anchor.parentNode.insertBefore(i.frag, anchor); insts.push(i); }
+      list.forEach((item, k) => { const sc = Object.create(s); sc[as] = item; insts[k].u.forEach((f) => f(sc)); });
+    });
+  }
+}
+
+function mountDC(Component) {
+  const comp = new Component({});
+  const frag = document.getElementById('dc-template').content.cloneNode(true), ups = [];
+  for (const c of [...frag.childNodes]) dcCompile(c, ups);
+  const root = document.getElementById('dc-root');
+  let pending = false;
+  const render = () => { pending = false; const v = comp.renderVals(); ups.forEach((f) => f(v)); };
+  dcSchedule = () => { if (!pending) { pending = true; queueMicrotask(render); } };
+  root.appendChild(frag);
+  render();
+  window.addEventListener('pagehide', () => { if (comp.componentWillUnmount) comp.componentWillUnmount(); });
+}
+class Component extends DCLogic {
+  // ================= 주제 훅: 주제마다 바꾸는 곳은 이 네 메서드뿐이에요 =================
+  // 계약은 bio-interactive/references/scene-api.md에 있어요.
+
+  topic() {
+    return {
+      MODES: [
+        { key: 'struct', label: '융모 구조', cam: { yaw: -0.45, pitch: 0.24, zoom: 1 }, fit: [8.8, 8.6], D: 30,
+          autoSpin: true, rotatable: true, playback: null,
+          canvasLabel: () => '소장 장벽에서 솟은 손가락 모양 융모 1개와 상피세포, 미세융모, 내부 모세혈관 망과 중심 림프관의 3D 모형. 끌어서 회전할 수 있어요.' },
+        { key: 'absorb', label: '두 흡수 경로', cam: { yaw: 0, pitch: 0, zoom: 1 }, fit: [12.4, 10.4], D: 60,
+          autoSpin: false, rotatable: false,
+          playback: {
+            fmax: 10, rate: 0.9,
+            label: (f) => {
+              const p = f < 2 ? '내강 도착'
+                : f < 4 ? '수송체 유입'
+                : f < 6 ? '확산과 중성지방 재조립'
+                : f < 8 ? '유미입자 포장'
+                : '두 관으로 분기';
+              return p + ' · ' + f.toFixed(1) + ' / 10';
+            }
+          },
+          canvasLabel: (f) => {
+            const p = f < 2 ? '내강 도착이에요' : f < 4 ? '수송체 유입이에요' : f < 6 ? '확산과 중성지방 재조립이에요' : f < 8 ? '유미입자 포장이에요' : '두 관으로 분기예요';
+            return '소장 내강에서 상피세포를 거쳐 모세혈관과 림프관으로 나뉘는 흡수 과정. 지금 단계는 ' + p + '.';
+          } }
+      ],
+      STEPS: [
+        { mode: 'absorb', f: 1.5, phase: '내강 도착', c: '#D97736', title: '내강 도착', who: '소장 내강',
+          text: '소화가 끝난 포도당·아미노산과 지방산·모노글리세라이드가 상피세포의 미세융모 표면에 닿아요. 소장 내강에서 이미 작은 단위로 분해된 상태예요.' },
+        { mode: 'absorb', f: 3.3, phase: '수송체 유입', c: '#0891B2', title: '수송체 유입', who: '포도당·아미노산',
+          text: '극성 분자인 포도당과 아미노산은 인지질 막을 그대로 지나지 못해요. 상피세포 막의 수송체(운반체)를 통해 촉진확산 또는 능동수송으로 세포 안에 들어가요.' },
+        { mode: 'absorb', f: 5.4, phase: '확산과 중성지방 재조립', c: '#D97706', title: '확산과 중성지방 재조립', who: '지방산·모노글리세라이드',
+          text: '소수성인 지방산과 모노글리세라이드는 세포막을 그대로 지나 단순확산으로 들어와요. 세포 안에 들어온 뒤에는 다시 결합해 중성지방으로 조립돼요.' },
+        { mode: 'absorb', f: 7.4, phase: '유미입자 포장', c: '#059669', title: '유미입자 포장', who: '소장 상피세포',
+          text: '새로 조립된 중성지방은 물에 잘 안 녹아요. 소장 상피세포가 이를 물에 잘 녹는 단백질 등으로 둘러싸 유미입자(chylomicron)로 포장해요.' },
+        { mode: 'absorb', f: 9.4, phase: '두 관으로 분기', c: '#E04848', title: '두 관으로 분기', who: '모세혈관 · 림프관',
+          text: '포도당·아미노산은 융모 모세혈관으로 들어가 간문맥을 거쳐 간에 먼저 도착해요. 크기가 큰 유미입자는 세포 틈이 느슨한 림프관으로 들어간 뒤 혈액에 합류해요.' }
+      ],
+      MISTAKES: {
+        struct: [
+          { title: '소장 = 길이가 짧다? ≠ 지름이 작다', text: '소장은 길이가 길고 지름이 작아요. 융모와 미세융모 덕분에 흡수면이 약 300 m²로 넓어져요.' },
+          { title: '융모 ≠ 미세융모', text: '융모는 장벽 전체의 돌기이고, 미세융모는 상피세포 하나의 표면에 난 더 작은 돌기예요. ‘미세융모’ 옵션을 껐다 켜며 두 층위를 확인해 보세요.' },
+          { title: '수송체 ≠ 수용체', text: '포도당과 아미노산은 극성 분자라 수용체가 아니라 막의 수송체(운반체)를 통해 상피세포로 들어가요.' }
+        ],
+        absorb: [
+          { title: '모세혈관 vs 림프관', text: '포도당·아미노산은 융모 모세혈관으로, 크기가 큰 유미입자는 세포 틈이 느슨한 림프관으로 먼저 들어가요.' },
+          { title: '유미죽 ≠ 유미입자', text: '유미죽은 위에서 소장 내강으로 내려오는 음식물이고, 유미입자는 소장 세포가 포장해 림프관으로 보내는 지방 입자예요.' },
+          { title: '첫 도착지: 심장 ≠ 간', text: '모세혈관으로 흡수된 포도당·아미노산은 심장으로 바로 가지 않고 간문맥을 거쳐 간에 먼저 도착해요.' }
+        ]
+      },
+      TOGGLES: {
+        struct: [['cutaway', '단면 절개'], ['micro', '미세융모'], ['labels', '이름표']],
+        absorb: [['labels', '이름표']]
+      },
+      PAL: {
+        light: {
+          bg: '#ffffff', labelBg: '#f7f8fa', ink: '#111111', ring: '#111111', blobAlpha: 0.30,
+          wall: '#D49A7A', epi: '#E6A96B', nuc: '#8C583A', micro: '#D97736',
+          art: '#E04848', capMid: '#9B5EA8', vein: '#3B7DDD', lymph: '#1E9E6B',
+          gluc: '#2563EB', aa: '#7C3AED', trans: '#0891B2', lipid: '#D97706', chylo: '#059669',
+          mem: '#64748B', muted: '#6B7280'
+        },
+        dark: {
+          bg: '#17171c', labelBg: '#212128', ink: '#f2f4f6', ring: '#f2f4f6', blobAlpha: 0.42,
+          wall: '#E2AC8F', epi: '#F2BE86', nuc: '#B8825E', micro: '#F59A5B',
+          art: '#FF706B', capMid: '#C08AE0', vein: '#6CA4FF', lymph: '#4CD99B',
+          gluc: '#60A5FA', aa: '#A78BFA', trans: '#38BDF8', lipid: '#FBBF24', chylo: '#34D399',
+          mem: '#94A3B8', muted: '#9CA3AF'
+        }
+      }
+    };
+  }
+
+  // 장면 만들기: I(그리기 항목)와 O(라벨)에 push만 해요. 진행값은 this.sim.f를 써요.
+  buildScene(mode, I, O) {
+    const pal = this.pal(), st = this.state;
+    if (mode === 'struct') {
+      const part = st.part || 'all';
+      const aWall = part === 'all' ? 0.92 : 0.25;
+      const aEpi = (part === 'all' || part === 'micro') ? 0.95 : 0.18;
+      const aMicro = (part === 'all' || part === 'micro') ? 1.0 : 0.18;
+      const aCap = (part === 'all' || part === 'cap') ? 1.0 : 0.18;
+      const aLymph = (part === 'all' || part === 'lymph') ? 1.0 : 0.22;
+      const cutCenter = 1.12;
+      const angDiff = (a) => Math.atan2(Math.sin(a - cutCenter), Math.cos(a - cutCenter));
+      const inCut = (a) => st.cutaway && Math.abs(angDiff(a)) < 1.12;
+
+      // 1. 소장 장벽 바닥 (원형 점막 기저부)
+      const baseRings = [
+        { r: 1.55, y: -2.05, n: 14, sr: 0.22 },
+        { r: 2.25, y: -2.28, n: 18, sr: 0.20 }
+      ];
+      const ringPts = baseRings.map((rg) => {
+        const pts = [];
+        for (let i = 0; i < rg.n; i++) {
+          const th = i / rg.n * Math.PI * 2;
+          const p = [rg.r * Math.cos(th), rg.y + 0.06 * Math.sin(th * 3), rg.r * Math.sin(th)];
+          pts.push(p);
+          I.push({ k: 0, p: p, r: rg.sr, c: pal.wall, a: aWall });
+        }
+        for (let i = 0; i < rg.n; i++) {
+          I.push({ k: 1, p: pts[i], q: pts[(i + 1) % rg.n], w: 0.14, c: pal.wall, rod: true, a: aWall });
+        }
+        return pts;
+      });
+      for (let i = 0; i < 14; i++) {
+        const j = Math.round(i * 18 / 14) % 18;
+        I.push({ k: 1, p: ringPts[0][i], q: ringPts[1][j], w: 0.11, c: pal.wall, rod: true, a: aWall * 0.85 });
+      }
+
+      // 2. 중심 림프관 (끝이 막힌 녹색/금색 중심관)
+      const lymphW = part === 'lymph' ? 0.36 : 0.30;
+      const lyPts = [];
+      for (let i = 0; i <= 8; i++) {
+        const y = -2.65 + i * 0.52;
+        lyPts.push([0, y, 0]);
+      }
+      for (let i = 0; i < lyPts.length - 1; i++) {
+        I.push({ k: 1, p: lyPts[i], q: lyPts[i + 1], w: lymphW, c: pal.lymph, rod: true, a: aLymph });
+      }
+      I.push({ k: 0, p: [0, 1.56, 0], r: lymphW * 0.65, c: pal.lymph, a: aLymph });
+      // 림프관 표면 느슨한 틈 느낌의 미세 링 점 + 아래쪽 배출 화살표
+      [-0.95, 0.05, 0.95].forEach((yy) => {
+        for (let k = 0; k < 4; k++) {
+          const th = k * Math.PI / 2 + 0.4;
+          I.push({ k: 0, p: [0.22 * Math.cos(th), yy, 0.22 * Math.sin(th)], r: 0.055, c: pal.chylo, a: aLymph * 0.85 });
+        }
+      });
+      I.push({ k: 4, p: [0, -2.18, 0.25], q: [0, -2.72, 0.25], c: pal.lymph, a: aLymph });
+      if (part === 'lymph') {
+        I.push({ k: 5, p: [0, 0.25, 0], r: 0.62, c: pal.lymph, focus: true, a: 0.75 });
+      }
+
+      // 3. 모세혈관 망 (동맥쪽 빨강 → 중앙 보라 전환 → 정맥쪽 파랑)
+      const capCol = (x) => (x < -0.22 ? pal.art : x > 0.22 ? pal.vein : pal.capMid);
+      const capW = part === 'cap' ? 0.14 : 0.11;
+      const capLevels = [-1.85, -1.15, -0.45, 0.25, 0.95, 1.52];
+      const capRadii = [0.76, 0.78, 0.76, 0.74, 0.68, 0.48];
+      const nStrand = 6;
+      const capGrid = [];
+      for (let lv = 0; lv < capLevels.length; lv++) {
+        const row = [];
+        for (let s = 0; s < nStrand; s++) {
+          const th = s / nStrand * Math.PI * 2 + 0.28 + lv * 0.14;
+          const r = capRadii[lv];
+          row.push([r * Math.cos(th), capLevels[lv], r * Math.sin(th)]);
+        }
+        capGrid.push(row);
+      }
+      // 세로/나선 줄기 + 가로 그물 연결
+      for (let lv = 0; lv < capLevels.length; lv++) {
+        for (let s = 0; s < nStrand; s++) {
+          const p = capGrid[lv][s];
+          const nx = capGrid[lv][(s + 1) % nStrand];
+          const cH = capCol((p[0] + nx[0]) / 2);
+          if (lv > 0) {
+            const prev = capGrid[lv - 1][s];
+            I.push({ k: 1, p: prev, q: p, w: capW, c: capCol((prev[0] + p[0]) / 2), rod: true, a: aCap });
+          }
+          if (lv > 0 && (lv + s) % 2 === 0) {
+            I.push({ k: 1, p: p, q: nx, w: capW * 0.82, c: cH, rod: true, a: aCap });
+          }
+        }
+      }
+      // 꼭대기 아치 모세혈관 고리
+      const apexTop = [0, 1.84, 0];
+      for (let s = 0; s < nStrand; s += 2) {
+        const p = capGrid[capLevels.length - 1][s];
+        const q = capGrid[capLevels.length - 1][(s + 3) % nStrand];
+        I.push({ k: 1, p: p, q: apexTop, w: capW * 0.9, c: capCol(p[0]), rod: true, a: aCap });
+        I.push({ k: 1, p: apexTop, q: q, w: capW * 0.9, c: capCol(q[0]), rod: true, a: aCap });
+      }
+      I.push({ k: 0, p: apexTop, r: 0.09, c: pal.capMid, a: aCap });
+      // 장벽 아래쪽 세동맥 유입(왼쪽) · 세정맥 유출(오른쪽)
+      const artIn = [-1.62, -2.62, 0.25], artMid = [-0.88, -2.02, 0.18];
+      I.push({ k: 1, p: artIn, q: artMid, w: 0.17, c: pal.art, rod: true, a: aCap });
+      I.push({ k: 1, p: artMid, q: capGrid[0][3], w: 0.13, c: pal.art, rod: true, a: aCap });
+      I.push({ k: 4, p: artIn, q: artMid, c: pal.art, a: aCap });
+      const veinMid = [0.88, -2.02, -0.18], veinOut = [1.62, -2.62, -0.25];
+      I.push({ k: 1, p: capGrid[0][0], q: veinMid, w: 0.13, c: pal.vein, rod: true, a: aCap });
+      I.push({ k: 1, p: veinMid, q: veinOut, w: 0.17, c: pal.vein, rod: true, a: aCap });
+      I.push({ k: 4, p: veinMid, q: veinOut, c: pal.vein, a: aCap });
+
+      // 4. 상피세포 층 + 미세융모 브러시 (단면 절개 지원)
+      const epiRings = [
+        { y: -1.68, r: 1.34, n: 14, ny: 0.0 },
+        { y: -1.14, r: 1.30, n: 14, ny: 0.0 },
+        { y: -0.60, r: 1.28, n: 14, ny: 0.0 },
+        { y: -0.06, r: 1.27, n: 14, ny: 0.0 },
+        { y: 0.48, r: 1.26, n: 14, ny: 0.0 },
+        { y: 1.00, r: 1.24, n: 14, ny: 0.08 },
+        { y: 1.46, r: 1.12, n: 12, ny: 0.36 },
+        { y: 1.88, r: 0.84, n: 9, ny: 0.68 },
+        { y: 2.16, r: 0.44, n: 5, ny: 0.90 }
+      ];
+      const mLen = part === 'micro' ? 0.36 : 0.28;
+      const mW = part === 'micro' ? 0.068 : 0.052;
+      for (let ri = 0; ri < epiRings.length; ri++) {
+        const rg = epiRings[ri];
+        const nr = Math.sqrt(Math.max(0.01, 1 - rg.ny * rg.ny));
+        for (let i = 0; i < rg.n; i++) {
+          const th = (i + (ri % 2 ? 0.5 : 0)) / rg.n * Math.PI * 2;
+          if (inCut(th)) continue;
+          const ct = Math.cos(th), stH = Math.sin(th);
+          const cx = rg.r * ct, cy = rg.y, cz = rg.r * stH;
+          const nx = nr * ct, ny = rg.ny, nz = nr * stH;
+          I.push({ k: 0, p: [cx, cy, cz], r: 0.24, c: pal.epi, a: aEpi });
+          // 절개 경계면의 단면 핵 표시
+          if (st.cutaway && Math.abs(angDiff(th)) < 1.52) {
+            I.push({ k: 0, p: [cx - nx * 0.11, cy - ny * 0.08, cz - nz * 0.11], r: 0.082, c: pal.nuc, a: aEpi });
+          }
+          // 상피세포 끝 미세융모 3가닥
+          if (st.micro) {
+            const tx = -stH, tz = ct;
+            for (let b = -1; b <= 1; b++) {
+              const off = b * 0.095;
+              const bx = cx + nx * 0.17 + tx * off;
+              const by = cy + ny * 0.17 + (b === 0 ? 0.04 : -0.02);
+              const bz = cz + nz * 0.17 + tz * off;
+              I.push({
+                k: 1,
+                p: [bx, by, bz],
+                q: [bx + nx * mLen, by + ny * mLen, bz + nz * mLen],
+                w: mW, c: pal.micro, a: aMicro
+              });
+            }
+          }
+        }
+      }
+      // 꼭대기 캡 세포 + 미세융모
+      I.push({ k: 0, p: [0, 2.26, 0], r: 0.23, c: pal.epi, a: aEpi });
+      if (st.micro) {
+        [[-0.09, 0], [0.09, 0], [0, 0.09]].forEach((d) => {
+          I.push({ k: 1, p: [d[0], 2.42, d[1]], q: [d[0] * 1.2, 2.42 + mLen, d[1] * 1.2], w: mW, c: pal.micro, a: aMicro });
+        });
+      }
+
+      // 5. 3D 이름표 (최대 5개, 사분면 분산으로 겹침 방지)
+      if (st.labels) {
+        O.push({ p: [-1.21, 1.00, -0.28], text: '융모 (장벽 돌기)', c: pal.epi, dx: -52, dy: -24, lead: true, a: aEpi });
+        if (st.micro) {
+          O.push({ p: [0.55, 2.42, 0.0], text: '미세융모', c: pal.micro, dx: 54, dy: -22, lead: true, a: aMicro });
+        }
+        O.push({ p: [1.24, -0.06, -0.28], text: '상피세포', c: pal.nuc, dx: 52, dy: 0, lead: true, a: aEpi });
+        O.push({ p: [-0.67, -0.45, 0.36], text: '모세혈관 망', c: pal.art, dx: -56, dy: 14, lead: true, a: aCap });
+        O.push({ p: [0, -1.55, 0], text: '중심 림프관', c: pal.lymph, dx: 54, dy: 30, lead: true, a: aLymph });
+      }
+      return;
+    }
+
+    // ==================== absorb 모드: 두 흡수 경로 (평면 도식 + 재생) ====================
+    const f = this.sim.f;
+    const pf = st.pathFilter || 'all';
+    const aW = pf === 'lipid' ? 0.18 : 1.0;
+    const aL = pf === 'water' ? 0.18 : 1.0;
+
+    // 1. 영역 안내 글자와 중앙 경계 점선
+    I.push({ k: 3, p: [0, 3.78, 0], text: '소장 내강 (소화가 끝난 영양소)', size: 13, c: pal.muted });
+    I.push({ k: 3, p: [-2.45, 3.38, 0], text: '수용성 (포도당·아미노산)', size: 11, c: pal.gluc, a: aW });
+    I.push({ k: 3, p: [2.45, 3.38, 0], text: '지용성 (지방산·모노글리세라이드)', size: 10.5, c: pal.lipid, a: aL });
+    I.push({ k: 3, p: [0, 0.32, 0], text: '소장 상피세포', size: 12, c: pal.muted, a: 0.85 });
+    for (let i = 0; i < 12; i++) {
+      const yy = 3.05 - i * 0.58;
+      I.push({ k: 1, p: [0, yy, 0], q: [0, yy - 0.28, 0], w: 0.04, c: pal.mem, flat: true, a: 0.32 });
+    }
+
+    // 2. 소장 상피세포 테두리와 미세융모 브러시 (y = -0.95 .. +1.55, 미세융모 +1.55 .. +2.02)
+    I.push({ k: 1, p: [-4.65, 1.55, 0], q: [-4.65, -0.95, 0], w: 0.08, c: pal.mem, flat: true, a: 0.55 });
+    I.push({ k: 1, p: [4.65, 1.55, 0], q: [4.65, -0.95, 0], w: 0.08, c: pal.mem, flat: true, a: 0.55 });
+    // 상피세포 아래쪽 막 (왼쪽 수송체·오른쪽 방출 구멍 비움)
+    I.push({ k: 1, p: [-4.65, -0.95, 0], q: [-2.78, -0.95, 0], w: 0.09, c: pal.mem, a: 0.65 });
+    I.push({ k: 1, p: [-2.02, -0.95, 0], q: [1.82, -0.95, 0], w: 0.09, c: pal.mem, a: 0.65 });
+    I.push({ k: 1, p: [2.98, -0.95, 0], q: [4.65, -0.95, 0], w: 0.09, c: pal.mem, a: 0.65 });
+
+    // 미세융모 브러시 보더 (상단 정단막)
+    const mvCount = 24;
+    for (let i = 0; i < mvCount; i++) {
+      const x0 = -4.55 + i * (9.1 / mvCount);
+      const x1 = x0 + (9.1 / mvCount);
+      const xm = (x0 + x1) / 2;
+      // 왼쪽 수송체 구멍(-2.78..-2.02)은 비워 수송체를 끼워 넣음
+      if (xm > -2.76 && xm < -2.04) continue;
+      // 오른쪽 단순확산 통과 구간(2.02..2.78)은 인지질 이중층 강조
+      if (xm > 2.02 && xm < 2.78) {
+        I.push({ k: 1, p: [x0, 1.60, 0], q: [x1, 1.60, 0], w: 0.07, c: pal.micro, flat: true, a: aL });
+        I.push({ k: 1, p: [x0, 1.48, 0], q: [x1, 1.48, 0], w: 0.07, c: pal.micro, flat: true, a: aL });
+        continue;
+      }
+      const sideA = xm < 0 ? Math.max(0.45, aW) : Math.max(0.45, aL);
+      I.push({ k: 1, p: [x0, 1.55, 0], q: [x0 + 0.07, 1.98, 0], w: 0.075, c: pal.micro, a: sideA });
+      I.push({ k: 1, p: [x0 + 0.07, 1.98, 0], q: [x1 - 0.07, 1.98, 0], w: 0.075, c: pal.micro, a: sideA });
+      I.push({ k: 1, p: [x1 - 0.07, 1.98, 0], q: [x1, 1.55, 0], w: 0.075, c: pal.micro, a: sideA });
+    }
+
+    // 3. 왼쪽 막 수송체 (위쪽 막 + 아래쪽 막)
+    const transHot = f >= 2 && f < 4 && pf !== 'lipid';
+    const basalHot = f >= 8 && pf !== 'lipid';
+    I.push({ k: 5, p: [-2.68, 1.56, 0], r: 0.27, c: pal.trans, focus: transHot, a: aW });
+    I.push({ k: 5, p: [-2.12, 1.56, 0], r: 0.27, c: pal.trans, focus: transHot, a: aW });
+    I.push({ k: 5, p: [-2.64, -0.95, 0], r: 0.21, c: pal.trans, focus: basalHot, a: aW });
+    I.push({ k: 5, p: [-2.16, -0.95, 0], r: 0.21, c: pal.trans, focus: basalHot, a: aW });
+    if (transHot) {
+      I.push({ k: 1, p: [-2.40, 1.95, 0], q: [-2.40, 1.15, 0], w: 0.06, c: pal.trans, a: aW * 0.85 });
+      I.push({ k: 4, p: [-2.40, 1.85, 0], q: [-2.40, 1.15, 0], c: pal.trans, a: aW });
+    }
+
+    // 오른쪽 단순확산 통과 화살표 (Phase 3)
+    if (f >= 4 && f < 5.6 && pf !== 'water') {
+      I.push({ k: 1, p: [2.40, 1.95, 0], q: [2.40, 1.10, 0], w: 0.06, c: pal.lipid, a: aL * 0.85 });
+      I.push({ k: 4, p: [2.40, 1.85, 0], q: [2.40, 1.10, 0], c: pal.lipid, a: aL });
+    }
+
+    // 4. 하단 두 관: 왼쪽 모세혈관(촘촘한 벽) & 오른쪽 림프관(느슨한 세포 틈)
+    // 모세혈관 (x = -4.85 .. -0.45, y = -2.58)
+    I.push({ k: 1, p: [-4.85, -2.07, 0], q: [-0.45, -2.07, 0], w: 0.13, c: pal.art, rod: true, a: aW });
+    I.push({ k: 1, p: [-4.85, -3.09, 0], q: [-0.45, -3.09, 0], w: 0.13, c: pal.art, rod: true, a: aW });
+    I.push({ k: 1, p: [-0.70, -2.58, 0], q: [-4.75, -2.58, 0], w: 0.045, c: pal.art, flat: true, a: aW * 0.45 });
+    [-1.4, -2.8, -4.2].forEach((ax) => {
+      I.push({ k: 4, p: [ax + 0.5, -2.58, 0], q: [ax - 0.5, -2.58, 0], c: pal.art, a: aW * 0.85 });
+    });
+
+    // 림프관 (x = +0.45 .. +4.85, y = -2.58, 내강 높이 1.23, 상단 느슨한 틈 폭 1.36)
+    const lTopSegs = [[0.45, 1.12], [1.40, 1.72], [3.08, 3.74], [4.02, 4.85]];
+    const lBotSegs = [[0.45, 1.38], [1.68, 2.75], [3.08, 4.02], [4.32, 4.85]];
+    lTopSegs.forEach((sg) => I.push({ k: 1, p: [sg[0], -1.90, 0], q: [sg[1], -1.90, 0], w: 0.13, c: pal.lymph, rod: true, a: aL }));
+    lBotSegs.forEach((sg) => I.push({ k: 1, p: [sg[0], -3.26, 0], q: [sg[1], -3.26, 0], w: 0.13, c: pal.lymph, rod: true, a: aL }));
+    I.push({ k: 1, p: [0.70, -2.58, 0], q: [4.75, -2.58, 0], w: 0.045, c: pal.lymph, flat: true, a: aL * 0.45 });
+    [1.4, 2.8, 4.2].forEach((ax) => {
+      I.push({ k: 4, p: [ax - 0.5, -2.58, 0], q: [ax + 0.5, -2.58, 0], c: pal.lymph, a: aL * 0.85 });
+    });
+
+    // 5. 수용성 입자 애니메이션 (포도당 2개 + 아미노산 2개)
+    const waterSpecs = [
+      { kind: 'gluc', dx0: -0.46, lag: 0.00, r: 0.20, c: pal.gluc },
+      { kind: 'aa',   dx0: -0.14, lag: 0.18, r: 0.17, c: pal.aa },
+      { kind: 'gluc', dx0:  0.18, lag: 0.36, r: 0.20, c: pal.gluc },
+      { kind: 'aa',   dx0:  0.48, lag: 0.52, r: 0.17, c: pal.aa }
+    ];
+    waterSpecs.forEach((wp, idx) => {
+      const ff = Math.max(0, f - wp.lag * 0.45);
+      let x = -2.4 + wp.dx0, y = 2.74;
+      if (ff < 2) {
+        const t = this.sm(ff / 2);
+        x = -2.4 + wp.dx0 * (1 - 0.25 * t);
+        y = 2.74 - 0.51 * t;
+      } else if (ff < 4) {
+        const t = this.sm((ff - 2) / 2);
+        const funnel = Math.sin(t * Math.PI);
+        x = -2.4 + wp.dx0 * (0.75 * (1 - 0.82 * funnel));
+        y = 2.23 - 1.65 * t;
+      } else if (ff < 8) {
+        const t = this.sm((ff - 4) / 4);
+        x = -2.4 + wp.dx0 * (0.72 * (1 - 0.55 * t));
+        y = 0.58 - 1.32 * t;
+      } else {
+        const tDrop = this.sm((ff - 8) / 0.85);
+        const tFlow = this.sm((ff - 8.55) / 1.45);
+        const yOff = (idx % 2 === 0 ? 0.14 : -0.14);
+        x = (-2.4 + wp.dx0 * 0.32 * (1 - tDrop)) - (1.85 + idx * 0.18) * tFlow;
+        y = -0.74 - (1.84 - yOff) * tDrop;
+      }
+      I.push({ k: 0, p: [x, y, 0], r: wp.r, c: wp.c, a: aW });
+    });
+
+    // 6. 지용성 입자 애니메이션 (지방산·모노글리세라이드 → 중성지방 재조립 → 유미입자 포장 → 림프관)
+    const drawTG = (cx, cy, spread, alpha, sc) => {
+      const k = sc == null ? 1 : sc;
+      // 모노글리세라이드 (글리세롤 머리 + 지방산 꼬리 1개)
+      I.push({ k: 0, p: [cx, cy + 0.16 * k, 0], r: 0.13 * k, c: pal.micro, a: alpha });
+      I.push({ k: 1, p: [cx, cy + 0.12 * k, 0], q: [cx, cy - 0.22 * k, 0], w: 0.08 * k, c: pal.lipid, a: alpha });
+      // 떨어져 있던 지방산 2개가 spread=0일 때 글리세롤에 붙어 중성지방 완성
+      const dx1 = (-0.13 - spread * 0.26) * k, dy1 = spread * 0.14 * k;
+      const dx2 = ( 0.13 + spread * 0.26) * k, dy2 = spread * 0.10 * k;
+      I.push({ k: 1, p: [cx + dx1, cy + 0.12 * k + dy1, 0], q: [cx + dx1 - spread * 0.04 * k, cy - 0.22 * k + dy1, 0], w: 0.08 * k, c: pal.lipid, a: alpha });
+      I.push({ k: 0, p: [cx + dx1, cy + 0.13 * k + dy1, 0], r: 0.06 * k, c: pal.lipid, a: alpha });
+      I.push({ k: 1, p: [cx + dx2, cy + 0.12 * k + dy2, 0], q: [cx + dx2 + spread * 0.04 * k, cy - 0.22 * k + dy2, 0], w: 0.08 * k, c: pal.lipid, a: alpha });
+      I.push({ k: 0, p: [cx + dx2, cy + 0.13 * k + dy2, 0], r: 0.06 * k, c: pal.lipid, a: alpha });
+    };
+
+    if (f < 6.0) {
+      // Phase 1~3: 내강 도착 → 막 접근 → 단순확산 → 중성지방 재조립
+      let yBase = 2.58, spread = 1.0, xSep = 0.68;
+      if (f < 2) {
+        const t = this.sm(f / 2);
+        yBase = 2.58 - 0.35 * t;
+      } else if (f < 4) {
+        const t = this.sm((f - 2) / 2);
+        yBase = 2.23 - 0.26 * t;
+      } else {
+        const tDiff = this.sm((f - 4) / 0.95);
+        const tRe = this.sm((f - 4.9) / 0.85);
+        yBase = 1.97 - 1.65 * tDiff;
+        spread = 1.0 - tRe;
+        xSep = 0.68 - 0.30 * tRe;
+      }
+      drawTG(2.4 - xSep, yBase, spread, aL, 1);
+      drawTG(2.4 + xSep, yBase - 0.05, spread, aL, 1);
+    } else {
+      // Phase 4~5: 유미입자 포장 → 느슨한 림프관 틈 통과 → 혈액 합류 방향 이동
+      const tPack = this.sm((f - 6.0) / 1.3);
+      const tDrop = f >= 8.0 ? this.sm((f - 8.0) / 0.95) : 0;
+      const tFlow = f >= 8.65 ? this.sm((f - 8.65) / 1.35) : 0;
+      const cx = 2.4 + 1.80 * tFlow;
+      const cy = 0.30 - 0.48 * tPack - 2.40 * tDrop;
+      const xSep = 0.38 * (1 - 0.56 * tPack);
+      const innerSc = 1 - 0.32 * tPack;
+      // 내부 중성지방 2개
+      drawTG(cx - xSep, cy + 0.03, 0, aL, innerSc);
+      drawTG(cx + xSep, cy - 0.03, 0, aL, innerSc);
+      // 바깥 단백질 피복 (유미입자 껍질, 최종 반지름 0.48 → 림프관 내강 높이 1.23 안쪽에 깔끔히 수용)
+      if (tPack > 0.05) {
+        const chR = 0.26 + 0.22 * tPack;
+        const coatHot = f >= 6 && f < 8 && pf !== 'water';
+        I.push({ k: 5, p: [cx, cy, 0], r: chR, c: pal.chylo, focus: coatHot, a: aL * Math.min(1, tPack * 1.2) });
+        const nBead = 8;
+        const beadR = chR - 0.02;
+        for (let k = 0; k < nBead; k++) {
+          const ang = k / nBead * Math.PI * 2 + 0.2;
+          I.push({ k: 0, p: [cx + beadR * Math.cos(ang), cy + beadR * Math.sin(ang), 0], r: 0.06, c: pal.chylo, a: aL * tPack });
+        }
+      }
+    }
+
+    // 7. 2D 이름표 (최대 5개, 375px 모바일 세로에서도 잘리지 않게 배치)
+    if (st.labels) {
+      if (pf !== 'lipid') {
+        O.push({ p: [-2.4, 1.55, 0], text: '막 수송체', c: pal.trans, dx: 0, dy: -28, lead: true });
+        O.push({ p: [-2.55, -3.12, 0], text: '모세혈관 → 간문맥 → 간', c: pal.art, dx: 0, dy: 22 });
+      }
+      if (pf !== 'water') {
+        O.push({ p: [2.4, 1.55, 0], text: '막 단순확산', c: pal.lipid, dx: 0, dy: -28, lead: true });
+        O.push({ p: [2.55, -3.28, 0], text: '림프관 → 혈액 합류', c: pal.lymph, dx: 0, dy: 22 });
+        if (f >= 4.8 && f < 6.0) {
+          O.push({ p: [2.4, 0.32, 0], text: '중성지방 재조립', c: pal.lipid, dx: 0, dy: 38, lead: true });
+        } else if (f >= 6.0 && f < 8.0) {
+          O.push({ p: [2.4, -0.18, 0], text: '유미입자 포장', c: pal.chylo, dx: 0, dy: -42, lead: true });
+        } else if (f >= 8.0) {
+          O.push({ p: [2.4, -1.90, 0], text: '느슨한 세포 틈', c: pal.lymph, dx: 0, dy: -24, lead: true });
+        }
+      }
+    }
+  }
+
+  // 주제 전용 상태(보기 옵션 키 등). 공통 상태에 합쳐져요.
+  extraState() {
+    return { cutaway: true, micro: true, labels: true, part: 'all', pathFilter: 'all' };
+  }
+
+  // 주제 전용 마크업 값. renderVals() 결과에 합쳐져요.
+  extraVals(st) {
+    const pal = this.pal(), f = st.f, pf = st.pathFilter || 'all', pt = st.part || 'all';
+    const partDefs = [
+      { key: 'all', label: '전체 보기', note: '소장 장벽의 융모 1개와 상피세포, 미세융모, 내부 모세혈관 망과 중심 림프관을 함께 봐요.' },
+      { key: 'micro', label: '미세융모', note: '융모를 덮는 상피세포 하나의 표면에 더 작은 미세융모가 돋아 흡수면을 약 300 m²로 넓혀요.' },
+      { key: 'cap', label: '모세혈관', note: '융모 내부의 붉고 푸른 모세혈관 망이에요. 흡수된 포도당과 아미노산이 이곳을 거쳐 간문맥으로 가요.' },
+      { key: 'lymph', label: '림프관', note: '융모 한가운데의 림프관이에요. 세포 사이 틈이 느슨해 크기가 큰 유미입자가 들어갈 수 있어요.' }
+    ];
+    const partFilters = partDefs.map((d) => ({
+      label: d.label, pressed: pt === d.key ? 'true' : 'false',
+      pick: () => this.setState({ part: d.key })
+    }));
+    const curPart = partDefs.find((d) => d.key === pt) || partDefs[0];
+
+    const pathDefs = [
+      { key: 'all', label: '전체 비교' },
+      { key: 'water', label: '수용성 (포도당·아미노산)' },
+      { key: 'lipid', label: '지용성 (지방산·모노글리세라이드)' }
+    ];
+    const pathFilters = pathDefs.map((d) => ({
+      label: d.label, pressed: pf === d.key ? 'true' : 'false',
+      pick: () => this.setState({ pathFilter: d.key })
+    }));
+
+    const routeInfo = pf === 'water'
+      ? { title: '수용성 흡수 요약', entry: '막 수송체', inside: '그대로 이동', vessel: '모세혈관', after: '간문맥 → 간' }
+      : pf === 'lipid'
+        ? { title: '지용성 흡수 요약', entry: '막 단순확산', inside: '유미입자 포장', vessel: '림프관', after: '혈액 합류' }
+        : { title: '두 경로 한눈에 비교', entry: '수송체 / 확산', inside: '유지 / 유미입자', vessel: '모세혈관 / 림프관', after: '간 / 혈액 합류' };
+
+    const events = [];
+    if (f < 2) {
+      if (pf !== 'lipid') events.push({ c: pal.gluc, text: '소화가 끝난 포도당·아미노산이 미세융모 표면에 도착해요.' });
+      if (pf !== 'water') events.push({ c: pal.lipid, text: '지방산·모노글리세라이드가 상피세포 막 표면에 닿아요.' });
+    } else if (f < 4) {
+      if (pf !== 'lipid') events.push({ c: pal.trans, text: '포도당·아미노산이 막 수송체로 촉진확산 또는 능동수송돼요.' });
+      if (pf !== 'water') events.push({ c: pal.lipid, text: '지용성 분자는 수송체 없이 인지질 막 쪽으로 다가가요.' });
+    } else if (f < 6) {
+      if (pf !== 'water') events.push({ c: pal.lipid, text: '지방산·모노글리세라이드가 막을 단순확산해 중성지방으로 다시 조립돼요.' });
+      if (pf !== 'lipid') events.push({ c: pal.gluc, text: '포도당·아미노산은 수용성 소단위 그대로 세포를 건너가요.' });
+    } else if (f < 8) {
+      if (pf !== 'water') events.push({ c: pal.chylo, text: '소장 상피세포가 중성지방을 단백질 등으로 감싸 유미입자로 포장해요.' });
+      if (pf !== 'lipid') events.push({ c: pal.gluc, text: '포도당·아미노산이 상피세포 아래쪽 막을 지나 모세혈관 입구에 도달해요.' });
+    } else {
+      if (pf !== 'lipid') events.push({ c: pal.art, text: '포도당·아미노산이 모세혈관→간문맥을 거쳐 간으로 이동해요.' });
+      if (pf !== 'water') events.push({ c: pal.lymph, text: '큰 유미입자가 느슨한 세포 틈으로 림프관에 들어가 혈액 합류를 향해 이동해요.' });
+    }
+
+    return {
+      partFilters: partFilters,
+      partNote: curPart.note,
+      pathFilters: pathFilters,
+      routeInfo: routeInfo,
+      events: events,
+      legend: {
+        epi: pal.epi, micro: pal.micro, art: pal.art, vein: pal.vein,
+        lymph: pal.lymph, wall: pal.wall, gluc: pal.gluc, aa: pal.aa,
+        trans: pal.trans, lipid: pal.lipid, chylo: pal.chylo
+      }
+    };
+  }
+
+  // ================= 공통 셸: 아래는 주제와 무관해요. 고치지 않아요 =================
+  constructor(...args) {
+    super(...args);
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    let narrow = false;
+    try { narrow = window.matchMedia('(max-width: 1023.98px)').matches; } catch (e) {}
+    let saved = null;
+    try { saved = window.localStorage.getItem('od-theme'); } catch (e) {}
+    const PANEL_W = { left: { min: 220, max: 480 }, right: { min: 280, max: 720 } };
+    let widths = {};
+    try { widths = JSON.parse(window.localStorage.getItem('interactive-panel-w')) || {}; } catch (e) {}
+    const okW = (side) => { const v = widths[side]; return typeof v === 'number' && v >= PANEL_W[side].min && v <= PANEL_W[side].max ? v : null; };
+    this.T = this.topic();
+    this.state = Object.assign({
+      mode: this.T.MODES[0].key, f: 0, playing: false, speed: 1, step: -1, spin: !reduce,
+      theme: (saved === 'light' || saved === 'dark') ? saved : (this.systemDark() ? 'dark' : 'light'),
+      // leftOpen/rightOpen: docked panels on wide screens; drawer: the one open drawer on narrow screens
+      leftOpen: true, rightOpen: true, drawer: null, narrow: narrow,
+      // leftW/rightW: user-set docked widths in px (null = default); resizing: a handle is being dragged
+      leftW: okW('left'), rightW: okW('right'), resizing: false
+    }, this.extraState());
+    this.reduceMotion = reduce;
+    this.K = {
+      PANEL_W: PANEL_W, PANEL_W_KEY: 'interactive-panel-w', PANEL_DEFAULT: { left: 320, right: 400 },
+      THEMES: {
+        light: { bg: '#ffffff', surface: '#f7f8fa', ink: '#111111', ink2: '#6b7280', line: '#d9dee7', accent: '#1677ff', accentInk: '#1b64da', btnBg: '#1b64da', onBtn: '#ffffff', warn: '#b54708', prof: '#6941c6', supp: '#067647', danger: '#d92d20', scroll: '#c9d0db', scrollHover: '#9aa3b2' },
+        dark: { bg: '#17171c', surface: '#212128', ink: '#f2f4f6', ink2: '#a3abb8', line: '#34353d', accent: '#3182f6', accentInk: '#6ea4ff', btnBg: '#1b64da', onBtn: '#ffffff', warn: '#f5a15c', prof: '#b69cff', supp: '#5fd39a', danger: '#ff6b61', scroll: '#3f414b', scrollHover: '#5b5e6a' }
+      }
+    };
+    this.cam = Object.assign({}, this.modeDef().cam);
+    this.sim = { f: 0, cx: 0 };
+    this.pointer = { x: -1, y: -1, inside: false, drag: false, lx: 0, ly: 0 };
+    this.colorCache = {};
+    this._tick = (t) => this.tick(t);
+    this._canvasRef = (el) => this.attachCanvas(el);
+    this.handles = {};
+    this._handleRefL = (el) => this.attachHandle('left', el);
+    this._handleRefR = (el) => this.attachHandle('right', el);
+  }
+
+  componentWillUnmount() {
+    this.attachCanvas(null);
+    this.attachHandle('left', null);
+    this.attachHandle('right', null);
+  }
+
+  modeDef(key) {
+    const k = key || this.state.mode;
+    return this.T.MODES.find((m) => m.key === k) || this.T.MODES[0];
+  }
+  systemDark() {
+    try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
+  }
+  isNarrow() {
+    try { return window.matchMedia('(max-width: 1023.98px)').matches; } catch (e) { return false; }
+  }
+  syncBreakpoint() { this.setState({ narrow: this.isNarrow(), drawer: null }); }
+  // In drawer mode only one panel is open at a time.
+  togglePanel(side) {
+    const st = this.state;
+    if (st.narrow) this.setState({ drawer: st.drawer === side ? null : side });
+    else if (side === 'left') this.setState({ leftOpen: !st.leftOpen });
+    else this.setState({ rightOpen: !st.rightOpen });
+  }
+  // Docked panel width: the canvas column always keeps at least 400px.
+  panelMax(side) {
+    const lim = this.K.PANEL_W[side], other = side === 'left' ? 'right' : 'left', st = this.state;
+    const h = this.handles[other];
+    const otherOpen = other === 'left' ? st.leftOpen : st.rightOpen;
+    const otherW = !otherOpen ? 0 : h ? h.el.parentElement.getBoundingClientRect().width
+      : (st[other + 'W'] || this.K.PANEL_DEFAULT[other]);
+    return Math.max(lim.min, Math.min(lim.max, (window.innerWidth || 1440) - otherW - 400));
+  }
+  setPanelWidth(side, px, save) {
+    const v = Math.round(Math.min(Math.max(px, this.K.PANEL_W[side].min), this.panelMax(side)));
+    this.setState({ [side + 'W']: v });
+    if (save) this.savePanelWidths(side, v);
+  }
+  resetPanelWidth(side) {
+    this.setState({ [side + 'W']: null });
+    this.savePanelWidths(side, null);
+  }
+  savePanelWidths(side, v) {
+    try {
+      const key = this.K.PANEL_W_KEY;
+      let w = {};
+      try { w = JSON.parse(window.localStorage.getItem(key)) || {}; } catch (e) {}
+      if (v == null) delete w[side]; else w[side] = v;
+      window.localStorage.setItem(key, JSON.stringify(w));
+    } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ }
+  }
+  // Re-fit user widths when the window shrinks (not saved).
+  refitPanels() {
+    ['left', 'right'].forEach((side) => {
+      const w = this.state[side + 'W'];
+      if (w != null && w > this.panelMax(side)) this.setPanelWidth(side, w, false);
+    });
+  }
+  attachHandle(side, el) {
+    const old = this.handles[side];
+    if (old && old.el === el) return;
+    if (old) {
+      Object.keys(old.on).forEach((ev) => old.el.removeEventListener(ev, old.on[ev]));
+      delete this.handles[side];
+      if (!Object.keys(this.handles).length) window.removeEventListener('resize', this._refit);
+    }
+    if (!el) return;
+    const dir = side === 'left' ? 1 : -1;
+    const width = () => el.parentElement.getBoundingClientRect().width;
+    let drag = null;
+    const on = {
+      pointerdown: (e) => {
+        if (this.state.narrow || e.button !== 0) return;
+        e.preventDefault();
+        drag = { x: e.clientX, w: width() };
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        this.setState({ resizing: true });
+      },
+      pointermove: (e) => { if (drag) this.setPanelWidth(side, drag.w + dir * (e.clientX - drag.x), false); },
+      pointerup: () => {
+        if (!drag) return;
+        drag = null;
+        this.setState({ resizing: false });
+        this.setPanelWidth(side, width(), true);
+      },
+      dblclick: () => this.resetPanelWidth(side),
+      keydown: (e) => {
+        const step = e.shiftKey ? 64 : 16;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault(); e.stopPropagation();
+          this.setPanelWidth(side, width() + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+        } else if (e.key === 'Home') { e.preventDefault(); e.stopPropagation(); this.resetPanelWidth(side); }
+      }
+    };
+    on.pointercancel = on.pointerup;
+    Object.keys(on).forEach((ev) => el.addEventListener(ev, on[ev]));
+    if (!Object.keys(this.handles).length) {
+      this._refit = this._refit || (() => this.refitPanels());
+      window.addEventListener('resize', this._refit);
+    }
+    this.handles[side] = { el: el, on: on };
+  }
+  textTone(hex) { return this.state.theme === 'light' ? this.mix(hex, '#000000', 0.4) : hex; }
+  pal() { return this.T.PAL[this.state.theme] || this.T.PAL.dark; }
+  setTheme(t) {
+    this.setState({ theme: t });
+    try {
+      if ((t === 'dark') === this.systemDark()) window.localStorage.removeItem('od-theme');
+      else window.localStorage.setItem('od-theme', t);
+    } catch (e) {}
+  }
+
+  attachCanvas(el) {
+    if (this.canvas === el) return;
+    if (this.canvas) {
+      const c = this.canvas;
+      c.removeEventListener('pointerdown', this._pd);
+      c.removeEventListener('pointermove', this._pm);
+      c.removeEventListener('pointerup', this._pu);
+      c.removeEventListener('pointercancel', this._pu);
+      c.removeEventListener('pointerleave', this._pl);
+      cancelAnimationFrame(this.raf);
+      try { this._mq.removeEventListener('change', this._mqH); } catch (err) {}
+    }
+    this.canvas = el || null;
+    if (!el) return;
+    this.ctx = el.getContext('2d');
+    const p = this.pointer;
+    this._pd = (e) => {
+      if (!this.modeDef().rotatable) return;
+      p.drag = true; p.lx = e.clientX; p.ly = e.clientY;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      el.style.cursor = 'grabbing';
+    };
+    this._pm = (e) => {
+      const r = el.getBoundingClientRect();
+      p.x = e.clientX - r.left; p.y = e.clientY - r.top; p.inside = true;
+      if (p.drag && this.modeDef().rotatable) {
+        this.cam.yaw += (e.clientX - p.lx) * 0.008;
+        this.cam.pitch = Math.max(-1.45, Math.min(1.45, this.cam.pitch + (e.clientY - p.ly) * 0.008));
+        p.lx = e.clientX; p.ly = e.clientY;
+      }
+    };
+    this._pu = () => { p.drag = false; el.style.cursor = ''; };
+    this._pl = () => { p.inside = false; };
+    el.addEventListener('pointerdown', this._pd);
+    el.addEventListener('pointermove', this._pm);
+    el.addEventListener('pointerup', this._pu);
+    el.addEventListener('pointercancel', this._pu);
+    el.addEventListener('pointerleave', this._pl);
+    try {
+      this._mq = window.matchMedia('(max-width: 1023.98px)');
+      this._mqH = () => this.syncBreakpoint();
+      this._mq.addEventListener('change', this._mqH);
+    } catch (err) {}
+    this.last = 0;
+    this.raf = requestAnimationFrame(this._tick);
+  }
+
+  tick(t) {
+    if (!this.canvas) return;
+    const dt = this.last ? Math.min(0.05, (t - this.last) / 1000) : 0;
+    this.last = t;
+    const st = this.state, m = this.modeDef(), pb = m.playback;
+    if (m.autoSpin && st.spin && !this.pointer.drag) this.cam.yaw += dt * 0.3;
+    if (pb && st.playing) {
+      this.sim.f = Math.min(pb.fmax, this.sim.f + dt * pb.rate * st.speed);
+      if (this.sim.f >= pb.fmax) this.setState({ playing: false, f: this.sim.f });
+      else if (t - (this.lastPush || 0) > 120) { this.lastPush = t; this.setState({ f: this.sim.f }); }
+    }
+    // a broken scene keeps the page alive but is reported once for the browser check
+    try { this.draw(dt, t); } catch (err) { if (!this.drawErr) { this.drawErr = true; console.error(err); } }
+    this.raf = requestAnimationFrame(this._tick);
+  }
+
+  // ---------- math helpers (장면에서 써도 돼요) ----------
+  lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  sm(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  rgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  mix(hex, to, amt) {
+    const a = this.rgb(hex), b = this.rgb(to);
+    return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * amt) + ',' + Math.round(a[1] + (b[1] - a[1]) * amt) + ',' + Math.round(a[2] + (b[2] - a[2]) * amt) + ')';
+  }
+  rgba(hex, al) { const a = this.rgb(hex); return 'rgba(' + a[0] + ',' + a[1] + ',' + a[2] + ',' + al + ')'; }
+  shades(hex) {
+    let s = this.colorCache[hex];
+    if (!s) { s = { hi: this.mix(hex, '#FFFFFF', 0.55), mid: hex, lo: this.mix(hex, '#000000', 0.55) }; this.colorCache[hex] = s; }
+    return s;
+  }
+  proj(p, V) {
+    const x = p[0] - V.cx, y = p[1], z = p[2];
+    const x1 = x * V.cy + z * V.sy, z1 = -x * V.sy + z * V.cy;
+    const y2 = y * V.cp - z1 * V.sp, z2 = y * V.sp + z1 * V.cp;
+    const s = V.F / Math.max(2, V.D - z2);
+    return [V.ox + x1 * s, V.oy - y2 * s, z2, s];
+  }
+
+  // ---------- drawing ----------
+  draw(dt, now) {
+    const el = this.canvas, ctx = this.ctx, st = this.state, m = this.modeDef();
+    const dpr = window.devicePixelRatio || 1;
+    const W = el.clientWidth, H = el.clientHeight;
+    if (!W || !H) return;
+    if (el.width !== Math.round(W * dpr) || el.height !== Math.round(H * dpr)) { el.width = Math.round(W * dpr); el.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const pal = this.pal();
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+
+    const I = [], O = [];
+    this.buildScene(st.mode, I, O);
+    const scale = Math.min(W / m.fit[0], H / m.fit[1]), D = m.D, z = this.cam.zoom;
+    const V = {
+      cx: this.sim.cx, cy: Math.cos(this.cam.yaw), sy: Math.sin(this.cam.yaw), cp: Math.cos(this.cam.pitch), sp: Math.sin(this.cam.pitch),
+      F: scale * z * D, D: D, ox: W / 2, oy: H / 2 - (m.playback ? 20 : 0)
+    };
+    let zmin = Infinity, zmax = -Infinity;
+    for (const it of I) {
+      it.A = this.proj(it.p, V);
+      if (it.q) { it.B = this.proj(it.q, V); it.z = (it.A[2] + it.B[2]) / 2; } else it.z = it.A[2];
+      if (it.z < zmin) zmin = it.z;
+      if (it.z > zmax) zmax = it.z;
+    }
+    I.sort((a, b) => a.z - b.z);
+    // depth fog; a flat scene (all items at one depth) is drawn without it
+    const span = zmax - zmin;
+    for (const it of I) {
+      const fog = span < 0.01 ? 1 : 0.42 + 0.58 * ((it.z - zmin) / span);
+      ctx.globalAlpha = Math.max(0, (it.a == null ? 1 : it.a) * fog);
+      if (ctx.globalAlpha < 0.01) continue;
+      const x = it.A[0], y = it.A[1], s = it.A[3];
+      if (it.k === 0) {
+        const R = it.r * s;
+        if (R < 0.4) continue;
+        if (it.flat) { ctx.fillStyle = it.c; ctx.beginPath(); ctx.arc(x, y, Math.max(1.3, R), 0, 6.2832); ctx.fill(); }
+        else {
+          const sh = this.shades(it.c);
+          const g = ctx.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R);
+          g.addColorStop(0, sh.hi); g.addColorStop(0.5, sh.mid); g.addColorStop(1, sh.lo);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.2832); ctx.fill();
+        }
+      } else if (it.k === 1) {
+        const lw = Math.max(1, it.w * (s + it.B[3]) / 2);
+        ctx.lineCap = it.flat ? 'butt' : 'round';
+        if (it.rod) {
+          ctx.strokeStyle = this.shades(it.c).lo; ctx.lineWidth = lw + 2;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(it.B[0], it.B[1]); ctx.stroke();
+        }
+        ctx.strokeStyle = it.c; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(it.B[0], it.B[1]); ctx.stroke();
+      } else if (it.k === 3) {
+        const fs = Math.max(8, Math.min(14, it.size * s / (scale * z) * 1.05));
+        ctx.font = '700 ' + fs + 'px "Pretendard", system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = it.c; ctx.fillText(it.text, x, y + 0.5);
+      } else if (it.k === 4) {
+        const ang = Math.atan2(it.B[1] - y, it.B[0] - x), mx = (x + it.B[0]) / 2, my = (y + it.B[1]) / 2, r = 6;
+        ctx.fillStyle = it.c; ctx.beginPath();
+        ctx.moveTo(mx + Math.cos(ang) * r, my + Math.sin(ang) * r);
+        ctx.lineTo(mx + Math.cos(ang + 2.5) * r, my + Math.sin(ang + 2.5) * r);
+        ctx.lineTo(mx + Math.cos(ang - 2.5) * r, my + Math.sin(ang - 2.5) * r);
+        ctx.closePath(); ctx.fill();
+      } else if (it.k === 5) {
+        // lit translucent sphere, highlight up-left like the solid spheres
+        const R = it.r * s, ba = pal.blobAlpha == null ? 0.3 : pal.blobAlpha;
+        const g = ctx.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R);
+        g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.3, this.rgba(it.c, Math.min(1, ba + 0.15))); g.addColorStop(1, this.rgba(it.c, 0.18));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.2832); ctx.fill();
+        ctx.strokeStyle = it.c; ctx.lineWidth = it.focus ? 3 : 1.5; ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (const o of O) this.drawOverlay(o, V, now);
+  }
+
+  drawOverlay(o, V, now) {
+    const ctx = this.ctx, A = this.proj(o.p, V), pal = this.pal();
+    if (o.t === 'ring') {
+      const r = Math.max(6, 0.32 * A[3]) * (1 + (this.reduceMotion ? 0 : 0.15 * Math.sin((now || 0) / 160)));
+      ctx.globalAlpha = 1; ctx.strokeStyle = pal.ring; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(A[0], A[1], r, 0, 6.2832); ctx.stroke();
+      ctx.font = '600 11px "Pretendard", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = pal.ring; ctx.fillText(o.text, A[0], A[1] + r + 10);
+      return;
+    }
+    const size = o.size || 12, x = A[0] + (o.dx || 0), y = A[1] + (o.dy || 0);
+    ctx.font = '600 ' + size + 'px "Pretendard", system-ui, sans-serif';
+    const tw = ctx.measureText(o.text).width, w = tw + 14, h = size + 10;
+    ctx.globalAlpha = o.a == null ? 1 : o.a;
+    if (o.lead) {
+      ctx.strokeStyle = this.rgba(o.c, 0.6); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(x, y); ctx.stroke();
+    }
+    ctx.fillStyle = pal.labelBg;
+    ctx.strokeStyle = this.rgba(o.c, 0.55); ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 6); else ctx.rect(x - w / 2, y - h / 2, w, h);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = pal.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(o.text, x, y + 0.5);
+    ctx.globalAlpha = 1;
+  }
+
+  setMode(mode) {
+    this.cam = Object.assign({}, this.modeDef(mode).cam);
+    this.sim.f = 0;
+    this.pointer.drag = false;
+    this.setState({ mode: mode, f: 0, playing: false, step: -1 });
+  }
+
+  pickStep(i) {
+    const s = (this.T.STEPS || [])[i];
+    if (!s) return;
+    if (s.mode !== this.state.mode) this.setMode(s.mode);
+    if (s.f != null) this.sim.f = s.f;
+    this.setState({ f: this.sim.f, playing: false, step: i });
+    this.revealStepDetail();
+  }
+
+  // Scroll the left panel so the step text under the list shows, keeping the pressed button in view.
+  revealStepDetail() {
+    if (typeof document === 'undefined') return;
+    requestAnimationFrame(() => {
+      const box = document.querySelector('.panel-left .panel-inner'), d = box && box.querySelector('.detail');
+      if (!d) return;
+      const pad = 16, b = box.getBoundingClientRect();
+      let dy = d.getBoundingClientRect().bottom + pad - b.bottom;
+      const btn = d.parentElement.querySelector('.steps [aria-pressed="true"]');
+      if (btn) dy = Math.min(dy, btn.getBoundingClientRect().top - pad - b.top);
+      if (dy <= 0) return;
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      box.scrollTo({ top: box.scrollTop + dy, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+
+  renderVals() {
+    const st = this.state, T = this.T, m = this.modeDef(), pb = m.playback;
+    const tg = T.TOGGLES ? (Array.isArray(T.TOGGLES) ? T.TOGGLES : (T.TOGGLES[st.mode] || [])) : [];
+    const togDefs = tg.concat(m.autoSpin ? [['spin', '자동 회전']] : []);
+    const toggles = togDefs.map((d) => ({
+      label: d[1], pressed: st[d[0]] ? 'true' : 'false',
+      toggle: () => { const o = {}; o[d[0]] = !st[d[0]]; this.setState(o); }
+    }));
+    const STEPS = T.STEPS || [];
+    const steps = STEPS.map((s, i) => ({ s: s, i: i })).filter((x) => x.s.mode === st.mode).map((x, k) => ({
+      num: k + 1, title: x.s.title, who: x.s.who, c: x.s.c, pressed: st.step === x.i ? 'true' : 'false',
+      pick: () => this.pickStep(x.i)
+    }));
+    const speeds = [0.5, 1, 2].map((v) => ({
+      label: v + '×', pressed: st.speed === v ? 'true' : 'false',
+      pick: () => this.setState({ speed: v })
+    }));
+    const is = {};
+    T.MODES.forEach((d) => { is[d.key] = d.key === st.mode; });
+    const f = st.f;
+    const isDark = st.theme === 'dark';
+    const leftOn = st.narrow ? st.drawer === 'left' : st.leftOpen, rightOn = st.narrow ? st.drawer === 'right' : st.rightOpen;
+    return Object.assign({
+      th: this.K.THEMES[st.theme], isDark: isDark, isLight: !isDark,
+      themeLabel: isDark ? '라이트 모드로 전환' : '다크 모드로 전환',
+      toggleTheme: () => this.setTheme(isDark ? 'light' : 'dark'),
+      canvasRef: this._canvasRef, canvasCls: m.rotatable ? '' : 'is-fixed',
+      hasModes: T.MODES.length > 1, is: is,
+      modes: T.MODES.map((d) => ({ label: d.label, pressed: d.key === st.mode ? 'true' : 'false', pick: () => { if (d.key !== this.state.mode) this.setMode(d.key); } })),
+      leftCls: leftOn ? 'is-open' : '', rightCls: rightOn ? 'is-open' : '',
+      leftExpanded: leftOn ? 'true' : 'false', rightExpanded: rightOn ? 'true' : 'false',
+      scrimCls: (st.narrow && st.drawer) ? 'is-on' : '',
+      toggleLeft: () => this.togglePanel('left'),
+      toggleRight: () => this.togglePanel('right'),
+      closePanels: () => this.setState({ drawer: null }),
+      layoutStyle: ((st.leftW ? '--pl-user: ' + st.leftW + 'px; ' : '') + (st.rightW ? '--pr-user: ' + st.rightW + 'px;' : '')).trim(),
+      layoutCls: st.resizing ? 'is-resizing' : '',
+      leftWNow: st.leftW ? String(st.leftW) : '', rightWNow: st.rightW ? String(st.rightW) : '',
+      leftHandleRef: this._handleRefL, rightHandleRef: this._handleRefR,
+      onKey: (e) => { if (e.key === 'Escape' && this.state.narrow && this.state.drawer) this.setState({ drawer: null }); },
+      hasToggles: toggles.length > 0, toggles: toggles,
+      hasSteps: steps.length > 0, steps: steps,
+      hasStep: st.step >= 0 && st.step < STEPS.length, stepDetail: st.step >= 0 && STEPS[st.step] ? STEPS[st.step].text : '',
+      mistakes: (T.MISTAKES && T.MISTAKES[st.mode]) || [],
+      canvasLabel: m.canvasLabel(f),
+      zoomIn: () => { this.cam.zoom = Math.min(3, this.cam.zoom * 1.2); },
+      zoomOut: () => { this.cam.zoom = Math.max(0.5, this.cam.zoom / 1.2); },
+      resetView: () => { this.cam = Object.assign({}, m.cam); },
+      hasPlayback: !!pb, isPlaying: st.playing, notPlaying: !st.playing, playLabel: st.playing ? '일시정지' : '재생',
+      togglePlay: () => {
+        if (!pb) return;
+        if (!st.playing && this.sim.f >= pb.fmax) this.sim.f = 0;
+        this.setState({ playing: !st.playing, step: -1, f: this.sim.f });
+      },
+      fInt: Math.round(f * 10), fLabel: pb ? pb.label(f) : '', fMax10: pb ? Math.round(pb.fmax * 10) : 0,
+      onScrub: (e) => { const v = Number(e.target.value) / 10; this.sim.f = v; this.setState({ f: v, playing: false, step: -1 }); },
+      speeds: speeds
+    }, this.extraVals(st));
+  }
+}
+mountDC(Component);
+</script>
+</body>
+</html>

@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>소화 조절 호르몬 회로</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--radius:8px;--tap:48px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--dur:220ms;--dur-exit:150ms;--ease-out:cubic-bezier(.2,.8,.2,1);--scrim:rgba(0,0,0,.4);
+  position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;box-sizing:border-box;
+  background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sans-serif;font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.app *,.app *::before,.app *::after{box-sizing:border-box}
+.app button{font-family:inherit;color:inherit}
+.app :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+
+.topbar{display:flex;align-items:center;gap:var(--s2);min-height:56px;padding:var(--s2) var(--s3);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:17px;font-weight:700;white-space:nowrap}
+.text-btn{flex:none;min-height:44px;min-width:44px;padding:0 var(--s3);border:0;border-radius:var(--radius);background:transparent;color:var(--ink);font:600 14px/1 'Pretendard',system-ui,sans-serif;cursor:pointer}
+.panel-toggle{display:inline-flex;align-items:center;gap:var(--s1);padding:0 var(--s2)}
+.panel-toggle svg,.theme-toggle svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel-toggle .strip{fill:transparent;stroke:none;transition:fill 150ms ease-out}
+.panel-toggle[aria-expanded="true"]{color:var(--accent-ink)}
+.panel-toggle[aria-expanded="true"] .strip{fill:currentColor}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;padding:0}
+.seg{flex:none;display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:var(--radius)}
+.seg button{min-height:40px;padding:0 var(--s3);border:0;border-radius:6px;background:transparent;color:var(--ink-2);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--btn-bg);color:var(--on-btn)}
+
+.layout{display:grid;grid-template-columns:auto minmax(320px,1fr) auto;min-height:0}
+.panel{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--bg);color:var(--ink)}
+.panel-left{grid-column:1;width:clamp(260px,20vw,320px);border-right:1px solid var(--line)}
+.panel-right{grid-column:3;width:clamp(320px,24vw,400px);border-left:1px solid var(--line)}
+.panel-inner{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--s4) var(--s4) var(--s6)}
+.panel-inner::-webkit-scrollbar{width:8px}
+.panel-inner::-webkit-scrollbar-track{background:transparent}
+.panel-inner::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:8px;border:2px solid var(--bg)}
+.panel-inner::-webkit-scrollbar-thumb:hover{background:var(--scroll-hover)}
+@supports (scrollbar-color:auto){.panel-inner{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}}
+.panel-head{display:flex;align-items:center;gap:var(--s2);min-height:44px;margin-bottom:var(--s2)}
+.panel-head h2{flex:1 1 0;min-width:0;margin:0;font-size:22px;line-height:1.4}
+.stage{grid-column:2;position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--bg)}
+.scrim{display:none}
+.panel-resize{display:none}
+
+.sec{margin-top:var(--s5);padding-top:var(--s5);border-top:1px solid var(--line)}
+.panel-head + .sec,.panel-head + div > .sec:first-child{margin-top:0;padding-top:0;border-top:0}
+.sec-title{display:block;margin:0 0 var(--s3);font-size:19px;font-weight:700;line-height:1.4;letter-spacing:-0.01em}
+.sub{margin:var(--s3) 0 0;font-size:14px;line-height:1.6;color:var(--ink-2)}
+
+.opt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.btn{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:var(--tap);padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;line-height:1.3;text-align:left;cursor:pointer}
+.btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink)}
+.btn .box{flex:none;width:12px;height:12px;border-radius:3px;border:1.5px solid currentColor}
+.btn[aria-pressed="true"] .box{background:currentColor}
+.steps{display:flex;flex-direction:column;gap:var(--s2)}
+.steps .btn{padding:var(--s2) var(--s3);gap:var(--s3)}
+.step-num{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid;font-size:12px;font-weight:700;color:var(--ink)}
+.step-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.step-txt b{font-size:15px;font-weight:700}
+.step-txt span{font-size:13px;font-weight:500;color:var(--ink-2)}
+.detail{margin-top:var(--s3);padding:var(--s4);border-radius:var(--radius);background:var(--surface);font-size:15px;line-height:1.7}
+
+
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{padding:var(--s3);border-radius:var(--radius);background:var(--surface)}
+.tile b{display:block;font-size:20px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.events{display:flex;flex-direction:column;gap:var(--s2)}
+.event{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.6}
+.dot{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2) var(--s3);font-size:13px;color:var(--ink-2)}
+.legend div{display:flex;align-items:center;gap:var(--s2)}
+.sw{flex:none;width:16px;height:6px;border-radius:3px}
+.sw.ball{width:12px;height:12px;border-radius:50%}
+.sec.warn{border-top:0;padding:var(--s4);border-radius:var(--radius);background:var(--surface);font-size:15px;line-height:1.7}
+.warn .sec-title{color:var(--warn);font-size:17px}
+.mistake{margin-top:var(--s3)}
+.mistake b{display:block;font-weight:700}
+.mistake span{color:var(--ink-2)}
+
+.canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.canvas.is-fixed{cursor:default}
+.view-btns{position:absolute;top:var(--s3);right:var(--s3);display:flex;gap:6px}
+.icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);cursor:pointer}
+.icon-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink)}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.float{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.hover-card{position:absolute;left:var(--s3);bottom:var(--s3);display:flex;flex-direction:column;gap:2px;padding:var(--s3) var(--s4);pointer-events:none}
+.hover-card .k{font-size:13px;color:var(--ink-2)}
+.hover-card .v{font-size:18px;font-weight:700}
+.playbar{position:absolute;left:var(--s3);right:var(--s3);bottom:var(--s3);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3)}
+.play{flex:none;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--radius);background:var(--btn-bg);color:var(--on-btn) !important;cursor:pointer}
+.play svg{width:18px;height:18px;fill:currentColor}
+.scrub{flex:1 1 200px;min-width:160px;display:flex;flex-direction:column;gap:2px}
+.scrub span{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.scrub input{width:100%;height:24px;margin:0;accent-color:var(--accent)}
+.speeds{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:var(--radius)}
+.speeds button{min-width:48px;height:40px;padding:0 var(--s2);border:0;border-radius:6px;background:transparent;color:var(--ink-2);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+.speeds button[aria-pressed="true"]{background:var(--btn-bg);color:var(--on-btn)}
+
+@media (hover:hover){.btn:hover,.icon-btn:hover{background:var(--surface)}.text-btn:hover{background:var(--surface)}}
+@media (min-width:1024px){
+  .panel-head{display:none}
+  .layout{--pl:var(--pl-user,clamp(260px,20vw,320px));--pr:var(--pr-user,clamp(320px,24vw,400px))}
+  .panel{width:0;border-width:0;visibility:hidden;transition:width var(--dur-exit) ease-in,visibility 0s linear var(--dur-exit)}
+  .panel-left.is-open{width:var(--pl)}
+  .panel-right.is-open{width:var(--pr)}
+  .panel.is-open{visibility:visible;border-width:1px;transition:width var(--dur) var(--ease-out)}
+  .panel-left .panel-inner{width:var(--pl)}
+  .panel-right .panel-inner{width:var(--pr);align-self:flex-end}
+  .layout.is-resizing .panel{transition:none}
+  .layout.is-resizing{cursor:col-resize;user-select:none}
+  .panel-resize{display:block;position:absolute;top:0;bottom:0;z-index:2;width:12px;padding:0;border:0;background:transparent;cursor:col-resize;touch-action:none}
+  .panel-left .panel-resize{right:0}
+  .panel-right .panel-resize{left:0}
+  .panel-resize::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;transition:opacity 150ms ease-out}
+  .panel-left .panel-resize::after{right:0}
+  .panel-right .panel-resize::after{left:0}
+  .panel-resize:focus-visible{outline:none}
+  .panel-resize:focus-visible::after,.is-resizing .panel-resize:active::after{opacity:1}
+  @media (hover:hover){.panel-resize:hover::after{opacity:1}}
+}
+@media (max-width: 1023.98px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .stage{grid-column:1}
+  .panel{position:fixed;top:0;bottom:0;z-index:40;visibility:hidden;transition:transform var(--dur-exit) ease-in,visibility 0s linear var(--dur-exit)}
+  .panel-left{left:0;width:min(304px,88vw);transform:translateX(-100%)}
+  .panel-right{right:0;width:min(360px,88vw);transform:translateX(100%)}
+  .panel.is-open{visibility:visible;transform:none;transition:transform var(--dur) var(--ease-out)}
+  .panel-inner{padding-top:calc(var(--s3) + env(safe-area-inset-top));padding-bottom:calc(var(--s6) + env(safe-area-inset-bottom))}
+  .scrim{display:block;position:fixed;inset:0;z-index:35;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity var(--dur-exit) ease-in,visibility 0s linear var(--dur-exit)}
+  .scrim.is-on{opacity:1;visibility:visible;transition:opacity var(--dur) var(--ease-out)}
+}
+@media (max-width:640px){.brand{display:none}.topbar{justify-content:space-between}}
+@media (max-width:480px){.panel-toggle span{display:none}.seg button{padding:0 var(--s2)}}
+@media (prefers-reduced-motion:reduce){.panel,.panel.is-open,.scrim,.scrim.is-on,.panel-toggle .strip,.panel-resize::after{transition:none}}
+</style>
+</helmet>
+<div class="app" onKeyDown="{{onKey}}" style="--bg: {{th.bg}}; --surface: {{th.surface}}; --ink: {{th.ink}}; --ink-2: {{th.ink2}}; --line: {{th.line}}; --accent: {{th.accent}}; --accent-ink: {{th.accentInk}}; --btn-bg: {{th.btnBg}}; --on-btn: {{th.onBtn}}; --warn: {{th.warn}}; --prof: {{th.prof}}; --supp: {{th.supp}}; --danger: {{th.danger}}; --scroll: {{th.scroll}}; --scroll-hover: {{th.scrollHover}}">
+<header class="topbar">
+<button class="text-btn panel-toggle" type="button" aria-label="조작 패널" aria-expanded="{{leftExpanded}}" onClick="{{toggleLeft}}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"></rect><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path></svg><span>조작</span></button>
+<strong class="brand">소화 조절 호르몬 회로</strong>
+<sc-if value="{{hasModes}}" hint-placeholder-val="{{ true }}">
+<div class="seg" role="group" aria-label="보기 선택">
+<sc-for list="{{modes}}" as="md" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{md.pressed}}" onClick="{{md.pick}}">{{md.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<button class="text-btn theme-toggle" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+</button>
+<button class="text-btn panel-toggle" type="button" aria-label="설명 패널" aria-expanded="{{rightExpanded}}" onClick="{{toggleRight}}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"></rect><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M15 4v16"></path></svg><span>설명</span></button>
+</header>
+
+<div class="layout {{layoutCls}}" style="{{layoutStyle}}">
+<aside class="panel panel-left {{leftCls}}" aria-label="조작">
+<div class="panel-resize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="220" aria-valuemax="480" aria-valuenow="{{leftWNow}}" ref="{{leftHandleRef}}"></div>
+<div class="panel-inner">
+<div class="panel-head"><h2>조작</h2><button class="text-btn" type="button" onClick="{{closePanels}}">닫기</button></div>
+
+<sc-if value="{{hasToggles}}" hint-placeholder-val="{{ true }}">
+<div class="sec">
+<h3 class="sec-title">보기 옵션</h3>
+<div class="opt">
+<sc-for list="{{toggles}}" as="t" hint-placeholder-count="2">
+<button class="btn" type="button" aria-pressed="{{t.pressed}}" onClick="{{t.toggle}}"><span class="box" aria-hidden="true"></span>{{t.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- SLOT:left -->
+<sc-if value="{{is.stim}}" hint-placeholder-val="{{ false }}">
+<div class="sec">
+<h3 class="sec-title">자극 조건 고르기</h3>
+<div class="steps">
+<sc-for list="{{stimOpts}}" as="c" hint-placeholder-count="3">
+<button class="btn" type="button" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}"><span class="step-num num" style="border-color: {{c.c}}">{{c.num}}</span><span class="step-txt"><b>{{c.title}}</b><span>{{c.sub}}</span></span></button>
+</sc-for>
+</div>
+<div class="detail" aria-live="polite">{{stimDetail}}</div>
+</div>
+</sc-if>
+<!-- /SLOT:left -->
+
+<sc-if value="{{hasSteps}}" hint-placeholder-val="{{ true }}">
+<div class="sec">
+<h3 class="sec-title">단계</h3>
+<div class="steps">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="2">
+<button class="btn" type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}"><span class="step-num num" style="border-color: {{s.c}}">{{s.num}}</span><span class="step-txt"><b>{{s.title}}</b><span>{{s.who}}</span></span></button>
+</sc-for>
+</div>
+<sc-if value="{{hasStep}}" hint-placeholder-val="{{ false }}">
+<div class="detail" aria-live="polite">{{stepDetail}}</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</aside>
+
+<section class="stage" aria-label="모형 보기">
+<canvas class="canvas {{canvasCls}}" ref="{{canvasRef}}" role="img" aria-label="{{canvasLabel}}"></canvas>
+<div class="view-btns">
+<button class="icon-btn" type="button" aria-label="확대" onClick="{{zoomIn}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button class="icon-btn" type="button" aria-label="축소" onClick="{{zoomOut}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<button class="icon-btn" type="button" aria-label="시점 처음으로" onClick="{{resetView}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"></path><path d="M4 4v5h5"></path></svg></button>
+</div>
+
+<sc-if value="{{hasPlayback}}" hint-placeholder-val="{{ false }}">
+<div class="playbar float">
+<button class="play" type="button" aria-label="{{playLabel}}" onClick="{{togglePlay}}">
+<sc-if value="{{isPlaying}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+<sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"></path></svg></sc-if>
+</button>
+<label class="scrub">
+<span>{{fLabel}}</span>
+<input type="range" min="0" max="{{fMax10}}" step="1" value="{{fInt}}" onChange="{{onScrub}}">
+</label>
+<div class="speeds" role="group" aria-label="재생 속도">
+<sc-for list="{{speeds}}" as="sp" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{sp.pressed}}" onClick="{{sp.pick}}">{{sp.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</section>
+
+<aside class="panel panel-right {{rightCls}}" aria-label="설명">
+<div class="panel-resize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="280" aria-valuemax="720" aria-valuenow="{{rightWNow}}" ref="{{rightHandleRef}}"></div>
+<div class="panel-inner">
+<div class="panel-head"><h2>설명</h2><button class="text-btn" type="button" onClick="{{closePanels}}">닫기</button></div>
+
+<!-- SLOT:right -->
+<sc-if value="{{is.flow}}" hint-placeholder-val="{{ true }}">
+<div>
+<div class="sec">
+<h3 class="sec-title">지금 회로 상태</h3>
+<div class="tiles">
+<div class="tile"><b style="color: {{flowInfo.hc}}">{{flowInfo.hormone}}</b><span>활성 호르몬</span></div>
+<div class="tile"><b>{{flowInfo.route}}</b><span>이동 통로</span></div>
+<div class="tile"><b style="color: {{flowInfo.sc}}">{{flowInfo.stomach}}</b><span>위 조절</span></div>
+<div class="tile"><b style="color: {{flowInfo.pc}}">{{flowInfo.ph}}</b><span>십이지장 pH</span></div>
+</div>
+</div>
+<div class="sec" aria-live="polite">
+<h3 class="sec-title">지금 일어나는 일</h3>
+<div class="events">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="2">
+<div class="event"><span class="dot" style="background: {{e.c}}"></span><span>{{e.text}}</span></div>
+</sc-for>
+</div>
+</div>
+<div class="sec">
+<h3 class="sec-title">범례</h3>
+<div class="legend">
+<div><span class="sw ball" style="background: {{legend.gastrin}}"></span>가스트린 (혈액)</div>
+<div><span class="sw ball" style="background: {{legend.secretin}}"></span>세크레틴 (혈액)</div>
+<div><span class="sw ball" style="background: {{legend.cck}}"></span>CCK (혈액)</div>
+<div><span class="sw" style="background: {{legend.inhibit}}"></span>위 억제 (−)</div>
+<div><span class="sw ball" style="background: {{legend.hco3}}"></span>중탄산염 HCO₃⁻ (관)</div>
+<div><span class="sw ball" style="background: {{legend.enzyme}}"></span>소화효소 (관·위샘)</div>
+<div><span class="sw ball" style="background: {{legend.acid}}"></span>위산 H⁺·Cl⁻</div>
+<div><span class="sw ball" style="background: {{legend.fat}}"></span>지방·영양소</div>
+</div>
+<p class="sub">호르몬은 바깥 혈액 고리로, 중탄산염·소화효소는 췌장 외분비 관으로 이동해요.</p>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{is.stim}}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="sec">
+<h3 class="sec-title">선택한 자극의 반응</h3>
+<div class="tiles">
+<div class="tile"><b>{{stimInfo.stimLabel}}</b><span>선택 자극</span></div>
+<div class="tile"><b style="color: {{stimInfo.hc}}">{{stimInfo.hormone}}</b><span>{{stimInfo.from}}</span></div>
+<div class="tile"><b>{{stimInfo.target}}</b><span>표적 반응</span></div>
+<div class="tile"><b style="color: {{stimInfo.sc}}">{{stimInfo.stomach}}</b><span>위 조절 방향</span></div>
+</div>
+<p class="sub">십이지장 pH: {{stimInfo.ph}} · {{stimInfo.routeNote}}</p>
+</div>
+<div class="sec">
+<h3 class="sec-title">범례</h3>
+<div class="legend">
+<div><span class="sw ball" style="background: {{legend.gastrin}}"></span>가스트린 (혈액)</div>
+<div><span class="sw ball" style="background: {{legend.secretin}}"></span>세크레틴 (혈액)</div>
+<div><span class="sw ball" style="background: {{legend.cck}}"></span>CCK (혈액)</div>
+<div><span class="sw" style="background: {{legend.inhibit}}"></span>위 억제 (−)</div>
+<div><span class="sw ball" style="background: {{legend.hco3}}"></span>중탄산염 HCO₃⁻ (관)</div>
+<div><span class="sw ball" style="background: {{legend.enzyme}}"></span>소화효소 (관·위샘)</div>
+<div><span class="sw ball" style="background: {{legend.acid}}"></span>위산 H⁺·Cl⁻</div>
+<div><span class="sw ball" style="background: {{legend.fat}}"></span>지방·영양소</div>
+</div>
+<p class="sub">세 호르몬은 혈액을 타고 이동하고, 췌장 중탄산염과 효소는 관을 타고 십이지장으로 나가요.</p>
+</div>
+</div>
+</sc-if>
+<!-- /SLOT:right -->
+
+<div class="sec warn">
+<h3 class="sec-title">꼭 기억해요</h3>
+<sc-for list="{{mistakes}}" as="m" hint-placeholder-count="3">
+<div class="mistake"><b>{{m.title}}</b><span>{{m.text}}</span></div>
+</sc-for>
+</div>
+</div>
+</aside>
+</div>
+<div class="scrim {{scrimCls}}" aria-hidden="true" onClick="{{closePanels}}"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  // ================= 주제 훅: 주제마다 바꾸는 곳은 이 네 메서드뿐이에요 =================
+  // 계약은 bio-interactive/references/scene-api.md에 있어요.
+
+  topic() {
+    return {
+      MODES: [
+        { key: 'flow', label: '식사 흐름', cam: { yaw: 0, pitch: 0, zoom: 1 }, fit: [14.8, 10.6], D: 60,
+          autoSpin: false, rotatable: false,
+          playback: {
+            fmax: 15, rate: 1.5,
+            label: (f) => {
+              const ph = f < 3 ? '가스트린 분비'
+                : f < 6 ? '혈액 순환·위샘 촉진'
+                : f < 9 ? '산성 유미죽·세크레틴'
+                : f < 12 ? '중탄산염 중화·pH 상승'
+                : 'CCK 효소 촉진·위 억제';
+              return ph + ' · ' + f.toFixed(1) + ' / 15';
+            }
+          },
+          canvasLabel: (f) => f < 3
+            ? '음식물이 위에 도착해 위벽이 늘어나고 G세포가 가스트린을 혈액으로 분비하는 소화 호르몬 회로 평면도.'
+            : f < 6
+            ? '혈액 고리를 한 바퀴 돈 가스트린이 위샘의 염산과 펩시노겐 분비를 촉진하는 장면.'
+            : f < 9
+            ? '산성 유미죽이 십이지장에 들어가 pH가 낮아지고 십이지장이 세크레틴을 혈액으로 분비하는 장면.'
+            : f < 12
+            ? '세크레틴 자극으로 췌장이 외분비 관을 통해 중탄산염을 보내 산을 중화하고 십이지장 pH가 올라가는 장면.'
+            : '지방 자극으로 분비된 CCK가 췌장 소화효소를 촉진하고, 세크레틴과 CCK가 위 활동을 억제하는 장면.' },
+        { key: 'stim', label: '자극별 비교', cam: { yaw: 0, pitch: 0, zoom: 1 }, fit: [14.8, 10.6], D: 60,
+          autoSpin: false, rotatable: false, playback: null,
+          canvasLabel: () => {
+            const s = this.state.stim;
+            if (s === 'gastrin') return '위 팽창과 음식 자극으로 위 G세포가 가스트린을 혈액으로 분비해 위샘을 촉진하는 비교 회로.';
+            if (s === 'secretin') return '산성 유미죽 자극으로 십이지장이 세크레틴을 혈액으로 분비해 췌장 중탄산염을 늘리고 위를 억제하는 비교 회로.';
+            return '지방 등 영양소 자극으로 십이지장이 CCK를 혈액으로 분비해 췌장 소화효소를 늘리고 위를 억제하는 비교 회로.';
+          } }
+      ],
+      STEPS: [
+        { mode: 'flow', f: 2.2, phase: '가스트린 분비', c: '#E05A2B',
+          title: '위 팽창과 가스트린 분비', who: '위 G세포',
+          text: '음식물이 위에 도착해 위벽이 늘어나고 성분이 감지되면 위의 G세포가 가스트린을 혈액으로 분비해요. 가스트린은 위 안의 소화액이 아니라 혈액으로 나가는 호르몬이에요.' },
+        { mode: 'flow', f: 5.0, phase: '혈액 순환·위샘 촉진', c: '#D92D20',
+          title: '혈액 순환과 위샘 촉진', who: '가스트린 → 위샘',
+          text: '혈액 고리를 한 바퀴 돈 가스트린이 표적 기관인 위에 다시 작용해요. 위샘의 벽세포는 H⁺·Cl⁻를, 주세포는 펩시노겐을 더 분비해 산성 유미죽을 만들어요.' },
+        { mode: 'flow', f: 8.0, phase: '산성 유미죽·세크레틴', c: '#0E8A78',
+          title: '산성 유미죽과 세크레틴', who: '십이지장 → 세크레틴',
+          text: '산성 유미죽이 유문괄약근을 지나 십이지장에 들어오면 pH가 강산으로 떨어져요. 이 낮은 pH 자극으로 십이지장이 세크레틴(ㅅ=산성)을 혈액으로 분비해요.' },
+        { mode: 'flow', f: 11.0, phase: '중탄산염 중화·pH 상승', c: '#1D78D8',
+          title: '중탄산염 중화와 pH 상승', who: '세크레틴 → 췌장',
+          text: '혈액을 타고 췌장에 닿은 세크레틴이 중탄산염(HCO₃⁻) 분비를 늘려요. 외분비 관으로 나온 HCO₃⁻가 H⁺를 받아 산을 중화하면 십이지장 pH가 약알칼리성으로 올라가요.' },
+        { mode: 'flow', f: 14.2, phase: 'CCK 효소 촉진·위 억제', c: '#7C4DFF',
+          title: '지방 자극 CCK와 위 억제', who: '십이지장 CCK → 췌장·위',
+          text: '유미죽 속 지방 등에 반응한 십이지장이 콜레시스토키닌(CCK)을 혈액으로 분비해 췌장 소화효소 분비를 늘려요. 동시에 세크레틴·CCK 모두 위 활동을 늦춰 십이지장이 소화할 시간을 확보해요.' }
+      ],
+      MISTAKES: {
+        flow: [
+          { title: '호르몬(혈액) ≠ 소화효소(관)', text: '가스트린·세크레틴·CCK는 바깥 혈액 고리를 타고 이동하고, 췌장의 중탄산염과 소화효소는 외분비 관을 타고 십이지장으로 나가요.' },
+          { title: '위 촉진(가스트린) ≠ 위 억제(세크레틴·CCK)', text: '세 호르몬이 모두 위를 촉진하지 않아요. 가스트린은 위를 촉진하고, 세크레틴과 CCK는 위를 늦추며 소장을 도와요.' },
+          { title: '중탄산염 작용 장소: 위 ≠ 십이지장', text: '중탄산염은 위 안이 아니라 십이지장으로 넘어온 산성 유미죽을 중화해 췌장 효소가 잘 작동할 pH를 만들어요.' }
+        ],
+        stim: [
+          { title: '세크레틴(ㅅ=산성) ≠ CCK(지방 등)', text: '세크레틴은 낮은 pH에 반응해 췌장 중탄산염을, CCK는 지방 등 영양소에 반응해 췌장 소화효소를 늘려요.' },
+          { title: '산 중화 시 pH: 하강 ≠ 상승', text: '중탄산염(HCO₃⁻)이 H⁺를 받아 산을 중화하면 수소 이온이 줄어 pH가 올라가요(약알칼리성). 화면 오른쪽 위 pH 막대를 확인해 보세요.' },
+          { title: '가스트린 표적: 췌장 ≠ 위', text: '위 G세포가 내보낸 가스트린은 혈액 고리를 한 바퀴 돌아 표적 기관인 위에 작용해 산과 펩시노겐 분비를 늘려요.' }
+        ]
+      },
+      TOGGLES: [['labels', '이름표'], ['signs', '촉진·억제 표시'], ['phBar', 'pH 막대'], ['cells', '분비세포']],
+      PAL: {
+        light: {
+          bg: '#ffffff', labelBg: '#f7f8fa', ink: '#111111', ring: '#111111', blobAlpha: 0.24, onBadge: '#ffffff',
+          organ: '#647082', organFill: '#9AA5B4', pancreas: '#C88A2E', blood: '#D65A62',
+          gastrin: '#E05A2B', acid: '#D92D20', secretin: '#0E8A78', hco3: '#1D78D8',
+          cck: '#7C4DFF', enzyme: '#3B9A2A', fat: '#C98A00', inhibit: '#B4235A', muted: '#C7D0DC', neutral: '#526070'
+        },
+        dark: {
+          bg: '#17171c', labelBg: '#212128', ink: '#f2f4f6', ring: '#f2f4f6', blobAlpha: 0.36, onBadge: '#111111',
+          organ: '#9CA7B8', organFill: '#566070', pancreas: '#E5AF57', blood: '#E87A82',
+          gastrin: '#FF8659', acid: '#FF6B61', secretin: '#4CD9C0', hco3: '#62B0FF',
+          cck: '#B48CFF', enzyme: '#7BE066', fat: '#F5C242', inhibit: '#FF6EA8', muted: '#3F4450', neutral: '#B4BCC8'
+        }
+      }
+    };
+  }
+
+  // 장면 만들기: I(그리기 항목)와 O(라벨)에 push만 해요. 진행값은 this.sim.f를 써요.
+  buildScene(mode, I, O) {
+    const pal = this.pal(), st = this.state, sm = (x) => this.sm(x);
+    const isFlow = mode === 'flow', f = this.sim.f, stim = st.stim;
+
+    // 1. 바깥 혈액 순환 고리 (반시계 방향: 왼쪽↓ → 아래→ → 오른쪽↑ → 위←)
+    const HW = 5.0, HH = 3.15, RC = 1.0;
+    const LV = (HH - RC) * 2, LH = (HW - RC) * 2, LC = Math.PI * 0.5 * RC;
+    const S1 = LV, S2 = S1 + LC, S3 = S2 + LH, S4 = S3 + LC, S5 = S4 + LV, S6 = S5 + LC, S7 = S6 + LH, PERIM = S7 + LC;
+    const loopPt = (d, z) => {
+      let u = d % PERIM;
+      if (u < 0) u += PERIM;
+      let x = 0, y = 0;
+      if (u < S1) { x = -HW; y = (HH - RC) - u; }
+      else if (u < S2) { const a = Math.PI + (u - S1) / RC; x = -(HW - RC) + RC * Math.cos(a); y = -(HH - RC) + RC * Math.sin(a); }
+      else if (u < S3) { x = -(HW - RC) + (u - S2); y = -HH; }
+      else if (u < S4) { const a = 1.5 * Math.PI + (u - S3) / RC; x = (HW - RC) + RC * Math.cos(a); y = -(HH - RC) + RC * Math.sin(a); }
+      else if (u < S5) { x = HW; y = -(HH - RC) + (u - S4); }
+      else if (u < S6) { const a = (u - S5) / RC; x = (HW - RC) + RC * Math.cos(a); y = (HH - RC) + RC * Math.sin(a); }
+      else if (u < S7) { x = (HW - RC) - (u - S6); y = HH; }
+      else { const a = 0.5 * Math.PI + (u - S7) / RC; x = -(HW - RC) + RC * Math.cos(a); y = (HH - RC) + RC * Math.sin(a); }
+      return [x, y, z || 0];
+    };
+    const drawLoopArc = (d0, d1, c, w, z, a, arrowEvery) => {
+      const len = d1 - d0;
+      if (len <= 0.05) return;
+      const steps = Math.max(4, Math.ceil(len * 2.4));
+      let prev = loopPt(d0, z);
+      for (let i = 1; i <= steps; i++) {
+        const cur = loopPt(d0 + len * i / steps, z);
+        I.push({ k: 1, p: prev, q: cur, w: w, c: c, a: a });
+        prev = cur;
+      }
+      if (arrowEvery) {
+        for (let d = d0 + arrowEvery * 0.5; d < d1 - 0.3; d += arrowEvery) {
+          I.push({ k: 4, p: loopPt(d - 0.25, z + 0.0002), q: loopPt(d + 0.25, z + 0.0002), c: c, a: Math.min(1, a + 0.15) });
+        }
+      }
+    };
+    const drawPoly = (pts, w, c, z, a) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        I.push({ k: 1, p: [pts[i][0], pts[i][1], z], q: [pts[i + 1][0], pts[i + 1][1], z], w: w, c: c, a: a });
+      }
+    };
+    const drawBadge = (x, y, txt, bgc, a) => {
+      if (!st.signs || a <= 0.05) return;
+      I.push({ k: 0, p: [x, y, 0.0055], r: 0.26, c: bgc, a: a });
+      I.push({ k: 3, p: [x, y, 0.006], text: txt, size: 12, c: pal.onBadge, a: a });
+    };
+
+    // 주요 혈관 연결 지점(arc-length)
+    const D_GAST_IN = 1.40;            // [-5.0, 0.75] 위 G세포 → 혈액 진입
+    const D_DUO_IN = S2 + 3.25;        // [-0.75, -3.15] 십이지장 세크레틴 → 혈액 진입
+    const D_CCK_IN = S2 + 3.45;        // [-0.55, -3.15] 십이지장 CCK → 혈액 진입
+    const D_PANC_OUT = S2 + 6.45;      // [2.45, -3.15] 혈액 → 췌장 분지
+    const D_STOM_INH = S6 + 5.65;      // [-1.65, 3.15] 혈액 → 위 억제 분지
+    const D_STOM_GAS = S6 + 6.35;      // [-2.35, 3.15] 혈액 → 위샘 촉진 분지
+
+    // 기본 혈액 고리 그리기 (외벽 + 내강 + 순환 방향 화살촉 4개)
+    drawLoopArc(0, PERIM, pal.blood, 0.34, 0.0, 0.18, 0);
+    drawLoopArc(0, PERIM, pal.blood, 0.12, 0.0004, 0.42, 0);
+    [2.6, S2 + 4.0, S4 + 2.15, S6 + 4.0].forEach((d) => {
+      I.push({ k: 4, p: loopPt(d - 0.3, 0.0006), q: loopPt(d + 0.3, 0.0006), c: pal.blood, a: 0.65 });
+    });
+
+    // 혈관 분지(모세혈관 연결부) 기본 배경선
+    const stubs = [
+      [[-3.30, 0.75], [-5.0, 0.75]],
+      [[-2.35, 3.15], [-2.35, 2.02]],
+      [[-1.65, 3.15], [-1.65, 1.02]],
+      [[-0.75, -2.25], [-0.75, -3.15]],
+      [[-0.55, -2.25], [-0.55, -3.15]],
+      [[2.45, -3.15], [2.45, -1.78]]
+    ];
+    stubs.forEach((s) => {
+      I.push({ k: 1, p: [s[0][0], s[0][1], 0.0002], q: [s[1][0], s[1][1], 0.0002], w: 0.11, c: pal.blood, a: 0.28 });
+    });
+
+    // 2. 진행 상태 값 계산 (flow vs stim)
+    let stretch = 0, foodIn = 0, gastOut = 0, gastLoop = 0, gastHit = 0;
+    let acidInStomach = 0, pylorusOpen = 0, chymeInDuo = 0, duoAcid = 0;
+    let secOut = 0, secHitPanc = 0, hco3Flow = 0, neutralized = 0;
+    let cckOut = 0, cckHitPanc = 0, enzFlow = 0, stomInhib = 0;
+
+    if (isFlow) {
+      foodIn = sm(f / 1.1);
+      stretch = sm((f - 0.5) / 1.1) * (1 - 0.45 * sm((f - 7.5) / 3.0));
+      gastOut = sm((f - 1.2) / 1.0) * (1 - sm((f - 6.8) / 1.4));
+      gastLoop = sm((f - 1.5) / 3.2);
+      gastHit = sm((f - 4.0) / 1.0) * (1 - sm((f - 7.0) / 1.5));
+      acidInStomach = sm((f - 3.9) / 1.5);
+      pylorusOpen = sm((f - 5.9) / 0.7) * (1 - sm((f - 11.8) / 1.2));
+      chymeInDuo = sm((f - 6.1) / 1.4);
+      neutralized = sm((f - 9.8) / 1.5);
+      duoAcid = chymeInDuo * (1 - neutralized);
+      secOut = sm((f - 7.0) / 1.2);
+      secHitPanc = sm((f - 8.6) / 1.2);
+      hco3Flow = sm((f - 9.2) / 1.3);
+      cckOut = sm((f - 12.0) / 0.9);
+      cckHitPanc = sm((f - 12.5) / 0.9);
+      enzFlow = sm((f - 12.8) / 1.1);
+      stomInhib = sm((f - 12.0) / 1.2);
+    } else if (stim === 'gastrin') {
+      foodIn = 1; stretch = 1; gastOut = 1; gastLoop = 1; gastHit = 1; acidInStomach = 1;
+    } else if (stim === 'secretin') {
+      foodIn = 0.6; acidInStomach = 0.7; chymeInDuo = 1; neutralized = 0.85; duoAcid = 0.45;
+      secOut = 1; secHitPanc = 1; hco3Flow = 1; stomInhib = 1;
+    } else {
+      foodIn = 0.6; acidInStomach = 0.5; chymeInDuo = 1; neutralized = 1; duoAcid = 0;
+      cckOut = 1; cckHitPanc = 1; enzFlow = 1; stomInhib = 1;
+    }
+
+    // 3. 위 (Stomach) — 상단 좌측 J자형 주머니
+    const sx = stretch * 0.16;
+    const stomOuter = [
+      [-3.02, 2.55], [-2.85, 2.02], [-3.48 - sx, 1.72], [-3.68 - sx, 1.08],
+      [-3.38 - sx, 0.45], [-2.62, 0.15 - sx * 0.5], [-1.72, 0.22], [-1.08, 0.36]
+    ];
+    const stomInner = [
+      [-2.52, 2.55], [-2.42, 1.98], [-2.12, 1.44], [-1.72, 0.96], [-1.10, 0.68]
+    ];
+    // 위 내부 채움 (반투명 구로 부드러운 주머니 질감)
+    const stomTint = gastHit > 0.3 ? pal.gastrin : stomInhib > 0.5 ? pal.inhibit : pal.organFill;
+    I.push({ k: 5, p: [-2.78 - sx * 0.4, 1.12, 0.001], r: 0.96 + sx * 0.45, c: stomTint, focus: gastHit > 0.4 || stomInhib > 0.6, a: 0.72 });
+    I.push({ k: 5, p: [-2.02, 0.66, 0.001], r: 0.66 + sx * 0.2, c: stomTint, focus: false, a: 0.65 });
+    drawPoly(stomOuter, 0.13, pal.organ, 0.0022, 0.95);
+    drawPoly(stomInner, 0.13, pal.organ, 0.0022, 0.95);
+
+    // 위 팽창 표시 화살표 (음식 도착 직후, 좌상단 여유 공간)
+    if (stretch > 0.35 && gastHit < 0.7 && stomInhib < 0.3) {
+      I.push({ k: 4, p: [-3.54, 1.46, 0.003], q: [-4.08, 1.66, 0.003], c: pal.gastrin, a: stretch * 0.85 });
+      I.push({ k: 4, p: [-3.68, 0.98, 0.003], q: [-4.20, 0.90, 0.003], c: pal.gastrin, a: stretch * 0.85 });
+    }
+
+    // 위 분비세포 (G세포·벽세포·주세포)
+    if (st.cells) {
+      const gCells = [[-2.55, 0.34], [-2.15, 0.34], [-1.75, 0.38]];
+      gCells.forEach((pt) => {
+        I.push({ k: 0, p: [pt[0], pt[1], 0.0032], r: gastOut > 0.2 ? 0.14 : 0.10, c: pal.gastrin, a: gastOut > 0.2 ? 1 : 0.65 });
+      });
+      const glandCells = [[-3.32, 1.48], [-3.40, 1.08], [-3.12, 0.70]];
+      glandCells.forEach((pt, idx) => {
+        const col = idx % 2 === 0 ? pal.acid : pal.enzyme;
+        I.push({ k: 0, p: [pt[0] - sx * 0.7, pt[1], 0.0032], r: gastHit > 0.2 ? 0.13 : 0.09, c: col, a: gastHit > 0.2 ? 1 : 0.6 });
+      });
+    }
+
+    // 위 안 음식물 + 위산(H⁺·Cl⁻) + 펩시노겐 (소화효소 전구체는 pal.enzyme로 호르몬과 분리)
+    const fy = 2.45 - 1.35 * foodIn;
+    const foodPts = [
+      [-2.75, fy], [-2.42, fy - 0.26], [-2.95, fy - 0.32], [-2.15, fy - 0.45]
+    ];
+    foodPts.forEach((pt, idx) => {
+      if (foodIn <= 0.05 && idx > 0) return;
+      const moveOut = isFlow ? sm((f - 6.0 - idx * 0.2) / 1.6) : 0;
+      const px = pt[0] + moveOut * 1.1;
+      const py = pt[1] - moveOut * 0.35;
+      I.push({ k: 0, p: [px, py, 0.0028], r: idx % 2 === 0 ? 0.18 : 0.14, c: idx === 1 ? pal.fat : pal.pancreas, a: foodIn <= 0.05 ? 0.75 : Math.max(0.25, foodIn * (1 - moveOut * 0.65)) });
+    });
+    if (acidInStomach > 0.05) {
+      const acidPts = [[-3.05, 1.36], [-2.65, 1.18], [-2.95, 0.85], [-2.30, 0.86], [-1.85, 0.62]];
+      acidPts.forEach((pt, idx) => {
+        I.push({ k: 0, p: [pt[0], pt[1], 0.0034], r: 0.085, c: idx % 2 === 0 ? pal.acid : pal.enzyme, a: acidInStomach * 0.92 });
+      });
+      if (gastHit > 0.45 || (!isFlow && stim === 'gastrin')) {
+        I.push({ k: 3, p: [-2.52, 1.54, 0.006], text: 'H⁺·Cl⁻ · 펩시노겐 ↑', size: 10, c: pal.acid, a: 0.95 });
+      }
+    }
+
+    // 4. 유문괄약근 (Pyloric sphincter)
+    const gap = 0.06 + pylorusOpen * 0.14 - stomInhib * 0.04;
+    I.push({ k: 0, p: [-0.92 + gap * 0.4, 0.60 + gap * 0.5, 0.0032], r: 0.17, c: stomInhib > 0.5 ? pal.inhibit : pal.organ, a: 0.95 });
+    I.push({ k: 0, p: [-1.02 - gap * 0.4, 0.28 - gap * 0.5, 0.0032], r: 0.17, c: stomInhib > 0.5 ? pal.inhibit : pal.organ, a: 0.95 });
+
+    // 5. 십이지장 (Duodenum) — 하단 중앙 C자형 관
+    const duoCenter = [
+      [-0.95, 0.40], [-0.52, -0.02], [-0.26, -0.62], [-0.24, -1.25],
+      [-0.48, -1.82], [-1.05, -2.18], [-1.78, -2.28]
+    ];
+    const duoOut = [
+      [-0.78, 0.54], [-0.22, 0.06], [0.12, -0.60], [0.14, -1.28],
+      [-0.18, -2.02], [-0.95, -2.50], [-1.80, -2.62]
+    ];
+    const duoIn = [
+      [-1.12, 0.24], [-0.82, -0.14], [-0.64, -0.65], [-0.62, -1.22],
+      [-0.78, -1.62], [-1.18, -1.86], [-1.76, -1.94]
+    ];
+    // 십이지장 내강 색상 (유입 전 회색 → 산성 붉은색 → 중화 후 파란/청록)
+    const duoLumenCol = chymeInDuo < 0.1 ? pal.organFill
+      : neutralized > 0.6 ? pal.hco3
+      : duoAcid > 0.35 ? pal.acid : pal.secretin;
+    const duoLumenAlpha = chymeInDuo < 0.1 ? 0.18 : 0.26;
+    drawPoly(duoCenter, 0.72, duoLumenCol, 0.0012, duoLumenAlpha);
+    drawPoly(duoOut, 0.12, pal.organ, 0.0022, 0.95);
+    drawPoly(duoIn, 0.12, pal.organ, 0.0022, 0.95);
+
+    // 십이지장 안 유미죽 (산 H⁺ + 지방 방울 + 중화 + 소화)
+    if (chymeInDuo > 0.05) {
+      const hPts = [[-0.42, -0.30], [-0.25, -0.82], [-0.28, -1.36], [-0.62, -1.92], [-1.18, -2.20]];
+      hPts.forEach((pt, idx) => {
+        const t = isFlow ? sm((f - 6.0 - idx * 0.22) / 0.8) : 1;
+        const fadeH = 1 - neutralized * (isFlow ? 0.85 : (stim === 'secretin' ? 0.55 : 0.92));
+        if (t * fadeH > 0.05) {
+          I.push({ k: 0, p: [pt[0] - 0.08, pt[1], 0.0033], r: 0.10, c: pal.acid, a: t * fadeH });
+        }
+      });
+      // 지방·영양소 방울 (CCK 작용 시 작게 분해!)
+      const fatPts = [[-0.36, -0.58], [-0.24, -1.10], [-0.45, -1.65], [-1.02, -2.16]];
+      fatPts.forEach((pt, idx) => {
+        const t = isFlow ? sm((f - 6.2 - idx * 0.22) / 0.8) : 1;
+        if (t <= 0.05) return;
+        const split = enzFlow * sm((idx < 2 ? 0.9 : 0.7));
+        if (split > 0.45) {
+          I.push({ k: 0, p: [pt[0] + 0.12, pt[1] + 0.07, 0.0034], r: 0.08, c: pal.fat, a: t });
+          I.push({ k: 0, p: [pt[0] - 0.08, pt[1] - 0.08, 0.0034], r: 0.08, c: pal.fat, a: t });
+        } else {
+          I.push({ k: 0, p: [pt[0] + 0.08, pt[1], 0.0034], r: 0.15, c: pal.fat, a: t });
+        }
+      });
+      // 중화 후 십이지장에 들어온 HCO₃⁻
+      if (neutralized > 0.15) {
+        const nPts = [[-0.18, -1.22], [-0.36, -1.60], [-0.88, -2.08], [-1.35, -2.24]];
+        nPts.forEach((pt) => {
+          I.push({ k: 0, p: [pt[0] + 0.06, pt[1] - 0.04, 0.0036], r: 0.10, c: pal.hco3, a: neutralized * 0.9 });
+        });
+      }
+      // CCK로 분비된 췌장 소화효소 (외분비 물질 전용색 pal.enzyme)
+      if (enzFlow > 0.25) {
+        const ePts = [[-0.22, -1.04], [-0.40, -1.48], [-0.85, -2.02], [-1.42, -2.22]];
+        ePts.forEach((pt) => {
+          I.push({ k: 0, p: [pt[0] - 0.06, pt[1] + 0.05, 0.0038], r: 0.095, c: pal.enzyme, a: enzFlow * 0.95 });
+        });
+      }
+    }
+
+    // 6. 췌장 (Pancreas) & 외분비 관 (Pancreatic Exocrine Duct)
+    const pancFocus = secHitPanc > 0.4 || cckHitPanc > 0.4;
+    const pancCol = cckHitPanc > 0.45 ? pal.cck : secHitPanc > 0.45 ? pal.secretin : pal.pancreas;
+    I.push({ k: 5, p: [1.55, -1.25, 0.0014], r: 0.64, c: pal.pancreas, focus: pancFocus, a: 0.85 });
+    I.push({ k: 5, p: [2.42, -1.16, 0.0014], r: 0.56, c: pal.pancreas, focus: pancFocus, a: 0.85 });
+    I.push({ k: 5, p: [3.22, -1.00, 0.0014], r: 0.44, c: pal.pancreas, focus: pancFocus, a: 0.85 });
+    const pancOutline = [
+      [1.05, -0.88], [1.65, -0.68], [2.52, -0.64], [3.55, -0.66],
+      [3.78, -0.98], [3.48, -1.36], [2.45, -1.68], [1.45, -1.84], [1.02, -1.58]
+    ];
+    drawPoly(pancOutline, 0.10, pancFocus ? pancCol : pal.pancreas, 0.0022, 0.9);
+
+    // 외분비 관 (췌장 → 십이지장 직통 통로)
+    const ductPts = [[3.35, -0.98], [2.35, -1.15], [1.12, -1.25], [-0.14, -1.25]];
+    const ductCol = enzFlow > 0.35 ? pal.enzyme : hco3Flow > 0.25 ? pal.hco3 : pal.organ;
+    drawPoly(ductPts, 0.32, pal.organ, 0.0026, 0.32);
+    drawPoly(ductPts, 0.14, ductCol, 0.0029, hco3Flow > 0.2 || enzFlow > 0.2 ? 0.85 : 0.45);
+    I.push({ k: 4, p: [0.80, -1.25, 0.0035], q: [0.22, -1.25, 0.0035], c: ductCol, a: 0.95 });
+
+    // 외분비 관을 타고 십이지장으로 나오는 HCO₃⁻ / 소화효소
+    const ductPos = (t) => {
+      if (t < 0.33) return this.lerp([3.35, -0.98, 0.0044], [2.35, -1.15, 0.0044], t / 0.33);
+      if (t < 0.67) return this.lerp([2.35, -1.15, 0.0044], [1.12, -1.25, 0.0044], (t - 0.33) / 0.34);
+      return this.lerp([1.12, -1.25, 0.0044], [-0.14, -1.25, 0.0044], (t - 0.67) / 0.33);
+    };
+    if (hco3Flow > 0.05) {
+      const count = 5;
+      const shift = isFlow ? ((f - 9.0) * 0.45) % 1 : 0.15;
+      for (let i = 0; i < count; i++) {
+        const u = isFlow ? ((i / count + shift) % 1) : (0.14 + i * 0.19);
+        const vis = isFlow ? sm((f - 9.1 - u * 0.7) * 2.0) * (1 - 0.55 * sm((f - 12.6) / 1.2)) : 1;
+        if (vis > 0.08) I.push({ k: 0, p: ductPos(u), r: 0.13, c: pal.hco3, a: vis });
+      }
+      if (!enzFlow || enzFlow < 0.3) {
+        I.push({ k: 3, p: [0.62, -0.92, 0.006], text: 'HCO₃⁻', size: 11, c: pal.hco3, a: hco3Flow });
+      }
+    }
+    if (enzFlow > 0.05) {
+      const count = 5;
+      const shift = isFlow ? ((f - 12.6) * 0.45) % 1 : 0.12;
+      for (let i = 0; i < count; i++) {
+        const u = isFlow ? ((i / count + shift) % 1) : (0.14 + i * 0.19);
+        const vis = isFlow ? sm((f - 12.7 - u * 0.6) * 2.0) : 1;
+        if (vis > 0.08) I.push({ k: 0, p: ductPos(u), r: 0.135, c: pal.enzyme, a: vis });
+      }
+      I.push({ k: 3, p: [0.62, -0.92, 0.006], text: '소화효소', size: 11, c: pal.enzyme, a: enzFlow });
+    }
+
+    // 7. 혈액 고리 위 호르몬 이동 경로 강조 및 분자 표시
+    // (A) 가스트린: 위 G세포 → 혈액 고리 한 바퀴 → 위샘 (+)
+    if (gastOut > 0.05) {
+      const ga = isFlow ? gastOut : 1;
+      I.push({ k: 1, p: [-3.30, 0.75, 0.004], q: [-5.0, 0.75, 0.004], w: 0.18, c: pal.gastrin, a: ga });
+      I.push({ k: 4, p: [-3.65, 0.75, 0.0045], q: [-4.45, 0.75, 0.0045], c: pal.gastrin, a: ga });
+      const headD = isFlow ? D_GAST_IN + (D_STOM_GAS - D_GAST_IN) * gastLoop : D_STOM_GAS;
+      drawLoopArc(D_GAST_IN, headD, pal.gastrin, 0.20, 0.004, ga * 0.9, 5.2);
+      const nDot = 7;
+      for (let i = 0; i < nDot; i++) {
+        const u = isFlow ? ((i / nDot + f * 0.18) % 1) : ((i + 0.5) / nDot);
+        const d = D_GAST_IN + (headD - D_GAST_IN) * u;
+        if (d <= headD) I.push({ k: 0, p: loopPt(d, 0.0048), r: 0.16, c: pal.gastrin, a: ga });
+      }
+      if (gastHit > 0.05) {
+        I.push({ k: 1, p: [-2.35, 3.15, 0.004], q: [-2.35, 2.05, 0.004], w: 0.18, c: pal.gastrin, a: gastHit });
+        I.push({ k: 4, p: [-2.35, 2.88, 0.0045], q: [-2.35, 2.22, 0.0045], c: pal.gastrin, a: gastHit });
+        drawBadge(-2.35, 2.55, '+', pal.gastrin, gastHit);
+      }
+    }
+
+    // (B) 세크레틴: 십이지장 → 혈액 → 췌장 (+) 및 위 억제 (−)
+    if (secOut > 0.05) {
+      const sa = isFlow ? secOut * (1 - 0.5 * sm((f - 12.6) / 1.2)) : 1;
+      I.push({ k: 1, p: [-0.75, -2.25, 0.004], q: [-0.75, -3.15, 0.004], w: 0.18, c: pal.secretin, a: sa });
+      I.push({ k: 4, p: [-0.75, -2.42, 0.0045], q: [-0.75, -2.98, 0.0045], c: pal.secretin, a: sa });
+      const secReach = isFlow ? D_DUO_IN + (D_PANC_OUT - D_DUO_IN) * sm((f - 7.3) / 1.6) : D_PANC_OUT;
+      drawLoopArc(D_DUO_IN, secReach, pal.secretin, 0.21, 0.0042, sa, 2.2);
+      for (let i = 0; i < 3; i++) {
+        const u = isFlow ? ((i / 3 + f * 0.25) % 1) : (0.18 + i * 0.32);
+        const d = D_DUO_IN + (secReach - D_DUO_IN) * u;
+        I.push({ k: 0, p: loopPt(d, 0.0049), r: 0.155, c: pal.secretin, a: sa });
+      }
+      if (secHitPanc > 0.05 && (!isFlow || f < 12.6)) {
+        I.push({ k: 1, p: [2.45, -3.15, 0.004], q: [2.45, -1.78, 0.004], w: 0.18, c: pal.secretin, a: secHitPanc * sa });
+        I.push({ k: 4, p: [2.45, -2.92, 0.0045], q: [2.45, -2.02, 0.0045], c: pal.secretin, a: secHitPanc * sa });
+        drawBadge(2.45, -2.45, '+', pal.secretin, secHitPanc * sa);
+      }
+    }
+
+    // (C) CCK: 십이지장 → 혈액 → 췌장 (+) 및 위 억제 (−)
+    if (cckOut > 0.05) {
+      I.push({ k: 1, p: [-0.55, -2.25, 0.0042], q: [-0.55, -3.15, 0.0042], w: 0.18, c: pal.cck, a: cckOut });
+      I.push({ k: 4, p: [-0.55, -2.42, 0.0046], q: [-0.55, -2.98, 0.0046], c: pal.cck, a: cckOut });
+      const cckReach = isFlow ? D_CCK_IN + (D_PANC_OUT - D_CCK_IN) * sm((f - 12.0) / 1.0) : D_PANC_OUT;
+      drawLoopArc(D_CCK_IN, cckReach, pal.cck, 0.21, 0.0044, cckOut, 2.1);
+      for (let i = 0; i < 3; i++) {
+        const u = isFlow ? ((i / 3 + f * 0.25) % 1) : (0.18 + i * 0.32);
+        const d = D_CCK_IN + (cckReach - D_CCK_IN) * u;
+        I.push({ k: 0, p: loopPt(d, 0.005), r: 0.16, c: pal.cck, a: cckOut });
+      }
+      if (cckHitPanc > 0.05) {
+        I.push({ k: 1, p: [2.45, -3.15, 0.0043], q: [2.45, -1.78, 0.0043], w: 0.18, c: pal.cck, a: cckHitPanc });
+        I.push({ k: 4, p: [2.45, -2.92, 0.0047], q: [2.45, -2.02, 0.0047], c: pal.cck, a: cckHitPanc });
+        drawBadge(2.45, -2.45, '+', pal.cck, cckHitPanc);
+      }
+    }
+
+    // (D) 세크레틴·CCK 공통: 혈액 고리 오른쪽·위쪽 → 위 활동 억제 (−)
+    if (stomInhib > 0.05) {
+      const inhCol = pal.inhibit;
+      const inhReach = isFlow ? D_PANC_OUT + (D_STOM_INH - D_PANC_OUT) * sm((f - 12.0) / 1.4) : D_STOM_INH;
+      drawLoopArc(D_PANC_OUT, inhReach, inhCol, 0.19, 0.0043, stomInhib * 0.88, 4.6);
+      const nInh = 4;
+      for (let i = 0; i < nInh; i++) {
+        const u = isFlow ? ((i / nInh + f * 0.2) % 1) : ((i + 0.5) / nInh);
+        const d = D_PANC_OUT + (inhReach - D_PANC_OUT) * u;
+        if (d <= inhReach) {
+          const dotCol = (!isFlow && stim === 'secretin') ? pal.secretin : (!isFlow && stim === 'cck') ? pal.cck : (i % 2 === 0 ? pal.cck : pal.secretin);
+          I.push({ k: 0, p: loopPt(d, 0.005), r: 0.145, c: dotCol, a: stomInhib });
+        }
+      }
+      const arrive = isFlow ? sm((f - 13.0) / 0.8) : 1;
+      if (arrive > 0.05) {
+        I.push({ k: 1, p: [-1.65, 3.15, 0.0044], q: [-1.65, 1.02, 0.0044], w: 0.18, c: inhCol, a: arrive });
+        I.push({ k: 1, p: [-1.92, 1.02, 0.0048], q: [-1.38, 1.02, 0.0048], w: 0.15, c: inhCol, a: arrive, flat: true });
+        drawBadge(-1.65, 2.25, '−', inhCol, arrive);
+        drawBadge(-0.62, 0.86, '−', inhCol, arrive * 0.9);
+      }
+    }
+
+    // 8. 십이지장 pH 막대 (우상단 여유 공간)
+    if (st.phBar) {
+      const bx0 = 1.25, bx1 = 3.95, by = 1.62;
+      I.push({ k: 3, p: [2.60, 2.12, 0.0058], text: '십이지장 pH', size: 12, c: pal.ink });
+      const segs = 12;
+      for (let i = 0; i < segs; i++) {
+        const t = i / (segs - 1);
+        const x0 = bx0 + (bx1 - bx0) * (i / segs), x1 = bx0 + (bx1 - bx0) * ((i + 1) / segs);
+        const col = t < 0.35 ? pal.acid : t < 0.65 ? pal.neutral : pal.hco3;
+        I.push({ k: 1, p: [x0, by, 0.003], q: [x1, by, 0.003], w: 0.22, c: col, a: 0.72, flat: true });
+      }
+      I.push({ k: 3, p: [bx0 + 0.18, 1.22, 0.0058], text: '강산 (2)', size: 10, c: pal.acid });
+      I.push({ k: 3, p: [bx1 - 0.22, 1.22, 0.0058], text: '약알칼리 (8)', size: 10, c: pal.hco3 });
+
+      let phPos = 0.66, phText = '유미죽 유입 전', phCol = pal.neutral;
+      if (isFlow) {
+        if (chymeInDuo < 0.1) {
+          phPos = 0.66; phText = '유미죽 유입 전 (중성)'; phCol = pal.neutral;
+        } else if (neutralized < 0.08) {
+          phPos = 0.66 - 0.56 * chymeInDuo; phText = '강산 유입 (pH ↓)'; phCol = pal.acid;
+        } else if (neutralized < 0.80) {
+          phPos = 0.10 + 0.80 * neutralized; phText = 'HCO₃⁻ 중화 (pH ↑)'; phCol = pal.hco3;
+        } else if (f < 12) {
+          phPos = 0.10 + 0.80 * neutralized; phText = '약알칼리성 (pH ↑)'; phCol = pal.hco3;
+        } else {
+          phPos = 0.90; phText = '약알칼리 · 효소 최적'; phCol = pal.hco3;
+        }
+      } else if (stim === 'gastrin') {
+        phPos = 0.66; phText = '유미죽 유입 전'; phCol = pal.neutral;
+      } else if (stim === 'secretin') {
+        // 강산 → 약알칼리 변화 화살표까지 표시
+        const mxAcid = bx0 + (bx1 - bx0) * 0.12;
+        const mxAlk = bx0 + (bx1 - bx0) * 0.90;
+        I.push({ k: 0, p: [mxAcid, by, 0.0046], r: 0.14, c: pal.acid, a: 0.55 });
+        I.push({ k: 1, p: [mxAcid + 0.22, by, 0.0048], q: [mxAlk - 0.22, by, 0.0048], w: 0.09, c: pal.ink, a: 0.75 });
+        I.push({ k: 4, p: [mxAcid + 0.8, by, 0.005], q: [mxAlk - 0.2, by, 0.005], c: pal.hco3, a: 0.95 });
+        phPos = 0.90; phText = '강산 → 약알칼리 (pH ↑)'; phCol = pal.hco3;
+      } else {
+        phPos = 0.90; phText = '약알칼리 · 효소 최적'; phCol = pal.hco3;
+      }
+      const mx = bx0 + (bx1 - bx0) * phPos;
+      I.push({ k: 0, p: [mx, by, 0.0052], r: 0.19, c: phCol, a: 1 });
+      I.push({ k: 3, p: [2.60, 0.82, 0.0058], text: phText, size: 11, c: phCol });
+    }
+
+    // 9. 라벨 칩 (한 화면 6개 이하, 배지·기관과 겹치지 않는 고정 오프셋)
+    if (st.labels) {
+      O.push({ p: [1.35, 3.15, 0], text: '혈액 순환 (내분비)', c: pal.blood, dx: 0, dy: -16 });
+      O.push({ p: [-2.75, 0.18, 0], text: '위 (G세포·위샘)', c: pal.gastrin, dx: -4, dy: 24, lead: true });
+      O.push({ p: [-1.45, -2.05, 0], text: '십이지장', c: pal.organ, dx: -38, dy: 6, lead: true });
+      O.push({ p: [2.65, -0.62, 0], text: '췌장', c: pal.pancreas, dx: 12, dy: -14 });
+      O.push({ p: [0.55, -1.25, 0], text: '외분비 관', c: ductCol, dx: 0, dy: 24, lead: true });
+
+      // 6번째 동적 라벨: 현재 활성 호르몬·조절 요약
+      if (isFlow) {
+        if (f < 6) O.push({ p: [0.0, -3.15, 0], text: '가스트린 (혈액 · +)', c: pal.gastrin, dx: 0, dy: 18 });
+        else if (f < 9) O.push({ p: [0.75, -3.15, 0], text: '세크레틴 (혈액)', c: pal.secretin, dx: 0, dy: 18 });
+        else if (f < 12) O.push({ p: [0.75, -3.15, 0], text: '세크레틴 → HCO₃⁻ ↑', c: pal.hco3, dx: 0, dy: 18 });
+        else O.push({ p: [0.75, -3.15, 0], text: 'CCK 효소 ↑ · 위 −', c: pal.cck, dx: 0, dy: 18 });
+      } else if (stim === 'gastrin') {
+        O.push({ p: [0.0, -3.15, 0], text: '가스트린 · 위샘 촉진 (+)', c: pal.gastrin, dx: 0, dy: 18 });
+      } else if (stim === 'secretin') {
+        O.push({ p: [0.65, -3.15, 0], text: '세크레틴 · HCO₃⁻ ↑ · 위 −', c: pal.secretin, dx: 0, dy: 18 });
+      } else {
+        O.push({ p: [0.65, -3.15, 0], text: 'CCK · 췌장 효소 ↑ · 위 −', c: pal.cck, dx: 0, dy: 18 });
+      }
+    }
+  }
+
+  // 주제 전용 상태(보기 옵션 키 등). 공통 상태에 합쳐져요.
+  extraState() {
+    return { labels: true, signs: true, phBar: true, cells: true, stim: 'gastrin' };
+  }
+
+  // 주제 전용 마크업 값. renderVals() 결과에 합쳐져요.
+  extraVals(st) {
+    const pal = this.pal(), f = st.f;
+    const tone = (hex) => this.textTone(hex);
+
+    // flow 모드 상태 요약
+    let flowInfo, events;
+    if (f < 0.3) {
+      flowInfo = {
+        hormone: '대기', hc: tone(pal.neutral),
+        route: '혈액 순환', stomach: '대기', sc: tone(pal.neutral),
+        ph: '유입 전', pc: tone(pal.neutral)
+      };
+      events = [
+        { c: pal.gastrin, text: '▶를 누르거나 왼쪽 단계를 골라 식사 후 호르몬 조절 순서를 확인해 보세요.' }
+      ];
+    } else if (f < 3) {
+      flowInfo = {
+        hormone: f < 1.1 ? '분비 준비' : '가스트린', hc: tone(pal.gastrin),
+        route: '혈액 순환', stomach: '촉진 준비', sc: tone(pal.gastrin),
+        ph: '유입 전', pc: tone(pal.neutral)
+      };
+      events = [
+        { c: pal.pancreas, text: '음식물이 위에 도착해 위벽이 늘어나고 성분이 감지돼요.' },
+        { c: pal.gastrin, text: '위 G세포가 가스트린을 바깥 혈액 고리로 내보내요.' }
+      ];
+    } else if (f < 6) {
+      flowInfo = {
+        hormone: '가스트린', hc: tone(pal.gastrin),
+        route: '혈액 순환', stomach: '촉진 (+)', sc: tone(pal.gastrin),
+        ph: '유입 전', pc: tone(pal.neutral)
+      };
+      events = [
+        { c: pal.gastrin, text: '가스트린이 혈액 고리를 한 바퀴 돌아 다시 위에 작용해요.' },
+        { c: pal.acid, text: '위샘 벽세포가 H⁺·Cl⁻, 주세포가 펩시노겐을 더 분비해요.' }
+      ];
+    } else if (f < 9) {
+      flowInfo = {
+        hormone: '세크레틴', hc: tone(pal.secretin),
+        route: '혈액 순환', stomach: '유미죽 배출', sc: tone(pal.acid),
+        ph: '강산 (낮음)', pc: tone(pal.acid)
+      };
+      events = [
+        { c: pal.acid, text: '산성 유미죽이 유문괄약근을 지나 십이지장으로 들어가요.' },
+        { c: pal.secretin, text: '낮은 pH 자극으로 십이지장이 세크레틴(ㅅ=산성)을 혈액에 분비해요.' }
+      ];
+    } else if (f < 12) {
+      const neut = this.sm((f - 9.8) / 1.5);
+      flowInfo = {
+        hormone: '세크레틴', hc: tone(pal.secretin),
+        route: '혈액 + 외분비 관', stomach: '유미죽 배출', sc: tone(pal.neutral),
+        ph: neut < 0.80 ? '상승 중 (↑)' : '약알칼리성', pc: tone(pal.hco3)
+      };
+      events = [
+        { c: pal.hco3, text: '세크레틴이 자극한 췌장이 외분비 관으로 HCO₃⁻를 보내 H⁺를 중화해요.' },
+        { c: pal.hco3, text: 'H⁺가 줄어 십이지장 pH가 췌장 효소에 알맞은 약알칼리성으로 올라가요.' }
+      ];
+    } else {
+      flowInfo = {
+        hormone: 'CCK·세크레틴', hc: tone(pal.cck),
+        route: '혈액 + 외분비 관', stomach: '억제 (−)', sc: tone(pal.inhibit),
+        ph: '약알칼리성', pc: tone(pal.hco3)
+      };
+      events = [
+        { c: pal.enzyme, text: '유미죽 속 지방 등에 반응한 CCK가 췌장 소화효소 분비를 늘려요.' },
+        { c: pal.inhibit, text: '세크레틴과 CCK가 위 활동을 억제해 십이지장이 소화할 시간을 확보해요.' }
+      ];
+    }
+
+    // stim 모드 자극별 조건 데이터
+    const STIM_DATA = {
+      gastrin: {
+        stimLabel: '위 팽창·음식', hormone: '가스트린', from: '위 G세포 분비',
+        target: '위샘 분비 ↑', stomach: '촉진 (+)', ph: '유입 전 (중성)',
+        hc: tone(pal.gastrin), sc: tone(pal.gastrin),
+        routeNote: '가스트린은 혈액 고리를 한 바퀴 돌아 표적 기관인 위에 작용해요.',
+        detail: '음식물이 들어와 위벽이 늘어나고 성분이 감지되면 위 G세포가 가스트린을 혈액으로 분비해요. 혈액을 돌아온 가스트린이 벽세포의 H⁺·Cl⁻와 주세포의 펩시노겐 분비를 촉진해요.'
+      },
+      secretin: {
+        stimLabel: '산성 유미죽', hormone: '세크레틴', from: '십이지장 분비',
+        target: '췌장 HCO₃⁻ ↑', stomach: '억제 (−)', ph: '강산 → 약알칼리 (pH ↑)',
+        hc: tone(pal.secretin), sc: tone(pal.inhibit),
+        routeNote: '세크레틴은 혈액으로, 중탄산염(HCO₃⁻)은 췌장 외분비 관으로 이동해요.',
+        detail: '낮은 pH의 산성 유미죽이 십이지장에 들어오면 세크레틴(ㅅ=산성)이 혈액으로 분비돼요. 췌장의 HCO₃⁻ 분비를 늘려 H⁺를 중화(pH 상승)하고, 위 활동은 억제해 새 유입을 늦춰요.'
+      },
+      cck: {
+        stimLabel: '지방·영양소', hormone: 'CCK', from: '십이지장 분비',
+        target: '췌장 소화효소 ↑', stomach: '억제 (−)', ph: '약알칼리 유지',
+        hc: tone(pal.cck), sc: tone(pal.inhibit),
+        routeNote: 'CCK는 혈액으로, 췌장 소화효소는 외분비 관을 타고 십이지장으로 나가요.',
+        detail: '유미죽 속 지방 등 영양소가 십이지장에 닿으면 콜레시스토키닌(CCK)이 혈액으로 분비돼요. 췌장의 소화효소 분비를 늘려 영양소를 분해하고, 위 활동을 억제해 소화 시간을 확보해요.'
+      }
+    };
+    const stimInfo = STIM_DATA[st.stim] || STIM_DATA.gastrin;
+    const stimOpts = [
+      { key: 'gastrin', num: '1', c: pal.gastrin, title: '위 팽창·음식', sub: '위벽 신장·화학 감지' },
+      { key: 'secretin', num: '2', c: pal.secretin, title: '산성 유미죽 (낮은 pH)', sub: '십이지장 산성 자극' },
+      { key: 'cck', num: '3', c: pal.cck, title: '지방·영양소 유미죽', sub: '십이지장 지방 자극' }
+    ].map((o) => ({
+      num: o.num, c: o.c, title: o.title, sub: o.sub,
+      pressed: st.stim === o.key ? 'true' : 'false',
+      pick: () => this.setState({ stim: o.key })
+    }));
+
+    return {
+      flowInfo: flowInfo,
+      events: events,
+      stimOpts: stimOpts,
+      stimInfo: stimInfo,
+      stimDetail: stimInfo.detail,
+      legend: {
+        gastrin: pal.gastrin, secretin: pal.secretin, cck: pal.cck,
+        hco3: pal.hco3, enzyme: pal.enzyme, acid: pal.acid, fat: pal.fat, inhibit: pal.inhibit
+      }
+    };
+  }
+
+  // ================= 공통 셸: 아래는 주제와 무관해요. 고치지 않아요 =================
+  constructor(...args) {
+    super(...args);
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    let narrow = false;
+    try { narrow = window.matchMedia('(max-width: 1023.98px)').matches; } catch (e) {}
+    let saved = null;
+    try { saved = window.localStorage.getItem('od-theme'); } catch (e) {}
+    const PANEL_W = { left: { min: 220, max: 480 }, right: { min: 280, max: 720 } };
+    let widths = {};
+    try { widths = JSON.parse(window.localStorage.getItem('interactive-panel-w')) || {}; } catch (e) {}
+    const okW = (side) => { const v = widths[side]; return typeof v === 'number' && v >= PANEL_W[side].min && v <= PANEL_W[side].max ? v : null; };
+    this.T = this.topic();
+    this.state = Object.assign({
+      mode: this.T.MODES[0].key, f: 0, playing: false, speed: 1, step: -1, spin: !reduce,
+      theme: (saved === 'light' || saved === 'dark') ? saved : (this.systemDark() ? 'dark' : 'light'),
+      // leftOpen/rightOpen: docked panels on wide screens; drawer: the one open drawer on narrow screens
+      leftOpen: true, rightOpen: true, drawer: null, narrow: narrow,
+      // leftW/rightW: user-set docked widths in px (null = default); resizing: a handle is being dragged
+      leftW: okW('left'), rightW: okW('right'), resizing: false
+    }, this.extraState());
+    this.reduceMotion = reduce;
+    this.K = {
+      PANEL_W: PANEL_W, PANEL_W_KEY: 'interactive-panel-w', PANEL_DEFAULT: { left: 320, right: 400 },
+      THEMES: {
+        light: { bg: '#ffffff', surface: '#f7f8fa', ink: '#111111', ink2: '#6b7280', line: '#d9dee7', accent: '#1677ff', accentInk: '#1b64da', btnBg: '#1b64da', onBtn: '#ffffff', warn: '#b54708', prof: '#6941c6', supp: '#067647', danger: '#d92d20', scroll: '#c9d0db', scrollHover: '#9aa3b2' },
+        dark: { bg: '#17171c', surface: '#212128', ink: '#f2f4f6', ink2: '#a3abb8', line: '#34353d', accent: '#3182f6', accentInk: '#6ea4ff', btnBg: '#1b64da', onBtn: '#ffffff', warn: '#f5a15c', prof: '#b69cff', supp: '#5fd39a', danger: '#ff6b61', scroll: '#3f414b', scrollHover: '#5b5e6a' }
+      }
+    };
+    this.cam = Object.assign({}, this.modeDef().cam);
+    this.sim = { f: 0, cx: 0 };
+    this.pointer = { x: -1, y: -1, inside: false, drag: false, lx: 0, ly: 0 };
+    this.colorCache = {};
+    this._tick = (t) => this.tick(t);
+    this._canvasRef = (el) => this.attachCanvas(el);
+    this.handles = {};
+    this._handleRefL = (el) => this.attachHandle('left', el);
+    this._handleRefR = (el) => this.attachHandle('right', el);
+  }
+
+  componentWillUnmount() {
+    this.attachCanvas(null);
+    this.attachHandle('left', null);
+    this.attachHandle('right', null);
+  }
+
+  modeDef(key) {
+    const k = key || this.state.mode;
+    return this.T.MODES.find((m) => m.key === k) || this.T.MODES[0];
+  }
+  systemDark() {
+    try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
+  }
+  isNarrow() {
+    try { return window.matchMedia('(max-width: 1023.98px)').matches; } catch (e) { return false; }
+  }
+  syncBreakpoint() { this.setState({ narrow: this.isNarrow(), drawer: null }); }
+  // In drawer mode only one panel is open at a time.
+  togglePanel(side) {
+    const st = this.state;
+    if (st.narrow) this.setState({ drawer: st.drawer === side ? null : side });
+    else if (side === 'left') this.setState({ leftOpen: !st.leftOpen });
+    else this.setState({ rightOpen: !st.rightOpen });
+  }
+  // Docked panel width: the canvas column always keeps at least 400px.
+  panelMax(side) {
+    const lim = this.K.PANEL_W[side], other = side === 'left' ? 'right' : 'left', st = this.state;
+    const h = this.handles[other];
+    const otherOpen = other === 'left' ? st.leftOpen : st.rightOpen;
+    const otherW = !otherOpen ? 0 : h ? h.el.parentElement.getBoundingClientRect().width
+      : (st[other + 'W'] || this.K.PANEL_DEFAULT[other]);
+    return Math.max(lim.min, Math.min(lim.max, (window.innerWidth || 1440) - otherW - 400));
+  }
+  setPanelWidth(side, px, save) {
+    const v = Math.round(Math.min(Math.max(px, this.K.PANEL_W[side].min), this.panelMax(side)));
+    this.setState({ [side + 'W']: v });
+    if (save) this.savePanelWidths(side, v);
+  }
+  resetPanelWidth(side) {
+    this.setState({ [side + 'W']: null });
+    this.savePanelWidths(side, null);
+  }
+  savePanelWidths(side, v) {
+    try {
+      const key = this.K.PANEL_W_KEY;
+      let w = {};
+      try { w = JSON.parse(window.localStorage.getItem(key)) || {}; } catch (e) {}
+      if (v == null) delete w[side]; else w[side] = v;
+      window.localStorage.setItem(key, JSON.stringify(w));
+    } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ }
+  }
+  // Re-fit user widths when the window shrinks (not saved).
+  refitPanels() {
+    ['left', 'right'].forEach((side) => {
+      const w = this.state[side + 'W'];
+      if (w != null && w > this.panelMax(side)) this.setPanelWidth(side, w, false);
+    });
+  }
+  attachHandle(side, el) {
+    const old = this.handles[side];
+    if (old && old.el === el) return;
+    if (old) {
+      Object.keys(old.on).forEach((ev) => old.el.removeEventListener(ev, old.on[ev]));
+      delete this.handles[side];
+      if (!Object.keys(this.handles).length) window.removeEventListener('resize', this._refit);
+    }
+    if (!el) return;
+    const dir = side === 'left' ? 1 : -1;
+    const width = () => el.parentElement.getBoundingClientRect().width;
+    let drag = null;
+    const on = {
+      pointerdown: (e) => {
+        if (this.state.narrow || e.button !== 0) return;
+        e.preventDefault();
+        drag = { x: e.clientX, w: width() };
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        this.setState({ resizing: true });
+      },
+      pointermove: (e) => { if (drag) this.setPanelWidth(side, drag.w + dir * (e.clientX - drag.x), false); },
+      pointerup: () => {
+        if (!drag) return;
+        drag = null;
+        this.setState({ resizing: false });
+        this.setPanelWidth(side, width(), true);
+      },
+      dblclick: () => this.resetPanelWidth(side),
+      keydown: (e) => {
+        const step = e.shiftKey ? 64 : 16;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault(); e.stopPropagation();
+          this.setPanelWidth(side, width() + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+        } else if (e.key === 'Home') { e.preventDefault(); e.stopPropagation(); this.resetPanelWidth(side); }
+      }
+    };
+    on.pointercancel = on.pointerup;
+    Object.keys(on).forEach((ev) => el.addEventListener(ev, on[ev]));
+    if (!Object.keys(this.handles).length) {
+      this._refit = this._refit || (() => this.refitPanels());
+      window.addEventListener('resize', this._refit);
+    }
+    this.handles[side] = { el: el, on: on };
+  }
+  textTone(hex) { return this.state.theme === 'light' ? this.mix(hex, '#000000', 0.4) : hex; }
+  pal() { return this.T.PAL[this.state.theme] || this.T.PAL.dark; }
+  setTheme(t) {
+    this.setState({ theme: t });
+    try {
+      if ((t === 'dark') === this.systemDark()) window.localStorage.removeItem('od-theme');
+      else window.localStorage.setItem('od-theme', t);
+    } catch (e) {}
+  }
+
+  attachCanvas(el) {
+    if (this.canvas === el) return;
+    if (this.canvas) {
+      const c = this.canvas;
+      c.removeEventListener('pointerdown', this._pd);
+      c.removeEventListener('pointermove', this._pm);
+      c.removeEventListener('pointerup', this._pu);
+      c.removeEventListener('pointercancel', this._pu);
+      c.removeEventListener('pointerleave', this._pl);
+      cancelAnimationFrame(this.raf);
+      try { this._mq.removeEventListener('change', this._mqH); } catch (err) {}
+    }
+    this.canvas = el || null;
+    if (!el) return;
+    this.ctx = el.getContext('2d');
+    const p = this.pointer;
+    this._pd = (e) => {
+      if (!this.modeDef().rotatable) return;
+      p.drag = true; p.lx = e.clientX; p.ly = e.clientY;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      el.style.cursor = 'grabbing';
+    };
+    this._pm = (e) => {
+      const r = el.getBoundingClientRect();
+      p.x = e.clientX - r.left; p.y = e.clientY - r.top; p.inside = true;
+      if (p.drag && this.modeDef().rotatable) {
+        this.cam.yaw += (e.clientX - p.lx) * 0.008;
+        this.cam.pitch = Math.max(-1.45, Math.min(1.45, this.cam.pitch + (e.clientY - p.ly) * 0.008));
+        p.lx = e.clientX; p.ly = e.clientY;
+      }
+    };
+    this._pu = () => { p.drag = false; el.style.cursor = ''; };
+    this._pl = () => { p.inside = false; };
+    el.addEventListener('pointerdown', this._pd);
+    el.addEventListener('pointermove', this._pm);
+    el.addEventListener('pointerup', this._pu);
+    el.addEventListener('pointercancel', this._pu);
+    el.addEventListener('pointerleave', this._pl);
+    try {
+      this._mq = window.matchMedia('(max-width: 1023.98px)');
+      this._mqH = () => this.syncBreakpoint();
+      this._mq.addEventListener('change', this._mqH);
+    } catch (err) {}
+    this.last = 0;
+    this.raf = requestAnimationFrame(this._tick);
+  }
+
+  tick(t) {
+    if (!this.canvas) return;
+    const dt = this.last ? Math.min(0.05, (t - this.last) / 1000) : 0;
+    this.last = t;
+    const st = this.state, m = this.modeDef(), pb = m.playback;
+    if (m.autoSpin && st.spin && !this.pointer.drag) this.cam.yaw += dt * 0.3;
+    if (pb && st.playing) {
+      this.sim.f = Math.min(pb.fmax, this.sim.f + dt * pb.rate * st.speed);
+      if (this.sim.f >= pb.fmax) this.setState({ playing: false, f: this.sim.f });
+      else if (t - (this.lastPush || 0) > 120) { this.lastPush = t; this.setState({ f: this.sim.f }); }
+    }
+    // a broken scene keeps the page alive but is reported once for the browser check
+    try { this.draw(dt, t); } catch (err) { if (!this.drawErr) { this.drawErr = true; console.error(err); } }
+    this.raf = requestAnimationFrame(this._tick);
+  }
+
+  // ---------- math helpers (장면에서 써도 돼요) ----------
+  lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  sm(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  rgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  mix(hex, to, amt) {
+    const a = this.rgb(hex), b = this.rgb(to);
+    return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * amt) + ',' + Math.round(a[1] + (b[1] - a[1]) * amt) + ',' + Math.round(a[2] + (b[2] - a[2]) * amt) + ')';
+  }
+  rgba(hex, al) { const a = this.rgb(hex); return 'rgba(' + a[0] + ',' + a[1] + ',' + a[2] + ',' + al + ')'; }
+  shades(hex) {
+    let s = this.colorCache[hex];
+    if (!s) { s = { hi: this.mix(hex, '#FFFFFF', 0.55), mid: hex, lo: this.mix(hex, '#000000', 0.55) }; this.colorCache[hex] = s; }
+    return s;
+  }
+  proj(p, V) {
+    const x = p[0] - V.cx, y = p[1], z = p[2];
+    const x1 = x * V.cy + z * V.sy, z1 = -x * V.sy + z * V.cy;
+    const y2 = y * V.cp - z1 * V.sp, z2 = y * V.sp + z1 * V.cp;
+    const s = V.F / Math.max(2, V.D - z2);
+    return [V.ox + x1 * s, V.oy - y2 * s, z2, s];
+  }
+
+  // ---------- drawing ----------
+  draw(dt, now) {
+    const el = this.canvas, ctx = this.ctx, st = this.state, m = this.modeDef();
+    const dpr = window.devicePixelRatio || 1;
+    const W = el.clientWidth, H = el.clientHeight;
+    if (!W || !H) return;
+    if (el.width !== Math.round(W * dpr) || el.height !== Math.round(H * dpr)) { el.width = Math.round(W * dpr); el.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const pal = this.pal();
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+
+    const I = [], O = [];
+    this.buildScene(st.mode, I, O);
+    const scale = Math.min(W / m.fit[0], H / m.fit[1]), D = m.D, z = this.cam.zoom;
+    const V = {
+      cx: this.sim.cx, cy: Math.cos(this.cam.yaw), sy: Math.sin(this.cam.yaw), cp: Math.cos(this.cam.pitch), sp: Math.sin(this.cam.pitch),
+      F: scale * z * D, D: D, ox: W / 2, oy: H / 2 - (m.playback ? 20 : 0)
+    };
+    let zmin = Infinity, zmax = -Infinity;
+    for (const it of I) {
+      it.A = this.proj(it.p, V);
+      if (it.q) { it.B = this.proj(it.q, V); it.z = (it.A[2] + it.B[2]) / 2; } else it.z = it.A[2];
+      if (it.z < zmin) zmin = it.z;
+      if (it.z > zmax) zmax = it.z;
+    }
+    I.sort((a, b) => a.z - b.z);
+    // depth fog; a flat scene (all items at one depth) is drawn without it
+    const span = zmax - zmin;
+    for (const it of I) {
+      const fog = span < 0.01 ? 1 : 0.42 + 0.58 * ((it.z - zmin) / span);
+      ctx.globalAlpha = Math.max(0, (it.a == null ? 1 : it.a) * fog);
+      if (ctx.globalAlpha < 0.01) continue;
+      const x = it.A[0], y = it.A[1], s = it.A[3];
+      if (it.k === 0) {
+        const R = it.r * s;
+        if (R < 0.4) continue;
+        if (it.flat) { ctx.fillStyle = it.c; ctx.beginPath(); ctx.arc(x, y, Math.max(1.3, R), 0, 6.2832); ctx.fill(); }
+        else {
+          const sh = this.shades(it.c);
+          const g = ctx.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R);
+          g.addColorStop(0, sh.hi); g.addColorStop(0.5, sh.mid); g.addColorStop(1, sh.lo);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.2832); ctx.fill();
+        }
+      } else if (it.k === 1) {
+        const lw = Math.max(1, it.w * (s + it.B[3]) / 2);
+        ctx.lineCap = it.flat ? 'butt' : 'round';
+        if (it.rod) {
+          ctx.strokeStyle = this.shades(it.c).lo; ctx.lineWidth = lw + 2;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(it.B[0], it.B[1]); ctx.stroke();
+        }
+        ctx.strokeStyle = it.c; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(it.B[0], it.B[1]); ctx.stroke();
+      } else if (it.k === 3) {
+        const fs = Math.max(8, Math.min(14, it.size * s / (scale * z) * 1.05));
+        ctx.font = '700 ' + fs + 'px "Pretendard", system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = it.c; ctx.fillText(it.text, x, y + 0.5);
+      } else if (it.k === 4) {
+        const ang = Math.atan2(it.B[1] - y, it.B[0] - x), mx = (x + it.B[0]) / 2, my = (y + it.B[1]) / 2, r = 6;
+        ctx.fillStyle = it.c; ctx.beginPath();
+        ctx.moveTo(mx + Math.cos(ang) * r, my + Math.sin(ang) * r);
+        ctx.lineTo(mx + Math.cos(ang + 2.5) * r, my + Math.sin(ang + 2.5) * r);
+        ctx.lineTo(mx + Math.cos(ang - 2.5) * r, my + Math.sin(ang - 2.5) * r);
+        ctx.closePath(); ctx.fill();
+      } else if (it.k === 5) {
+        // lit translucent sphere, highlight up-left like the solid spheres
+        const R = it.r * s, ba = pal.blobAlpha == null ? 0.3 : pal.blobAlpha;
+        const g = ctx.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R);
+        g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.3, this.rgba(it.c, Math.min(1, ba + 0.15))); g.addColorStop(1, this.rgba(it.c, 0.18));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.2832); ctx.fill();
+        ctx.strokeStyle = it.c; ctx.lineWidth = it.focus ? 3 : 1.5; ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (const o of O) this.drawOverlay(o, V, now);
+  }
+
+  drawOverlay(o, V, now) {
+    const ctx = this.ctx, A = this.proj(o.p, V), pal = this.pal();
+    if (o.t === 'ring') {
+      const r = Math.max(6, 0.32 * A[3]) * (1 + (this.reduceMotion ? 0 : 0.15 * Math.sin((now || 0) / 160)));
+      ctx.globalAlpha = 1; ctx.strokeStyle = pal.ring; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(A[0], A[1], r, 0, 6.2832); ctx.stroke();
+      ctx.font = '600 11px "Pretendard", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = pal.ring; ctx.fillText(o.text, A[0], A[1] + r + 10);
+      return;
+    }
+    const size = o.size || 12, x = A[0] + (o.dx || 0), y = A[1] + (o.dy || 0);
+    ctx.font = '600 ' + size + 'px "Pretendard", system-ui, sans-serif';
+    const tw = ctx.measureText(o.text).width, w = tw + 14, h = size + 10;
+    ctx.globalAlpha = o.a == null ? 1 : o.a;
+    if (o.lead) {
+      ctx.strokeStyle = this.rgba(o.c, 0.6); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(x, y); ctx.stroke();
+    }
+    ctx.fillStyle = pal.labelBg;
+    ctx.strokeStyle = this.rgba(o.c, 0.55); ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 6); else ctx.rect(x - w / 2, y - h / 2, w, h);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = pal.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(o.text, x, y + 0.5);
+    ctx.globalAlpha = 1;
+  }
+
+  setMode(mode) {
+    this.cam = Object.assign({}, this.modeDef(mode).cam);
+    this.sim.f = 0;
+    this.pointer.drag = false;
+    this.setState({ mode: mode, f: 0, playing: false, step: -1 });
+  }
+
+  pickStep(i) {
+    const s = (this.T.STEPS || [])[i];
+    if (!s) return;
+    if (s.mode !== this.state.mode) this.setMode(s.mode);
+    if (s.f != null) this.sim.f = s.f;
+    this.setState({ f: this.sim.f, playing: false, step: i });
+    this.revealStepDetail();
+  }
+
+  // Scroll the left panel so the step text under the list shows, keeping the pressed button in view.
+  revealStepDetail() {
+    if (typeof document === 'undefined') return;
+    requestAnimationFrame(() => {
+      const box = document.querySelector('.panel-left .panel-inner'), d = box && box.querySelector('.detail');
+      if (!d) return;
+      const pad = 16, b = box.getBoundingClientRect();
+      let dy = d.getBoundingClientRect().bottom + pad - b.bottom;
+      const btn = d.parentElement.querySelector('.steps [aria-pressed="true"]');
+      if (btn) dy = Math.min(dy, btn.getBoundingClientRect().top - pad - b.top);
+      if (dy <= 0) return;
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      box.scrollTo({ top: box.scrollTop + dy, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+
+  renderVals() {
+    const st = this.state, T = this.T, m = this.modeDef(), pb = m.playback;
+    const tg = T.TOGGLES ? (Array.isArray(T.TOGGLES) ? T.TOGGLES : (T.TOGGLES[st.mode] || [])) : [];
+    const togDefs = tg.concat(m.autoSpin ? [['spin', '자동 회전']] : []);
+    const toggles = togDefs.map((d) => ({
+      label: d[1], pressed: st[d[0]] ? 'true' : 'false',
+      toggle: () => { const o = {}; o[d[0]] = !st[d[0]]; this.setState(o); }
+    }));
+    const STEPS = T.STEPS || [];
+    const steps = STEPS.map((s, i) => ({ s: s, i: i })).filter((x) => x.s.mode === st.mode).map((x, k) => ({
+      num: k + 1, title: x.s.title, who: x.s.who, c: x.s.c, pressed: st.step === x.i ? 'true' : 'false',
+      pick: () => this.pickStep(x.i)
+    }));
+    const speeds = [0.5, 1, 2].map((v) => ({
+      label: v + '×', pressed: st.speed === v ? 'true' : 'false',
+      pick: () => this.setState({ speed: v })
+    }));
+    const is = {};
+    T.MODES.forEach((d) => { is[d.key] = d.key === st.mode; });
+    const f = st.f;
+    const isDark = st.theme === 'dark';
+    const leftOn = st.narrow ? st.drawer === 'left' : st.leftOpen, rightOn = st.narrow ? st.drawer === 'right' : st.rightOpen;
+    return Object.assign({
+      th: this.K.THEMES[st.theme], isDark: isDark, isLight: !isDark,
+      themeLabel: isDark ? '라이트 모드로 전환' : '다크 모드로 전환',
+      toggleTheme: () => this.setTheme(isDark ? 'light' : 'dark'),
+      canvasRef: this._canvasRef, canvasCls: m.rotatable ? '' : 'is-fixed',
+      hasModes: T.MODES.length > 1, is: is,
+      modes: T.MODES.map((d) => ({ label: d.label, pressed: d.key === st.mode ? 'true' : 'false', pick: () => { if (d.key !== this.state.mode) this.setMode(d.key); } })),
+      leftCls: leftOn ? 'is-open' : '', rightCls: rightOn ? 'is-open' : '',
+      leftExpanded: leftOn ? 'true' : 'false', rightExpanded: rightOn ? 'true' : 'false',
+      scrimCls: (st.narrow && st.drawer) ? 'is-on' : '',
+      toggleLeft: () => this.togglePanel('left'),
+      toggleRight: () => this.togglePanel('right'),
+      closePanels: () => this.setState({ drawer: null }),
+      layoutStyle: ((st.leftW ? '--pl-user: ' + st.leftW + 'px; ' : '') + (st.rightW ? '--pr-user: ' + st.rightW + 'px;' : '')).trim(),
+      layoutCls: st.resizing ? 'is-resizing' : '',
+      leftWNow: st.leftW ? String(st.leftW) : '', rightWNow: st.rightW ? String(st.rightW) : '',
+      leftHandleRef: this._handleRefL, rightHandleRef: this._handleRefR,
+      onKey: (e) => { if (e.key === 'Escape' && this.state.narrow && this.state.drawer) this.setState({ drawer: null }); },
+      hasToggles: toggles.length > 0, toggles: toggles,
+      hasSteps: steps.length > 0, steps: steps,
+      hasStep: st.step >= 0 && st.step < STEPS.length, stepDetail: st.step >= 0 && STEPS[st.step] ? STEPS[st.step].text : '',
+      mistakes: (T.MISTAKES && T.MISTAKES[st.mode]) || [],
+      canvasLabel: m.canvasLabel(f),
+      zoomIn: () => { this.cam.zoom = Math.min(3, this.cam.zoom * 1.2); },
+      zoomOut: () => { this.cam.zoom = Math.max(0.5, this.cam.zoom / 1.2); },
+      resetView: () => { this.cam = Object.assign({}, m.cam); },
+      hasPlayback: !!pb, isPlaying: st.playing, notPlaying: !st.playing, playLabel: st.playing ? '일시정지' : '재생',
+      togglePlay: () => {
+        if (!pb) return;
+        if (!st.playing && this.sim.f >= pb.fmax) this.sim.f = 0;
+        this.setState({ playing: !st.playing, step: -1, f: this.sim.f });
+      },
+      fInt: Math.round(f * 10), fLabel: pb ? pb.label(f) : '', fMax10: pb ? Math.round(pb.fmax * 10) : 0,
+      onScrub: (e) => { const v = Number(e.target.value) / 10; this.sim.f = v; this.setState({ f: v, playing: false, step: -1 }); },
+      speeds: speeds
+    }, this.extraVals(st));
+  }
+}
+</script>
+</body>
+</html>
