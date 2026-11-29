@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>생명과학 1208 학습만화</title>
+  <meta name="description" content="1208 수업 학습만화. 9/13페이지 완료 · 일부 보류">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      /* 예전 조각이 참조할 수 있는 이름 */
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 레이어: 배경 없이 라벨과 구분선으로 나눈다 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    /* 정확히 말하면: 본문 크기 그대로, 굵은 첫머리만 진하게 */
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    /* 교수님 말씀 · 주의: 보조 정보는 한 단계 작게 */
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .layer.supp .badge.supp { margin-bottom: var(--s2); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    .badge.exam { color: var(--warn); margin-right: var(--s1); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 560px; color: var(--ink); }
+    .figure img { max-width: 100%; height: auto; }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 6em; }
+
+    /* 위젯 */
+    .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
+    .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-layer); line-height: 1.4; }
+    .widget-help { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 var(--s3); }
+    .controls { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: var(--s2); font-size: var(--fs-small); }
+    .controls label { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+    .controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+    .widget svg { width: 100%; height: auto; background: var(--bg); border-radius: var(--radius); }
+    .readout { font-size: var(--fs-small); margin-top: var(--s2); }
+    .legend { font-size: var(--fs-label); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: var(--s3); }
+    .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: var(--s1); border-radius: 2px; }
+    .sw.truth { background: var(--ink-2); } .sw.fit { background: var(--accent); } .sw.train { background: var(--accent); height: 10px; width: 10px; border-radius: 50%; }
+    .sw.test { background: var(--warn); height: 10px; width: 10px; border-radius: 50%; } .sw.like { background: var(--accent); } .sw.prior { background: var(--prof); } .sw.post { background: var(--supp); }
+    .axis { stroke: var(--line); stroke-width: 1.5; }
+    .tick { fill: var(--ink-2); font-size: 11px; }
+    .plot-truth { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .plot-fit { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .pt-train { fill: var(--accent); }
+    .pt-test { fill: var(--warn); }
+    .plot-like { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .plot-prior { fill: none; stroke: var(--prof); stroke-width: 2; stroke-dasharray: 6 4; }
+    .plot-post { fill: none; stroke: var(--supp); stroke-width: 3; }
+    .mark-ml { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .mark-map { stroke: var(--supp); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .fig-ink { stroke: currentColor; fill: none; stroke-width: 2; }
+    .fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+    .fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.5; }
+    .fig-dot { fill: var(--accent); }
+    .fig-text { fill: currentColor; font-size: 13px; font-family: inherit; }
+    .fig-muted { fill: var(--ink-2); font-size: var(--fs-fig); font-family: inherit; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 시트 ---------- */
+    .sheet { width: min(100%, var(--measure)); max-width: 100%; max-height: 80dvh; margin: auto auto 0; padding: 0; border: 0;
+      border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); }
+    .sheet::backdrop { background: rgba(0, 0, 0, .4); }
+    .sheet-inner { padding: var(--s4) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+    .sheet-head h2 { margin: 0; font-size: var(--fs-lead); }
+    .toc { display: flex; flex-direction: column; }
+    .toc > a, .toc-group > a { display: block; padding: var(--s3) 0 var(--s1); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); text-decoration: none; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+
+    /* ---------- 한 화면에 하나씩 (JS가 켤 때만) ---------- */
+    html:not(.js) .pager, html:not(.js) #toc-open { display: none; }
+    html:not(.js) .sheet { display: block; position: static; width: 100%; max-height: none; margin: 0 auto; border-radius: 0; border-bottom: 1px solid var(--line); }
+    html:not(.js) .sheet-close { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 12vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager, .sheet { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-sub { margin: 0 0 var(--s4); font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+    .panel-label { display: block; margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+
+    /* 진행 상태 */
+    .panel-meta { margin: 0 0 var(--s2); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .panel-meta b { color: var(--ink); }
+    .progress { height: 4px; margin-bottom: var(--s3); border-radius: 2px; background: var(--line); overflow: hidden; }
+    .progress > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 복습문제: 원문 · 힌트 · 풀이 */
+    .aid details:last-of-type { border-bottom: 1px solid var(--line); }
+    .aid details.original > summary { font-size: var(--fs-panel); }
+    .solved-btn { display: flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s5); padding: 0 var(--s4);
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 700 var(--fs-panel)/1.2 var(--font); cursor: pointer; }
+    .solved-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .solved-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-supp { margin-top: var(--s4); }
+    .sum-lead { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.6; }
+    .eq-list { list-style: none; margin: 0; padding: 0; }
+    .eq-list li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .eq-list li:first-child { padding-top: 0; }
+    .eq-name { display: block; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .eq-list .katex-display { margin: var(--s1) 0 0; text-align: left; }
+    .eq-list .katex-display > .katex { text-align: left; }
+    .terms { margin: 0; }
+    .terms dt { font-size: var(--fs-panel); font-weight: 700; margin-top: var(--s4); }
+    .terms dt:first-child { margin-top: 0; }
+    .terms dd { margin: var(--s1) 0 0; font-size: var(--fs-sub); line-height: 1.6; color: var(--ink-2); }
+    .flow { margin: 0; padding-left: 1.4em; font-size: var(--fs-sub); }
+    .flow li { margin: var(--s2) 0; }
+
+    @media (hover: hover) { .solved-btn:hover { background: var(--surface); } }
+
+    /* 넓은 화면: 본문 옆에 붙는 패널 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      /* 기본값: 왼쪽 패널과 본문 폭을 뺀 나머지를 오른쪽 패널이 차지 → 본문 옆 빈 여백이 생기지 않는다 */
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면: 가장자리에서 밀려 나오는 drawer */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .progress > span, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+<style id="comic-style">
+/* Extends the note shell; its tokens and behavior remain the visual authority. */
+.comic-question { margin: var(--s3) 0 var(--s5); font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; }
+.comic-strip { display: grid; gap: var(--s6); list-style: none; margin: 0; padding: 0; }
+.comic-panel { min-width: 0; }
+.comic-panel figure { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.comic-scene { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; position: relative; isolation: isolate; background: #faf8f2; color: #162438; }
+.comic-panel img { grid-column: 1; grid-row: 1 / 3; align-self: end; display: block; width: 100%; height: auto; background: #faf8f2; }
+.comic-art-space { grid-column: 1; grid-row: 2; width: 100%; pointer-events: none; }
+.comic-balloon-layer { grid-column: 1; grid-row: 1; z-index: 1; display: flex; flex-direction: column; gap: var(--s3); padding: var(--s4) var(--s5); min-width: 0; }
+.comic-panel figcaption { padding: var(--s4); background: var(--bg); }
+.comic-number { display: block; margin-bottom: var(--s2); font-size: var(--fs-label); font-weight: 700; color: var(--ink-2); }
+.comic-caption { margin: 0; line-height: 1.7; }
+.comic-dialogue { position: relative; width: fit-content; max-width: 88%; margin: 0; padding: var(--s3) var(--s4); border: 1.5px solid #566477; border-radius: 18px; background: #fffefb; color: #162438; font-size: var(--fs-body); line-height: 1.6; box-shadow: 0 2px 0 #1624380d; }
+.comic-voice-left { align-self: flex-start; border-bottom-left-radius: 4px; }
+.comic-voice-right { align-self: flex-end; border-bottom-right-radius: 4px; background: #f0f5fc; }
+.comic-dialogue::after { content: ''; position: absolute; top: 18px; width: 10px; height: 10px; background: inherit; border: solid #566477; transform: rotate(45deg); }
+.comic-voice-left::after { left: -6px; border-width: 0 0 1.5px 1.5px; }
+.comic-voice-right::after { right: -6px; border-width: 1.5px 1.5px 0 0; }
+.comic-speaker { display: block; margin-bottom: var(--s1); font-size: var(--fs-label); font-weight: 700; color: #1b64da; }
+@media (max-width: 480px) {
+  .comic-balloon-layer { padding: var(--s3) var(--s4); gap: var(--s2); }
+  .comic-dialogue { max-width: 94%; padding: var(--s2) var(--s3); }
+}
+.comic-source { margin: var(--s6) 0 0; }
+.comic-source a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.comic-panel .badge { display: block; width: fit-content; max-width: 100%; white-space: normal; margin: 0 0 var(--s2); }
+.sum > .badge { white-space: normal; margin-bottom: var(--s2); }
+@media print {
+  .comic-panel { break-inside: avoid; }
+  .comic-source { display: none; }
+}
+.comic-analogy, .comic-limit { margin: var(--s4) 0 0; padding-top: var(--s3); border-top: 1px solid var(--line); font-size: var(--fs-small); line-height: 1.7; color: var(--ink-2); }
+.comic-analogy strong, .comic-limit strong { display: block; margin-bottom: var(--s1); color: var(--ink); }
+
+</style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="1208">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">학습만화</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-meta">읽은 토픽 <b id="progress-n">0</b> / <span id="progress-total">0</span></p>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <nav class="toc" aria-label="목차"><a href="#comic-section-1">1. 생태학의 수준과 개체군 특성</a><a href="#comic-section-2">2. 생존곡선과 생활사의 진화</a><a href="#comic-section-3">3. 개체군 성장 모형과 조절</a><a href="#comic-section-4">4. 종간 상호작용과 공생</a><a href="#comic-section-5">5. 군집 구조, 핵심종과 생물다양성 보전</a><a href="#comic-section-6">6. 요약 · 예고</a></nav>
+      </div>
+    </aside>
+    <div class="content">
+  <main>
+    <div class="hero">
+      <h1>생명과학 1208 학습만화</h1>
+      <p>9/13페이지 완료 · 일부 보류. 그림과 대사를 따라 읽고 원본 정리노트에서 확인해요.</p>
+    </div>
+<section id="comic-section-1"><h2>1. 생태학의 수준과 개체군 특성</h2><article class="topic" id="s0-levels"><h3>1. 생태학의 수준과 개체군·군집·생태계</h3><p class="comic-question">같은 연못에서 어디까지 묶어야 생태계일까요?</p><ol class="comic-strip" aria-label="순서대로 읽는 학습만화"><li class="comic-panel" data-panel="1">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>연못 사진에서 같은 물고기만 골라 둘러볼까요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>같은 지역에서 한 종만 고른 범위가 개체군이에요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-levels/01-e226f2432145487c515d633fcfbf9bc4baff76c4f154e998a21ac7600f435775.png" alt="투명 필름이 연못 속 같은 종류의 물고기만 표시" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">1컷</span><p class="comic-caption">같은 지역의 한 종을 고르면 개체군이에요. 연구 대상은 개체군 생태학에 해당해요.</p><p class="comic-analogy"><strong>비유 연결</strong> 같은 모양 물고기만 표시 → 같은 지역에 사는 한 종의 개체군 · 다른 생물에도 표시 추가 → 한 지역에 함께 사는 여러 종의 군집 · 물과 흙까지 표시 추가 → 군집과 비생물적 환경을 함께 보는 생태계</p></figcaption></figure></li><li class="comic-panel" data-panel="2">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>개구리와 갈대에도 표시하면 범위가 넓어지네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>같은 곳의 여러 종을 함께 보면 군집이에요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-levels/02-d75fac7000dc1fb083a23a99061d20cdda538f72970251dc9329c306faf2a65f.png" alt="연못의 물고기, 개구리, 갈대까지 표시한 필름" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">2컷</span><p class="comic-caption">군집 생태학은 여러 종의 개체군과 종간 상호작용을 다뤄요.</p></figcaption></figure></li><li class="comic-panel" data-panel="3">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>이제 물과 흙까지 테두리 안에 들어갔어요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>생태계의 경계에는 비생물적 환경도 들어가요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-levels/03-2ae501f33789491f60d8fa2bcf1ca5e4eb66a3d3248dcbc7fe44a66cbf830830.png" alt="생물과 물, 흙, 바람을 한 테두리로 표시" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">3컷</span><p class="comic-caption">생태계 생태학은 군집과 물·흙·바람 같은 비생물적 환경까지 함께 다뤄요.</p></figcaption></figure></li><li class="comic-panel" data-panel="4">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>모양이 닮으면 전부 같은 종일까요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>생물학적 종 개념은 번식 가능한 자손을 남기는지를 봐요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-levels/04-32d2d3d4c44bfc86827de323d5c6adf864c89f536f00c8c6307c2fe379130ec0.png" alt="같은 종 물고기 성체와 어린 물고기, 대립유전자를 상징하는 점" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">4컷</span><p class="comic-caption">생물학적 종 개념에서는 자연에서 교배해 번식 가능한 자손을 남길 수 있는지가 기준이에요. 돌연변이·개체 이동·유전적 부동·자연선택·선택적 교배가 없으면 세대가 지나도 대립유전자와 유전자형 빈도가 유지돼요.</p><p class="comic-limit"><strong>여기까지의 비유예요</strong> 표시는 연구 대상을 고르는 비유예요. 실제로는 서로 닮았다는 사실만으로 같은 종인지 판별할 수 없어요.</p></figcaption></figure></li></ol><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s0-levels" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">같은 지역의 한 종은 개체군, 여러 종의 개체군은 군집이에요. 군집과 물·흙·바람 같은 비생물적 환경을 함께 보면 생태계예요. 하디–바인베르크 평형은 개체군이 분석 단위예요.</p></div></article><article class="topic" id="s0-size-density"><h3>2. 개체군 크기·밀도와 표식-재포획법</h3><p class="comic-question">표식이 달린 비율로 어떻게 전체 수를 추정할까요?</p><ol class="comic-strip" aria-label="순서대로 읽는 학습만화"><li class="comic-panel" data-panel="1">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>개체군 크기를 잰다면 몸길이를 재나요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>마릿수를 세고, 밀도는 그 수를 면적이나 부피로 나눠요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-size-density/01-d8f6aac8a16e33994922886af0cc8da538000b7628a3886b31056cba7d84c84e.png" alt="면적 틀 안의 소나무와 투명한 부피 틀 안의 물고기" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">1컷</span><p class="comic-caption">개체군 크기는 총 개체 수예요. 밀도는 육상에서 면적당, 새·물고기처럼 3차원 이동을 하는 경우 부피당 개체 수예요. 큰 종의 밀도는 보통 낮고 밀도가 높으면 자원 경쟁이 심해질 수 있어요.</p></figcaption></figure></li><li class="comic-panel" data-panel="2">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>교정의 소나무처럼 나비도 하나씩 셀 수 있나요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>세기 어려운 나비는 표식을 이용해 전체를 추정해요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-size-density/02-effba6335b0ad80f3085b2d1aec14fbc9d7c78616888212eb8eed8d18f2a0034.png" alt="전수 조사, 현미경 표본 조사, 나비 표식 재포획 도구" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">2컷</span><p class="comic-caption">조사 구역의 소나무를 빠짐없이 직접 세면 전수 조사, 미세 생물은 일정 부피만 세어 환산하는 표본 조사, 움직이는 나비는 표식 재포획으로 조사할 수 있어요.</p></figcaption></figure></li><li class="comic-panel" data-panel="3">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>표식 단추를 같은 통에 다시 넣을게요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>골고루 섞어야 한 줌의 표식 비율로 전체 비율을 추정할 수 있어요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-size-density/03-b4aeb3b218f1c255145f11cea0ad31499c5d72a4c48dc71a296ff1c3da995369.png" alt="통 안에서 표식 단추가 일반 단추와 뒤섞인 모습" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">3컷</span><p class="comic-caption">단추의 표식처럼 먼저 잡은 M마리에 표시하고, 다시 풀어 원래 개체군과 고루 섞이게 해요.</p><p class="comic-analogy"><strong>비유 연결</strong> 표식 단추를 푼 뒤 골고루 섞기 → 표식한 개체를 원래 개체군에 풀어 섞기 · 다시 뽑은 단추에서 표식 비율 보기 → 무작위 재포획의 R/C를 전체 M/N 추정에 사용</p></figcaption></figure></li><li class="comic-panel" data-panel="4">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>12개를 뽑았더니 표시가 있는 건 2개예요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>그 비율로 전체를 추정하니, 계산에서 나누는 수는 표식 수 R이에요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-size-density/04-fd2d18c347279f0f4c99c4fc7c48f22f99143dc68825685d93069ecae8dcc614.png" alt="두 줄에 여섯 개씩 총 열두 단추 중 표식 단추 두 개" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">4컷</span><p class="comic-caption">M은 처음 표식 수, C는 무작위 재포획 전체 수, R은 그중 표식 수예요. N ≈ (M × C) ÷ R. M=6, C=12, R=2이면 약 36마리예요.</p></figcaption></figure></li><li class="comic-panel" data-panel="5">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>표본에서 3분의 1이 표식이면 전체도 약 3분의 1로 보는군요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>표식 100마리가 그 정도 비율이면 전체는 약 300마리예요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-size-density/05-34369a35d09e10b48e6d74ff96302acfba1e76b808d33aef8ea55617df9e71f9.png" alt="두 막대에 각각 전체의 3분의 1을 강조한 비교" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">5컷</span><p class="comic-caption">M=100, C=150, R=50이면 표식 비율은 1/3이고 추정 N은 300마리예요. 표본의 표식 비율로 전체의 표식 비율을 추정해요.</p></figcaption></figure></li><li class="comic-panel" data-panel="6">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>표식 때문에 잘 죽으면 적게 잡혔으니 추정치도 줄까요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>R은 분모예요. 작아진 R로 나누면 오히려 전체를 크게 추정해요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-size-density/06-92025fe4c673842e6f0996068d4cea6bae46a4d8bfa0e687dc9ef5b91b92b927.png" alt="똑같이 여섯 칸인 두 막대에서 표식 칸이 두 칸에서 한 칸으로 감소" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">6컷</span><p class="comic-caption">고른 혼합, 표식에 따른 생존 차이 없음, 이입·이출 없음이 필요해요. M=100과 C=150이 같을 때 R=50에서 25로 줄면 추정치는 300에서 600으로 올라가요.</p><p class="comic-limit"><strong>여기까지의 비유예요</strong> 단추는 살거나 이동하지 않아요. 실제 개체군에서는 표식 후 생존 차이와 이입·이출도 확인해야 해요.</p></figcaption></figure></li></ol><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s0-size-density" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">개체군 크기 N은 총 개체 수예요. 밀도는 면적이나 부피당 개체 수예요. 무작위로 섞이고 표식에 따른 생존 차이와 이입·이출이 없으면 M/N ≈ R/C로 추정해요. 같은 M과 C에서 표식 개체가 더 많이 죽어 R이 감소하면 N은 과대 추정돼요.</p></div></article><article class="topic" id="s0-distribution"><h3>3. 공간 분포: 집중·균일·무작위 분포</h3><p class="comic-question">멀찍이 퍼졌다고 모두 균일 분포일까요?</p><ol class="comic-strip" aria-label="순서대로 읽는 학습만화"><li class="comic-panel" data-panel="1">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>강의실 뒤쪽에만 자리가 찼네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>그렇게 특정 구역에 모이면 집중 분포예요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-distribution/01-6bee063e3395eddcef4c2a1be672a9520484beead99de31ab992062d93a31277.png" alt="강의실 뒤쪽 좁은 구역에만 모인 자리 표시" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">1컷</span><p class="comic-caption">집중 분포(군생)는 자원이 모여 있는 곳 등에 개체가 무리 지어 나타나는 배치예요.</p><p class="comic-analogy"><strong>비유 연결</strong> 뒤쪽에 사람이 몰리는 좌석 → 일부 지점에 모이는 집중(군생) · 시험 때 한 칸씩 띄운 좌석 → 이웃과 비슷한 간격을 유지하는 균일 분포 · 일정 규칙 없이 선택된 자리 → 뚜렷한 모임·배척 경향이 없는 무작위 분포</p></figcaption></figure></li><li class="comic-panel" data-panel="2">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>시험 때 한 칸씩 띄워 앉는 건요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>이웃까지 거리가 비슷해요. 균일 분포의 모양이에요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-distribution/02-205b688e1a81887c046b62000417451ad02b55833aec1abaa772fd12e389db96.png" alt="한 칸씩 비우며 고른 간격으로 표시한 좌석" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">2컷</span><p class="comic-caption">시험장처럼 일정한 간격을 두는 배치를 균일 분포라고 해요. 자연에서는 세력권, 영양분 경쟁, 독성 물질 등이 간격을 만들 수 있어요. 도입 때 ‘규칙 분포’라는 표현도 썼고, 공식 명칭은 ‘균일 분포’예요.</p></figcaption></figure></li><li class="comic-panel" data-panel="3">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>여기도 퍼져 있지만 간격이 제각각이에요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>그 차이가 균일과 무작위 분포를 가르는 단서예요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-distribution/03-273504bb810c401b3e4d47595171db8927a060b206531f2ae8cefa33670d0727.png" alt="가깝거나 먼 간격이 뒤섞이고 전체로는 뚜렷한 패턴이 없는 자리" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">3컷</span><p class="comic-caption">무작위 분포는 특정 지점으로 모이게 하거나 개체끼리 밀어내는 경향이 약한 배치예요.</p></figcaption></figure></li><li class="comic-panel" data-panel="4">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>자연에서는 자리표가 없으니 무엇을 봐요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>개체 사이 간격과 자원이 있는 위치를 함께 봐요.</p></div><img src="../20261129T160613-3fb183bf/images/s0-distribution/04-c9a57767ff43dde962454fb894ae9bc0b39e485dfa29208e157c68ca2de6b824.png" alt="자원 주변 뭉침, 이웃과 비슷한 간격, 불규칙한 간격의 야외 비교" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">4컷</span><p class="comic-caption">쇠똥 근처 쇠똥구리는 집중 분포예요. 자연에서는 배치 전체와 자원·세력권 조건을 함께 살펴요.</p><p class="comic-limit"><strong>여기까지의 비유예요</strong> 시험의 좌석 규칙은 사람이 만들지만, 야외에서는 자원 분포나 개체 간 상호작용이 간격에 영향을 줄 수 있어요.</p></figcaption></figure></li></ol><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s0-distribution" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">집중은 특정 지점에 뭉치고, 균일은 이웃과 간격이 비슷하며, 무작위는 뚜렷한 뭉침과 간격 규칙이 없어요. 위치 몇 개보다 전체 공간에서의 패턴을 봐요.</p></div></article></section>
+<section id="comic-section-2"><h2>2. 생존곡선과 생활사의 진화</h2><article class="topic" id="s1-survivorship"><h3>4. 개체군 통계학, 생명표와 생존곡선(1·2·3형)</h3><p class="comic-question">같은 거리만큼 내려간 곡선은 무엇이 같은 걸까요?</p><ol class="comic-strip" aria-label="순서대로 읽는 학습만화"><li class="comic-panel" data-panel="1">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>같은 생존 자료도 표와 그래프로 볼 수 있나요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>생명표에서 연령별 수치를, 곡선에서 감소 시점을 읽어요.</p></div><img src="../20261129T160613-3fb183bf/images/s1-survivorship/01-fc620b20ef9a67bde822c9c2d46f520adc5ae4226a06d699add9f5636c61074c.png" alt="격자형 생명표와 나이에 따라 내려가는 생존곡선" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">1컷</span><p class="comic-caption">개체군 통계학은 시간에 따른 개체군 크기·밀도의 변화를 연구해요. 생명표는 연령별 생존·사망의 수치 표이고, 생존곡선은 나이에 따른 생존을 그린 그래프예요.</p></figcaption></figure></li><li class="comic-panel" data-panel="2">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>같은 높이 한 칸이면 줄어든 마릿수도 같나요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>한 칸씩 내려갈 때마다 10분의 1이 돼요. 줄어드는 마릿수는 달라요.</p></div><img src="../20261129T160613-3fb183bf/images/s1-survivorship/02-fea1ed3e627715d3858a42ff6ba05aa6ffe6c7c076aec76e4285d19811dc06ae.png" alt="간격이 같은 네 단의 계단과 크게 줄어드는 점의 묶음" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">2컷</span><p class="comic-caption">가로축의 수명은 각 종마다 0~100으로 환산해요. 세로축의 로그 눈금은 1,000 → 100 → 10 → 1이에요. 1,000에서 100은 900마리, 100에서 10은 90마리 차이예요. 그림의 점 무리는 감소 방향을 보여 줘요. 정확한 수는 로그 눈금에서 읽어요.</p><p class="comic-analogy"><strong>비유 연결</strong> 나이가 진행되는 방향 → 각 종의 수명을 0~100으로 환산한 가로축 · 칸마다 10분의 1로 줄어드는 계단 → 생존 개체 수를 표시하는 로그 세로축</p></figcaption></figure></li><li class="comic-panel" data-panel="3">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>끝부분에서만 급하게 내려가요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>1형은 생애 말기에 사망이 집중돼요.</p></div><img src="../20261129T160613-3fb183bf/images/s1-survivorship/03-7e43f26cd3a25f46e847663decb8570c036436899f38d50e5727b19d627d0349.png" alt="오래 높게 유지하다 끝에서 내려가는 선과 코끼리 어미와 새끼" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">3컷</span><p class="comic-caption">1형은 어린 시기 사망률이 낮고 말기에 노화로 급증해요. 사람이나 큰 포유류처럼 적은 자손을 오래 돌보는 사례가 있어요.</p></figcaption></figure></li><li class="comic-panel" data-panel="4">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>직선이면 매번 같은 마릿수가 죽는 건가요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>로그 눈금이니 죽을 비율이 비슷하다고 읽어요.</p></div><img src="../20261129T160613-3fb183bf/images/s1-survivorship/04-8330cbb72ef933b37035ce20c39785e8ca51939594391a0473e2b3c35d39d669.png" alt="로그 축에서 곧게 내려가는 대각선과 도마뱀" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">4컷</span><p class="comic-caption">2형은 로그 축에서 직선이에요. 나이가 달라져도 일정 기간 동안 죽을 비율이 비교적 일정해요. 도마뱀·새·작은 포유류가 사례예요. 수업 표에서는 자손 수와 돌봄을 중간 수준으로 정리했어요.</p></figcaption></figure></li><li class="comic-panel" data-panel="5">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>이번에는 처음부터 크게 내려가고 그 뒤로 완만하네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>3형은 어린 시기에 생존 개체가 급격히 줄어요.</p></div><img src="../20261129T160613-3fb183bf/images/s1-survivorship/05-bba0c6af0a87966c824d8761a26ef0d054dcc399ebcec58e03e6d1e09b5c70ed.png" alt="초반에 급하게 내려간 뒤 평평해지는 선과 물고기 알" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">5컷</span><p class="comic-caption">3형은 어린 시기에 사망률이 높고 일정 나이·크기를 넘으면 낮아져요. 알·종자를 많이 만들고 돌봄이 적은 생물이 사례예요.</p></figcaption></figure></li><li class="comic-panel" data-panel="6">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>관찰한 곡선이 중간중간 달라지면요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>세 유형은 대표 패턴이라 모든 종이 꼭 하나에 들어가지는 않아요.</p></div><img src="../20261129T160613-3fb183bf/images/s1-survivorship/06-b191f5f9a411914d17ddc2f9393361c03da48e1d33c2dbb8beb4a893e4a99cac.png" alt="내려가는 기울기와 평평한 구간이 섞인 생존곡선" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">6컷</span><p class="comic-caption">세 유형은 비교를 위한 대표 모형이에요. 실제 생존곡선은 여러 구간의 경향이 섞일 수 있어요.</p><p class="comic-limit"><strong>여기까지의 비유예요</strong> 계단은 눈금의 비율을 보여 주는 모형이에요. 실제 생존 개체 수가 계단처럼 한순간에만 줄어드는 뜻은 아니에요.</p></figcaption></figure></li></ol><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s1-survivorship" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">연령별 생존율과 사망률을 수치로 정리하면 생명표, 나이에 따른 생존을 그래프로 그리면 생존곡선이에요. 수업 그래프는 수명 0~100과 생존 개체 수의 로그 눈금을 써요. 1형은 말기, 2형은 일정한 비율, 3형은 초기에 사망이 두드러져요.</p></div></article><article class="topic" id="s1-life-history"><h3>5. 생활사의 진화: 에너지 수지·맞교환과 r/K-선택</h3><p class="comic-question">같은 에너지로 자손 수와 자손 한 마리에 들어가는 투자를 모두 늘릴 수 있을까?</p><ol class="comic-strip" aria-label="순서대로 읽는 학습만화"><li class="comic-panel" data-panel="1">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>어떻게 나눠 써도 전체 예산은 같겠죠?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>맞아. 유지·성장·번식이 한 예산을 함께 써.</p></div><img src="../20261129T160613-3fb183bf/images/s1-life-history/01-1833867f10caf829ddc5fd1ae218a4f369897a7692dd3cfa53d37fda4c02d98b.png" alt="동전 더미 하나 옆에 방패, 자, 요람 표시가 있는 세 봉투가 놓여 있다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">1컷</span><p class="comic-caption">에너지 수지는 유지·성장·번식에 쓸 수 있는 에너지의 총량이에요. 한정된 예산을 각 활동에 나눠요.</p><p class="comic-analogy"><strong>비유 연결</strong> 정해진 돈을 여러 항목의 봉투에 나눔 → 유한한 에너지 수지를 유지·성장·번식에 배분함 · 자녀마다 더 많이 지원할수록 같은 예산으로 지원할 수 있는 인원이 줄어듦 → 자손 수와 자손당 크기·돌봄 투자 사이의 맞교환</p></figcaption></figure></li><li class="comic-panel" data-panel="2">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>한 곳에 더 쓰면 다른 곳의 몫이 줄겠네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>그 관계가 맞교환이야. 자손 수와 한 마리 몫도 같이 봐.</p></div><img src="../20261129T160613-3fb183bf/images/s1-life-history/02-2ee9e00371cac3d089765b3eca52d84107d339ffcd8cd35fea1f85aa8e88ad3b.png" alt="작은 선물이 많은 묶음과 큰 선물이 적은 묶음이 같은 길이의 리본을 나눈다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">2컷</span><p class="comic-caption">자손에게 쓸 몫이 정해져 있으면, 자손 수가 많아질수록 자손 한 마리에 줄 수 있는 몫이 줄어요. 이 상충 관계가 맞교환이에요.</p></figcaption></figure></li><li class="comic-panel" data-panel="3">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>그런데 생물이 스스로 예산을 짜는 건 아니죠?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>그래. 태어나 성장하고 자손을 남기는 패턴을 생활사라고 해.</p></div><img src="../20261129T160613-3fb183bf/images/s1-life-history/03-e7440be6c05a664c81f33f1d4102f70ddd42ccb39232cc4b908483b065adcae7.png" alt="어린 포유류가 자라 번식하고 다음 세대로 이어지는 세 장면." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">3컷</span><p class="comic-caption">생명표와 생존곡선으로 생애 패턴을 살펴요. 환경에 따라 생존과 번식에 유리한 조합이 자연선택으로 남아요.</p></figcaption></figure></li><li class="comic-panel" data-panel="4">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>초파리는 일찍 번식하고 알이 많네.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>큰 포유류는 적게 낳고 더 오래 돌보는 쪽이야.</p></div><img src="../20261129T160613-3fb183bf/images/s1-life-history/04-46d587c1abe2e62564f194d869b5d8e92afb64c15d5f651c4f5d3d1022695c8a.png" alt="작은 초파리와 여러 알, 큰 코끼리와 새끼 한 마리를 비교한다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">4컷</span><p class="comic-caption">r형은 대체로 작고 일찍 성숙하며 세대 기간이 짧아요. K형은 대체로 몸집이 크고 첫 번식이 늦으며 세대 기간이 길어요. r형은 생활사 모형에서 대체로 작은 자손을 많이 낳고 부모 돌봄은 적어요.</p></figcaption></figure></li><li class="comic-panel" data-panel="5">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>같은 유형이면 모두 같은 곡선을 그려요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>대표 경향이야. r형 쪽은 개체군 변동이 크고 환경 변화에 버티는 힘이 약한 편이야.</p></div><img src="../20261129T160613-3fb183bf/images/s1-life-history/05-ebd786e34b0656b339ec7f2a9d0c2d5297975634b615949bf86444b4a5a8262d.png" alt="초기 급락 곡선과 후기 급락·고른 감소 곡선 옆에 각각 알과 큰 포유류가 있다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">5컷</span><p class="comic-caption">r형 쪽은 흔히 짧은 수명·높은 사망률과 3형 곡선, K형 쪽은 긴 수명·낮은 사망률과 1형·2형 곡선으로 정리해요. 생식 횟수도 r형의 한 번과 K형의 여러 번을 대표 경향으로 비교해요. K형 쪽은 개체군이 비교적 안정적이고 환경 변화에 견디는 편으로 비교해요.</p></figcaption></figure></li><li class="comic-panel" data-panel="6">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>식물도 종자 하나에 쓰는 몫이 다르네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>맞아. 종자 수·크기와 생식 패턴을 함께 보면 돼.</p></div><img src="../20261129T160613-3fb183bf/images/s1-life-history/06-fe99ecbe4234ed806285ac1cabe7a0784a23c497c719132a7f02183cb0b3a59f.png" alt="퀴노아 이삭 아래 작은 씨앗이 많이 있고 코코넛 야자에는 큰 열매가 몇 개 달려 있다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">6컷</span><p class="comic-caption">퀴노아는 작고 많은 씨앗, 코코넛 야자수는 크고 적은 종자를 반복 생산하는 쪽의 예예요.</p></figcaption></figure></li><li class="comic-panel" data-panel="7">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>같은 시간 동안 같은 수가 늘어도 한 개체당 비율은 다르겠네.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>그래. 단위 시간당 증감량을 현재 개체 수로 나눠.</p></div><img src="../20261129T160613-3fb183bf/images/s1-life-history/07-b49aa374c660cae2abcd580825025d309688ab20a69a367a42e4ead6409a0550.png" alt="시작 개체 수가 다른 두 줄에 모래시계 하나씩과 각각 새로 더해진 토큰 세 개" width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">7컷</span><p class="comic-caption">두 줄 모두 왼쪽은 시작 개체 수, 오른쪽은 같은 시간에 늘어난 수예요. 최대 개체당 성장률 rₘₐₓ는 대체로 작고 세대 기간이 짧은 종에서 커요. 개체당 성장률 r은 단위 시간당 개체군 크기 변화량을 N으로 나눈 값이에요.</p><p class="comic-limit"><strong>여기까지의 비유예요</strong> 실제 생물의 에너지는 동전이 아니며 투자 조합은 의식적으로 결정되지 않는다. r형과 K형은 양극단의 경향이며 모든 생물이 한 유형의 특징을 전부 갖는 것은 아니다.</p></figcaption></figure></li></ol><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s1-life-history" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">유지·성장·번식은 제한된 에너지를 나눠 쓴다. 자손 수가 많으면 자손당 투자가 줄 수 있다. 짧은 세대 기간과 높은 rₘₐₓ를 보이는 r형과, 적은 자손에 많이 투자하는 K형은 생활사의 두 극단이다.</p><p class="panel-label">용어</p><dl class="terms"><dt>생활사·적응도</dt><dd>생활사는 성장·성숙·생식의 평생 패턴이다. 적응도는 생존과 번식을 통해 유전자를 다음 세대에 남기는 정도다.</dd><dt>에너지 저장</dt><dd>식물은 광합성 산물을 녹말로, 동물은 빨리 쓸 몫을 글리코겐으로, 오래 저장할 몫을 지방으로 저장한다.</dd><dt>세대 기간·개체당 성장률</dt><dd>세대 기간은 출생부터 자손을 낳기까지 평균 시간이다. r은 시간당 전체 개체 수 변화를 N으로 나눈 값이고, rₘₐₓ는 가능한 최대 개체당 성장률이다.</dd><dt>비교 모형의 용어</dt><dd>r과 K는 개체군 성장식의 기호다. rₘₐₓ는 최대 개체당 성장률이고 K는 환경 수용 능력이다.</dd></dl></div></article></section>
+<section id="comic-section-3"><h2>3. 개체군 성장 모형과 조절</h2><article class="topic" id="s2-growth-models"><h3>6. 지수 성장 모형과 로지스트 성장 모형</h3><p class="comic-question">왜 로지스트 모형에서 개체당 성장률은 내려가는데 전체 증가율은 한동안 오를까?</p><ol class="comic-strip" aria-label="순서대로 읽는 학습만화"><li class="comic-panel" data-panel="1">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>둘 다 800마리 늘었으니 성장률도 같죠?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>비율을 보려면 각각 원래 개체 수로 나눠야 해.</p></div><img src="../20261129T160613-3fb183bf/images/s2-growth-models/01-a969a002177df5badc12b2d17623ebd80a45f71ba0c51460e95a26135a76462d.png" alt="규모가 다른 두 개체군에 똑같은 개체 수 증가를 붙여 놓았다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">1컷</span><p class="comic-caption">같은 한 달에 800마리씩 늘어도, 100,000마리 집단은 0.008/월, 2,000마리 집단은 0.4/월이에요. 전체 증감과 개체당 비율에는 단위도 달라요.</p></figcaption></figure></li><li class="comic-panel" data-panel="2">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>그러면 r의 부호는 뭘 보고 정하죠?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>개체당 출생률에서 개체당 사망률을 빼 봐.</p></div><img src="../20261129T160613-3fb183bf/images/s2-growth-models/02-6c96dc6179b9291ff029731f084f06a92dd9d813df2ae1f82c61fa6ba0cc576b.png" alt="출생과 사망을 견준 저울 세 개가 왼쪽으로 기울고, 수평이고, 오른쪽으로 기운다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">2컷</span><p class="comic-caption">출생률 b가 사망률 d보다 크면 r&gt;0이라 증가해요. 같으면 r=0, 작으면 r&lt;0이에요. 전체 변화율은 rN이고 단위는 마리/시간이에요.</p></figcaption></figure></li><li class="comic-panel" data-panel="3">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>같은 비율로 불어나도 뒤로 갈수록 더 가파르네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>개체당 비율이 같아도 곱해지는 N이 커지니까.</p></div><img src="../20261129T160613-3fb183bf/images/s2-growth-models/03-ce28a8dd7d593eed23c65f00bb39f3fc516118181ae64c088734195c9e95db34.png" alt="갈수록 가파른 J자형과 점선 수용 한계에 밑에서 다가가는 S자형 비교." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">3컷</span><p class="comic-caption">먹이·공간 제한이 없는 지수 모형에서는 r=rₘₐₓ, dN/dt=rₘₐₓN이에요. 제한 없는 예의 배가 수열은 1→2→4→8→16→32예요. 오른쪽의 로지스트 모형은 같은 낮은 개체 수에서 시작해 자원 제한으로 K에 가까워지면서 S자형을 그려요. 제한된 조건의 수업 사례는 먹이를 갈아주며 기른 가루좀벌레와 섬의 양이에요.</p></figcaption></figure></li><li class="comic-panel" data-panel="4">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>자리가 대부분 비어 있다면요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>여유 비율이 거의 1이라 r은 rₘₐₓ에 가까워.</p></div><img src="../20261129T160613-3fb183bf/images/s2-growth-models/04-d97456250a6cbe9e8d5ec686e16e14ce1ac98516fa9a2bab02c027ab988de81e.png" alt="같은 식당에 자리가 많이 비어 있는 상태." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">4컷</span><p class="comic-caption">식당의 전체 의자 수를 K, 손님 수를 N에 빗대요. 로지스트 모형에서 (K−N)/K는 여분의 비율, r=rₘₐₓ(K−N)/K예요.</p><p class="comic-analogy"><strong>비유 연결</strong> 식당 전체 의자와 찬 자리 → 환경 수용 능력 K와 현재 개체 수 N · 빈 의자가 전체 자리에서 차지하는 비율 → 모형에서 여분 비율 (K−N)/K가 rₘₐₓ를 줄이는 비율</p></figcaption></figure></li><li class="comic-panel" data-panel="5">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>정원을 넘으면 거기서 그냥 멈추나요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>여분 비율이 음수야. 개체 수가 줄어 K 쪽으로 와.</p></div><img src="../20261129T160613-3fb183bf/images/s2-growth-models/05-e3c7192972a60e95cbac518b98ab17fdaf86b0f7a62007e7311cfdcd3220ddbe.png" alt="빈 좌석, 꽉 찬 좌석, 자리를 초과한 손님과 각각 위·수평·아래 방향 화살표." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">5컷</span><p class="comic-caption">0&lt;N&lt;K이면 r&gt;0이고 N이 증가해요. N=K이면 r=0이라 유지돼요. N&gt;K이면 (K−N)/K&lt;0, r&lt;0이므로 N이 K 쪽으로 줄어요.</p></figcaption></figure></li><li class="comic-panel" data-panel="6">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>의자 수와 달리 먹이가 달라지면 K도 달라지겠네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>맞아. 자원 조건을 고정한 모형에서 N과 K를 비교해.</p></div><img src="../20261129T160613-3fb183bf/images/s2-growth-models/06-c58fb597f2c3ce71eeacc74a041d7c83841f1033baf80f7dac5a9ca1379932c4.png" alt="같은 환경에서 양 개체군이 수용력보다 적을 때, 같을 때, 많을 때의 변화 방향을 비교한다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">6컷</span><p class="comic-caption">세 섬을 가로지르는 점선은 같은 환경 수용 능력 K를 뜻해요. rₘₐₓ=0.20, K=1,600일 때 N이 800·1,600·2,000이면 r은 +0.100·0·−0.050, dN/dt는 +80·0·−100이에요. 조건을 rₘₐₓ=0.10, K=1,000, N=200으로 바꾸면 r=+0.080, dN/dt=+16이에요.</p><p class="comic-limit"><strong>여기까지의 비유예요</strong> 식당의 의자는 한 번에 앉을 수 있는 자리다. 생태계 K는 먹이·공간 등으로 장기간 유지할 수 있는 개체 수라 환경에 따라 바뀔 수 있다. 성장률의 공식은 식당 출입 규칙이 아니라 로지스트 모형의 가정이다.</p></figcaption></figure></li><li class="comic-panel" data-panel="7">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>r이 줄면 전체 증가율도 줄 거라 생각했어요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>r은 작아져도 곱하는 N이 커져. K의 절반까지는 전체 증가율이 올라가.</p></div><img src="../20261129T160613-3fb183bf/images/s2-growth-models/07-517176730abcfc2cbc3371d45ebdacfd708fed78d5f192bfe857b2cd312b7d89.png" alt="왼쪽은 하강 직선, 오른쪽은 처음과 끝이 0이며 가운데가 가장 높은 포물선." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">7컷</span><p class="comic-caption">왼쪽은 N에 따른 개체당 성장률 r, 오른쪽은 N에 따른 전체 성장률 dN/dt예요. N이 늘수록 r은 줄어요. 전체 성장률은 0&lt;N&lt;K/2에서 증가하고, N=K/2에서 최대, N=K에서 0이에요.</p></figcaption></figure></li><li class="comic-panel" data-panel="8">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>1,000마리일 때 개체당 성장률은 더 작은데, 전체는 가장 빨리 늘어났네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>K의 절반에서 일어나는 일이야.</p></div><img src="../20261129T160613-3fb183bf/images/s2-growth-models/08-54c1aaa5a404263f500ea7cef06165da39f578a8eb7dc051dfaee4da0d093b09.png" alt="개체당 비율은 계속 작아지지만 전체 변화율은 셋째에서 최대였다가 마지막에 0이다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">8컷</span><p class="comic-caption">위 막대는 개체당 성장률 r, 아래 막대는 전체 성장률 dN/dt예요. K=2,000, rₘₐₓ=0.04에서 N=100→500→1,000→2,000이면 r은 0.038→0.030→0.020→0, dN/dt는 3.8→15→20→0이에요.</p></figcaption></figure></li></ol><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s2-growth-models" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">r=b−d는 개체당 비율, dN/dt=rN은 전체 변화율이다. 지수 성장에서 r=rₘₐₓ, 로지스트 성장에서 r=rₘₐₓ(1−N/K)이다. 로지스트 모형에서 양·0·음의 경계는 N=K이며, 전체 증가율은 N=K/2에서 최대다.</p><p class="panel-label">용어</p><dl class="terms"><dt>로지스트 모형</dt><dd>로지스틱 성장이라고도 하며 환경 수용 능력 K는 수용력, rₘₐₓ는 내재 증가율·내재 성장률이라고도 부른다.</dd><dt>출생률·사망률</dt><dd>개체당 출생률 b와 사망률 d는 단위 시간당 출생 수 B와 사망 수 D를 각각 N으로 나눈 값이다.</dd><dt>K와 전체 변화율</dt><dd>로지스트 성장의 전체 변화율은 dN/dt=rₘₐₓN(K−N)/K다. 고정된 양의 rₘₐₓ와 K에서 N=K/2일 때 최대다.</dd></dl></div></article><article class="topic" id="s2-regulation"><h3>7. 개체군 조절: 밀도 의존적·비의존적 요인</h3><p class="comic-question">개체군 밀도가 낮아도 피해를 준다면 모두 같은 조절 요인일까?</p><ol class="comic-strip" aria-label="순서대로 읽는 학습만화"><li class="comic-panel" data-panel="1">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>공은 똑같이 두 개인데, 한쪽만 더 붐비네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>그래서 한 사람당 쓸 몫이 달라져.</p></div><img src="../20261129T160613-3fb183bf/images/s2-regulation/01-c31d231ea350ee9e5b89a147b238cc9825d7d7ef4bbb14d2be95e0850dcede2e.png" alt="같은 크기 두 체육관에 공은 각각 두 개, 가방은 각각 두 개와 여섯 개가 놓여 있다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">1컷</span><p class="comic-caption">같은 크기의 체육관에 공을 똑같이 놓으면 사람이 많은 쪽에서 공 한 개를 더 많은 사람이 나눠 써요.</p><p class="comic-analogy"><strong>비유 연결</strong> 같은 수의 공을 더 많은 참가자가 함께 씀 → 밀도가 높아질수록 개체당 먹이와 공간이 줄어드는 종내 경쟁 · 같은 강풍이 한산한 체육관과 붐비는 체육관에 닥침 → 개체군 밀도와 무관하게 닥치는 태풍 등의 환경 교란</p></figcaption></figure></li><li class="comic-panel" data-panel="2">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>새가 더 많아지면 한 마리가 얻는 먹이가 줄겠어요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>그처럼 밀도에 따라 출생률이나 사망률이 달라지면 밀도 의존이야.</p></div><img src="../20261129T160613-3fb183bf/images/s2-regulation/02-28db31caae69d69d327a3002870f13e2716b16932becafb56af019014b78f57d.png" alt="같은 먹이량과 면적에서 드문 새 무리와 붐비는 새 무리를 비교한다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">2컷</span><p class="comic-caption">밀집하면 먹이·공간이 부족하고 포식자의 눈에 띄기 쉬워요. 독성 노폐물 축적도 밀도 의존적 요인으로 다뤄요.</p></figcaption></figure></li><li class="comic-panel" data-panel="3">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>체육관에 사람이 적어도 강풍은 오네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>그게 밀도 비의존이야. 개체군이 얼마나 빽빽한지가 태풍을 정하지 않아.</p></div><img src="../20261129T160613-3fb183bf/images/s2-regulation/03-5307a6305499be765158bc27554d8e370d36417dcecb8c152a2a87d04b0ffc74.png" alt="체육관 내부 가방 수와 무관하게 같은 강풍이 두 체육관을 지나간다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">3컷</span><p class="comic-caption">태풍 같은 외부 사건에는 드문 개체군과 빽빽한 개체군 모두 노출돼요. 산불과 지진도 밀도 비의존적 요인의 수업 사례예요.</p></figcaption></figure></li><li class="comic-panel" data-panel="4">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>로지스트 모형에서 둔화하는 건 먹이와 공간 때문이군요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>개체군이 빽빽해질수록 제약이 커지니 밀도 의존이야.</p></div><img src="../20261129T160613-3fb183bf/images/s2-regulation/04-6b79d846fd44ed004dfedc71d11f5e0fe2a120522e98fc7d6bd288b48cd0f6ae.png" alt="S자형 개체군 성장곡선이 자원과 공간의 수용 한계에 다가간다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">4컷</span><p class="comic-caption">로지스트 모형에서는 개체군이 늘면서 자원이 제한되어 개체당 성장률이 줄어요. K에서는 전체 개체 수가 유지돼요.</p></figcaption></figure></li><li class="comic-panel" data-panel="5">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>둘 다 태풍을 맞았다고 똑같은 마릿수가 피해를 입는 건 아니군요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>응. 조절 요인은 밀도에 따라 개체당 영향이 달라지는지로 구분해.</p></div><img src="../20261129T160613-3fb183bf/images/s2-regulation/05-bbc5d9844ca82b20adea4e8610c62d39c6c050c380e451eef67f52fae328d69f.png" alt="같은 바람이 드문 무리와 빽빽한 무리가 있는 두 숲을 지나간다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">5컷</span><p class="comic-caption">밀도 비의존성의 판별 기준은 재해가 밀도와 관계없이 영향을 준다는 점이에요. 실제 피해의 절대 마릿수는 초기 개체 수와 피해 상황에 따라 달라질 수 있어요.</p><p class="comic-limit"><strong>여기까지의 비유예요</strong> 공의 수는 먹이나 공간을 단순화한다. 강풍의 밀도 비의존성은 들어 있던 사람 수가 강풍을 일으키지 않는다는 비교일 뿐, 두 집단의 피해 마릿수나 모든 날씨 피해가 동일하다는 뜻으로 쓰지 않는다.</p></figcaption></figure></li></ol><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s2-regulation" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">밀도 의존적 요인은 개체군 밀도에 따라 출생률·사망률에 미치는 영향이 달라진다. 종내 경쟁과 포식, 독성 노폐물 축적이 수업 예다. 산불·지진·태풍 같은 밀도 비의존적 요인은 밀도와 무관하게 닥친다.</p><p class="panel-label">용어</p><dl class="terms"><dt>영문 표기</dt><dd>밀도 의존은 density-dependent, 밀도 비의존은 density-independent다.</dd><dt>로지스트 모형</dt><dd>먹이·공간 제한이 밀집할수록 심해져 개체당 성장률이 낮아진다. 수용력 K에서 전체 개체 수가 유지된다.</dd></dl></div></article></section>
+<section id="comic-section-4"><h2>4. 종간 상호작용과 공생</h2><article class="topic" id="s3-predation-defense"><h3>8. 공진화, 포식·초식과 피식자 방어 전략</h3><p class="comic-question">포식자 눈에 덜 띄는 것, 위험을 알리는 것, 다른 종을 닮는 것을 어떻게 구별할까?</p><ol class="comic-strip" aria-label="순서대로 읽는 학습만화"><li class="comic-panel" data-panel="1">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>동물이 뭔가를 먹으면 다 포식일까요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>무엇을 먹는지 봐. 동물을 먹으면 포식, 식물을 먹으면 초식이야.</p></div><img src="../20261129T160613-3fb183bf/images/s3-predation-defense/01-d7f67e8b11e4bba13317447fa951ad7cd8ef403e617b3a9b03aef78bf625d946.png" alt="고양이와 설치류, 토끼와 식물, 같은 씨앗을 두고 경쟁하는 두 종." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">1컷</span><p class="comic-caption">동물→동물이면 포식, 동물→식물·광합성 생물이면 초식이에요. 둘 다 +−예요. 종간 경쟁은 같은 제한 자원을 쓰므로 이긴 쪽도 손해인 −−예요.</p></figcaption></figure></li><li class="comic-panel" data-panel="2">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>한 마리가 달리기를 연습하는 것도 공진화예요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>서로가 어떤 개체를 더 많이 살아남고 번식하게 하는지 여러 세대에 걸쳐 봐야 해.</p></div><img src="../20261129T160613-3fb183bf/images/s3-predation-defense/02-bccacab72e77cceea10349e465a839c7859a7807a01a6aa21277203e60f1ed42.png" alt="치타와 영양의 추격, 붉은 꽃을 찾는 벌새와 다른 꽃을 찾는 벌." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">2컷</span><p class="comic-caption">서로에게 선택압을 주어 둘 이상의 종이 여러 세대에 걸쳐 달라지는 현상이 공진화예요. 수업에서는 치타와 영양의 달리기, 꽃의 신호와 수분 매개 동물의 감각을 비교했어요. 수업에서는 딱정벌레의 방어에 대응해 머리부터 먹는 메뚜기쥐도 예로 들었어요.</p></figcaption></figure></li><li class="comic-panel" data-panel="3">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>큰 먹이가 언제나 더 이득일 줄 알았어요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>찾고 잡는 비용까지 빼 봐. 비용이 더 크면 굳이 고르지 않아.</p></div><img src="../20261129T160613-3fb183bf/images/s3-predation-defense/03-37ecdc4253ec810a6372a5354a92476e0b1b64713edb2f1ce61d782c58f9b448.png" alt="가까이 있는 작은 먹이와 멀리 있고 잡기 어려운 큰 먹이를 고르는 새." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">3컷</span><p class="comic-caption">최적 섭식 이론에서 순이득은 먹이에서 얻는 에너지에서 찾고 잡는 비용을 뺀 값이에요. 방울뱀의 열 감지, 초식 동물의 어금니와 화학 감지기도 먹이 이용에 도움이 돼요.</p></figcaption></figure></li><li class="comic-panel" data-panel="4">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>천으로 덮으니까 어디 있는지 한눈에 안 보이네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>은폐색도 그래. 실제로 독이 있는지와 상관없이 먼저 발견을 피하지.</p></div><img src="../20261129T160613-3fb183bf/images/s3-predation-defense/04-fff2f475a29b9258a19ec0e30625e4c4f1e48226b617db4437ab458917c23a3a.png" alt="천과 같은 무늬로 덮인 물건, 새 배설물을 닮아 잎 위에 놓인 나비 유충." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">4컷</span><p class="comic-caption">보호색과 은폐색은 같은 전략이에요. 새 배설물이나 잎처럼 주변의 배경·물체를 닮아 발견될 가능성을 줄여요. 독성 여부와는 별개의 구분이에요.</p><p class="comic-analogy"><strong>비유 연결</strong> 물건을 주위 천과 같은 무늬로 가림 → 배경을 닮아 눈에 띄지 않는 은폐색 · 잘 띄는 표지로 실제 위험을 알림 → 독이나 맛없음을 드러내는 경고색</p></figcaption></figure></li><li class="comic-panel" data-panel="5">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>저 개구리는 숲 바닥과 색이 확 다르네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>경고색은 이미 있는 방어를 포식자가 알아차리게 해.</p></div><img src="../20261129T160613-3fb183bf/images/s3-predation-defense/05-0810435a96da3245a0583bbdaf2a1c9617b15bf567c29ab3a99250759c5a0750.png" alt="눈에 띄는 경고 표지와 어두운 낙엽 위 선명한 독개구리." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">5컷</span><p class="comic-caption">경고색은 선명하고 대조적인 무늬로 실제 독성이나 맛없음을 알려요. 독개구리가 수업의 예예요.</p></figcaption></figure></li><li class="comic-panel" data-panel="6">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>줄무늬가 비슷하면 둘 다 쏘나요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>꿀벌은 방어가 있고 꽃등에는 무해야. 이 짝은 베이츠 의태야.</p></div><img src="../20261129T160613-3fb183bf/images/s3-predation-defense/06-4345265022f0ce86c6c45bcfb89d7b54c40bed7723fdd4b8f697f98177400bb3.png" alt="비슷한 줄무늬의 꿀벌과 꽃등에 아래, 꿀벌 쪽에만 실제 방어를 뜻하는 방패가 있다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">6컷</span><p class="comic-caption">베이츠 의태에서는 무해하거나 먹을 만한 종이 방어가 있는 종을 닮아요. 독침이 있는 꿀벌이 모델이고 꽃등에가 모방자예요.</p></figcaption></figure></li><li class="comic-panel" data-panel="7">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>이번에도 닮았는데 이번엔 둘 다 방어가 있네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>그때는 뮬러 의태. 공유하는 무늬가 둘 모두의 경고가 돼.</p></div><img src="../20261129T160613-3fb183bf/images/s3-predation-defense/07-6570932b9dd9116e7a4b74731569d999c0da0cda1ee78c3bdd531c8377e5545c.png" alt="닮은 무늬를 가진 두 종 모두 아래에 실제 방어를 뜻하는 방패가 있다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">7컷</span><p class="comic-caption">뮬러 의태에서는 둘 이상의 유독하거나 맛없는 종이 비슷한 외양을 공유해 공통 경고를 강화해요.</p></figcaption></figure></li><li class="comic-panel" data-panel="8">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>무늬를 보는 것만으로 방어를 다 알 수는 없겠어요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>배경을 닮는지, 실제 방어를 알리는지, 닮은 종 중 누가 방어가 있는지 차례로 봐.</p></div><img src="../20261129T160613-3fb183bf/images/s3-predation-defense/08-32ac42072f2eeec5eef231d92ed16b3ab19ef66234b87bad7a79c79a75982d7f.png" alt="가시와 털이 있는 식물, 꼬리를 든 스컹크, 바위틈에 끼인 납작한 거북." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">8컷</span><p class="comic-caption">방어법에는 가시·털 같은 물리적 방어, 독이나 악취 같은 화학적 방어, 과시·공격·바위틈에 몸을 끼우는 행동도 있어요.</p><p class="comic-limit"><strong>여기까지의 비유예요</strong> 안내판은 사람이 만든 약속이다. 생물의 은폐와 경고 무늬는 여러 세대에 걸친 선택의 결과이며, 무늬만으로 두 의태 유형을 구별할 수 없다.</p></figcaption></figure></li></ol><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s3-predation-defense" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">포식과 초식은 먹는 쪽이 이익(+), 먹히는 쪽이 손해(−)다. 공진화는 상호 선택압이 세대를 거쳐 작용하는 현상이다. 은폐색은 숨고 경고색은 알린다. 베이츠 의태는 무해종이 방어종을 닮고 뮬러 의태는 방어종끼리 닮는다.</p><p class="panel-label">용어</p><dl class="terms"><dt>관계의 부호</dt><dd>＋는 이익, −는 손해, 0은 영향 없음이다. 종간 경쟁은 자원 손실과 견제 비용 때문에 이긴 종도 손해여서 −−다.</dd><dt>최적 섭식 이론</dt><dd>먹이에서 얻는 에너지와 탐색·포획에 드는 비용을 견줘 순이득이 나는 먹이를 선택하며, 단순히 크기만 보지 않는다.</dd><dt>의태 용어</dt><dd>강의의 ‘뮬러 의태’와 교재의 ‘뮐러 의태’는 같은 유형이다. 독성뿐 아니라 맛없음도 실제 방어에 해당한다.</dd></dl></div></article><article class="topic" id="s3-competition-niche"><h3>9. 종간 경쟁, 경쟁 배타 원리와 생태적 지위</h3><p class="comic-question">따개비가 안 사는 곳은 환경이 안 맞는 걸까, 경쟁에 밀린 걸까?</p><ol class="comic-strip" aria-label="순서대로 읽는 학습만화"><li class="comic-panel" data-panel="1">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>뒷줄만 골라 앉으면 앞줄은 앉을 수 없는 자리예요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>앉을 수 있는 범위와 실제 앉는 범위를 따로 보자.</p></div><img src="../20261129T160613-3fb183bf/images/s3-competition-niche/01-e0a47bdba2766373596fddcd2584b2d7e210dbc35588849550954f0b69eb86f0.png" alt="교실 전체의 빈 책상과 뒷줄에만 놓인 노트를 두 장면에서 비교한다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">1컷</span><p class="comic-caption">교실 비유에서 앉을 수 있는 전체 범위는 기본 지위, 지금 앉은 범위는 실제 지위에 해당해요. 앞자리를 피하거나 다른 사람이 자리를 먼저 차지하면 실제로 앉는 범위가 달라져요.</p><p class="comic-analogy"><strong>비유 연결</strong> 앉을 수 있는 전체의 책상 → 기본 지위에서 이용 가능한 조건과 자원 · 선호와 자리 경쟁을 겪은 뒤 실제로 쓰는 좌석 → 실제 지위에서 자연에서 실제로 사용하는 조건과 자원</p><p class="comic-limit"><strong>여기까지의 비유예요</strong> 좌석은 한 가지 자원만 보여 줘요. 실제 지위에는 먹이와 온도 같은 여러 조건이 함께 들어가고, 자리가 비어도 생물이 환경을 견딜 수 있어야 해요.</p></figcaption></figure></li><li class="comic-panel" data-panel="2">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>살아남은 종은 상대가 있어도 이득인가요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>혼자 키웠을 때보다 적게 남아. 두 종 모두 자원을 잃는 관계야.</p></div><img src="../20261129T160613-3fb183bf/images/s3-competition-niche/02-989b93f0e8ab522337772ade7f3f5ee05622e9b501dc54d8347da24515410d1b.png" alt="같은 먹이를 쓰던 두 짚신벌레 종 중 한 종만 남은 혼합 배양." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">2컷</span><p class="comic-caption">짚신벌레 두 종을 따로 키우면 각각 약 200~300에서 안정돼요. 함께 키운 플라스크에서는 효율적으로 자원을 쓰는 종도 약 150까지 줄고 다른 종은 0에 가까워져요. 같은 장소에서 같은 제한 자원을 같은 방식으로 쓰면 경쟁 배타가 일어나요.</p></figcaption></figure></li><li class="comic-panel" data-panel="3">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>위쪽 종은 아래에서 살 수 없어서 안 보이는 걸까요?</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>현재 분포만으로는 몰라. 경쟁자가 없을 때를 비교해 보자.</p></div><img src="../20261129T160613-3fb183bf/images/s3-competition-niche/03-2ded3759ee17a82bfc841efeff2cff710568d1fb6b78479f47db1ad117d4711d.png" alt="위에는 뾰족한 머스터드색 따개비만, 아래에는 둥근 청록색 따개비만 붙은 조간대 바위." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">3컷</span><p class="comic-caption">제거 전에는 위쪽 종과 아래쪽 종이 서로 다른 층에 있어요. 이 관찰은 실제 지위를 보여 줘요. 실제 지위가 나뉘거나 서로 다른 자원을 이용하면 공존할 수 있어요.</p></figcaption></figure></li><li class="comic-panel" data-panel="4">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>아래에서도 붙어 사네요. 원래 못 살던 곳은 아니었어요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>맞아. 이 종의 실제 지위를 좁힌 건 아래쪽 종과의 경쟁이야.</p></div><img src="../20261129T160613-3fb183bf/images/s3-competition-niche/04-85a86120d3afaa5c692eb570e75c68e58d535bbd0a15a28e418636429376a2da.png" alt="아래쪽 종을 없앤 뒤 뾰족한 위쪽 종의 따개비가 바위 위와 아래에 모두 붙어 있다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">4컷</span><p class="comic-caption">아래쪽 종을 제거한 뒤 위쪽 종이 아래에도 자리 잡아요. 이 바위에서 살 수 있는 범위가 원래 더 넓었으며, 함께 살 때 경쟁 때문에 실제 지위가 위에 한정됐어요.</p></figcaption></figure></li><li class="comic-panel" data-panel="5">
+<figure><div class="comic-scene"><div class="comic-balloon-layer"><p class="comic-dialogue comic-voice-left" data-speaker="student" data-offscreen="true"><span class="comic-speaker">학생</span>빈 위쪽으로 갈 줄 알았는데 아래에 그대로네요.</p><p class="comic-dialogue comic-voice-right" data-speaker="guide" data-offscreen="true"><span class="comic-speaker">안내자</span>상대가 없어도 못 넓히는 쪽이 있어. 제거 결과가 서로 다른 이유야.</p></div><img src="../20261129T160613-3fb183bf/images/s3-competition-niche/05-fba182fde9d77280c120d30bb4d06e7720f22457e122d8bccb3d6305812ad137.png" alt="위쪽 종을 없애 바위 위가 비었지만 둥근 아래쪽 종은 원래 위치에만 붙어 있다." width="1536" height="1024" loading="lazy" decoding="async"><div class="comic-art-space" style="aspect-ratio:1536 / 655.36" aria-hidden="true"></div></div>
+<figcaption><span class="comic-number">5컷</span><p class="comic-caption">위쪽 종을 제거해도 아래쪽 종은 아래에 머물러요. 아래쪽 종의 상한은 위쪽 환경을 견디는 능력에 달려 있고, 두 종 경쟁의 영향은 비대칭이에요.</p></figcaption></figure></li></ol><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s3-competition-niche" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">서로 다른 종이 같은 공간에서 똑같은 제한 자원을 동일한 방식으로 쓰면 양쪽이 손해를 보고, 계속 겹치면 한 종이 배제돼요. 기본 지위는 이용할 수 있는 최대 범위, 실제 지위는 자연에서 쓰는 범위예요. 따개비는 아래쪽 종의 제거에만 위쪽 종이 아래로 확장했고, 위쪽 종의 제거에는 아래쪽 종이 제자리에 머물렀어요.</p><p class="panel-label">용어</p><dl class="terms"><dt>생태적 지위</dt><dd>먹이, 은신처, 빛, 물, 온도, 습도처럼 살아가는 데 필요한 자원과 조건의 범위</dd><dt>종간 경쟁</dt><dd>다른 종끼리 같은 제한 자원을 써서 양쪽 모두에 손해가 생기는 관계(− −)</dd></dl></div></article><article class="topic" id="s3-symbiosis"><h3>10. 공생: 편리공생·상리공생·기생</h3><div class="layer warn"><span class="layer-title">이 페이지는 제작 보류 중이에요</span><p>원본 토픽 s3-symbiosis:e022에서 청소놀래기와 청소망둥이를 한 물고기의 별칭처럼 연결해요. 전자는 Labroides(놀래기과), 후자는 Elacatinus 등의 망둥어과 청소 어류예요. 예시 그림의 어종을 먼저 확인해야 해요. 국립해양생물자원관 https://www.mbris.kr/pub/marine/tsearch/tsearchDetail.do?spcTxnId=270000009100 및 원종 기재 https://www.biotaxa.org/Zootaxa/article/view/zootaxa.2173.1.3</p></div><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s3-symbiosis" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">이 페이지는 아직 제작을 마치지 못했어요.</p></div></article></section>
+<section id="comic-section-5"><h2>5. 군집 구조, 핵심종과 생물다양성 보전</h2><article class="topic" id="s4-diversity-trophic"><h3>11. 종 다양성(종 풍부도·상대 풍부도)과 영양 구조</h3><div class="layer warn"><span class="layer-title">이 페이지는 제작 보류 중이에요</span><p>원본 토픽 s4-diversity-trophic:e008, e012, e018은 각각의 종이 군집에서 차지하는 비율인 상대 풍부도(relative abundance)를 그 비율들이 서로 비슷한 정도인 균등도(evenness)와 동일한 측정값처럼 설명해요. 같은 설명이 s5-cheatsheet:e024에 있어요. 종별 비율과 균등도의 구분은 DOI 10.1111/oik.07202의 정의와 OpenStax Concepts of Biology 19.4 참조.</p></div><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s4-diversity-trophic" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">이 페이지는 아직 제작을 마치지 못했어요.</p></div></article><article class="topic" id="s4-keystone-conservation"><h3>12. 핵심종, 중간 교란 가설과 생물다양성 감소 원인</h3><div class="layer warn"><span class="layer-title">이 페이지는 제작 보류 중이에요</span><p>본문 e004·e008, 꼭 기억해요 e034, 오른쪽 요약, fig-s4-starfish-paine의 라벨·대체 설명에 “18종→2종”이 명시되어 있다. Paine(1966), Food Web Complexity and Species Diversity, p. 70(https://faculty.fiu.edu/~trexlerj/Advanced_Ecology/Paine_1966.pdf#page=6)은 Mukkaw Bay의 불가사리 제거 구역에서 관찰 종 수가 15종에서 8종으로 줄었고 군집 변화는 진행 중이었다고 보고했다. 같은 수치가 새 불가사리 제거 인터랙티브와 한눈에 정리 s5-cheatsheet:e026에도 반복된다.</p></div><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s4-keystone-conservation" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">이 페이지는 아직 제작을 마치지 못했어요.</p></div></article></section>
+<section id="comic-section-6"><h2>6. 요약 · 예고</h2><article class="topic" id="s5-cheatsheet"><h3>한눈에 정리</h3><div class="layer warn"><span class="layer-title">이 페이지는 제작 보류 중이에요</span><p>요약 e026이 s4-keystone-conservation의 페인 실험 결과 “18종→2종”을 반복한다. Paine(1966), Food Web Complexity and Species Diversity, p. 70(https://faculty.fiu.edu/~trexlerj/Advanced_Ecology/Paine_1966.pdf#page=6)은 Mukkaw Bay의 불가사리 제거 구역에서 관찰 종 수가 15종에서 8종으로 줄었고 군집 변화는 진행 중이었다고 보고했다. 원본 요약에서 수치가 교정될 때까지 보류한다. e024에는 종별 상대 풍부도와 균등도를 같은 뜻으로 적은 내용도 있다.</p></div><p class="comic-source"><a href="../../../../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s5-cheatsheet" target="_self">원본 정리노트 보기</a></p><div class="sum" hidden><p class="sum-lead">이 페이지는 아직 제작을 마치지 못했어요.</p></div></article></section>
+  </main>
+  <footer>일부 페이지 제작 보류</footer>
+    </div>
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 핵심 식과 용어가 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        // 시스템 설정과 같아지면 저장을 지워 다시 시스템을 따른다
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      // 푼 기록은 탭(세션) 단위로만 유지: 뒤로가기·새로고침엔 남고, 창을 닫고 다시 열면 초기화
+      const tabStore = {
+        get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      const PREF = 'od-panels:' + kind;
+      // 팩마다 문제·토픽 id가 p1, s1-…로 겹치므로 진행 기록은 기간별로 나눈다
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      // ---------- 열고 닫기 ----------
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      // ---------- 패널 너비: 기본은 화면 폭에 맞춰 자동, 경계를 끌면 직접 조절 ----------
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      // ---------- 목차의 진행 표시 ----------
+      const progressN = document.getElementById('progress-n');
+      const progressBar = document.getElementById('progress-bar');
+      const progressTotal = document.getElementById('progress-total');
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          const id = decodeURIComponent(a.getAttribute('href').slice(1));
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+        progressN.textContent = String(done.size);
+        progressTotal.textContent = String(total);
+        progressBar.style.transform = 'scaleX(' + (total ? done.size / total : 0) + ')';
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      // ---------- 복습문제: 오른쪽 = 원문 · 힌트 · 풀이 ----------
+      function setupReview() {
+        const KEY = 'od-review-solved:' + RANGE;
+        const cards = Array.from(document.querySelectorAll('main article.card'));
+        const aids = panels.right.querySelector('.aids');
+        const empty = panels.right.querySelector('.panel-empty');
+        const btn = document.getElementById('solved-btn');
+        const groups = {};
+        const solved = new Set(tabStore.get(KEY, []).filter((id) => cards.some((c) => c.id === id)));
+        cards.forEach((card) => {
+          const g = document.createElement('div');
+          g.className = 'aid';
+          g.hidden = true;
+          card.querySelectorAll(':scope > details').forEach((d) => g.appendChild(d));
+          aids.appendChild(g);
+          groups[card.id] = g;
+        });
+        let curId = null;
+        function paintBtn() {
+          const on = solved.has(curId);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.innerHTML = (on ? ICON_DONE : ICON_TODO) + '<span>' + (on ? '푼 문제 · 표시 해제' : '푼 문제로 표시') + '</span>';
+        }
+        btn.addEventListener('click', () => {
+          if (!curId) return;
+          if (solved.has(curId)) solved.delete(curId); else solved.add(curId);
+          tabStore.set(KEY, Array.from(solved));
+          paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          curId = s.matches('article.card') ? s.id : null;
+          Object.keys(groups).forEach((id) => { groups[id].hidden = id !== curId; });
+          empty.hidden = Boolean(curId);
+          btn.hidden = !curId;
+          if (curId) paintBtn();
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(solved, cards.length, '푼 문제');
+          revealCurrent();
+        });
+      }
+
+      // ---------- 정리노트: 오른쪽 = 페이지(토픽)별 요약 ----------
+      function setupNote() {
+        const KEY = 'od-comic-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        // 조각의 <div class="sum" hidden> 을 오른쪽 패널로 옮긴다. 없으면 안내 문구만 보인다.
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'review') setupReview();
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      // 목차: 섹션 링크 아래에 화면(토픽·카드) 목록을 붙인다
+      const tocLinks = [];
+      Array.from(toc.querySelectorAll(':scope > a')).forEach((a) => {
+        const sec = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+        const group = document.createElement('div');
+        group.className = 'toc-group';
+        a.replaceWith(group);
+        group.appendChild(a);
+        if (!sec) return;
+        const list = document.createElement('ol');
+        list.className = 'toc-list';
+        screens.forEach((s, i) => {
+          if (!sec.contains(s)) return;
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '#' + s.id;
+          link.innerHTML = '<span class="toc-title"></span>';
+          link.firstChild.textContent = titleOf(s);
+          li.appendChild(link);
+          list.appendChild(li);
+          tocLinks[i] = link;
+        });
+        group.appendChild(list);
+      });
+
+      function indexFor(hash) {
+        const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) target.scrollIntoView({ block: 'start' });
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      // 좌우로 밀어서 넘기기 (가로로 스크롤되는 영역은 제외)
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.widget, .katex-display, .table-wrap, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+</body>
+</html>

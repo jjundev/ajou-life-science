@@ -240,9 +240,9 @@ body{margin:0}
 <div class="tiles three">
 <div class="tile"><b>{{starStatus}}</b><span>불가사리</span></div>
 <div class="tile"><b>{{cover}}</b><span>홍합 점유</span></div>
-<div class="tile"><b>{{richness}}</b><span>결과 종 수</span></div>
+<div class="tile"><b>{{richness}}</b><span>관찰 종 수</span></div>
 </div>
-<p class="sub">바위 기호는 점유 변화를 보여 줘요. 기호 개수와 종 수는 별개예요. 수업에서 비교한 종 수는 마지막 단계에 나와요.</p>
+<p class="sub">바위 기호는 점유 변화를 보여 줘요. 기호 개수와 종 수는 별개예요. 종 수는 Paine(1966)이 보고한 제거구의 초기와 보고 시점에 표시해요.</p>
 </div>
 <div class="sec">
 <h3 class="sec-title">지금 일어나는 일</h3>
@@ -403,19 +403,22 @@ class Component extends DCLogic {
 
   topic() {
     const finish = 10;
+    const initialRichness = '15종';
+    const reportedRichness = '8종';
     const checkpoints = [0.8, 3.4, 6.9, finish];
     const phaseIndex = (f) => f < 1.1 ? 0 : f < 3.6 ? 1 : f < 7.2 ? 2 : 3;
     const initial = {
       phase: '초기 공존', who: '해안 바위 군집', color: 'other',
-      star: '있음', cover: '일부', caption: '같은 출발 상태',
+      star: '있음', cover: '일부', caption: '초기 공존',
       text: '두 구역 모두 불가사리와 홍합, 그 밖의 종이 살아요. 바위 공간을 여러 종이 나눠 써요.',
       event: '바위에 홍합과 다른 종이 함께 있어요.'
     };
     const conditions = {
       removal: {
-        label: '제거구', richness: '2종',
+        label: '제거구',
         phases: [
-          initial,
+          { ...initial, richness: initialRichness, caption: '제거 전 · ' + initialRichness,
+            text: initial.text + ' 제거구에서 처음 관찰한 종 수는 ' + initialRichness + '이에요.' },
           { phase: '불가사리 제거', who: '실험 조작', color: 'star', star: '없음', cover: '일부',
             caption: '홍합을 먹던 불가사리 제거',
             text: '이 구역의 불가사리를 제거해요. 불가사리가 홍합을 잡아먹는 효과가 사라져요.',
@@ -426,12 +429,12 @@ class Component extends DCLogic {
             event: '홍합이 주변의 빈 공간까지 차지해요.' },
           { phase: '다른 종 감소', who: '공간을 두고 경쟁하는 종', color: 'mussel', star: '없음', cover: '우세',
             caption: '홍합이 공간을 차지해 다른 종 감소',
-            text: '홍합이 다른 종을 밀어내며 바위 공간을 대부분 차지해요. 수업에서 비교한 제거구에는 2종이 남았어요.',
+            text: '홍합이 바위 공간을 넓게 차지해 다른 종이 밀려나요. 1966년 보고에서 제거구의 종 수는 ' + initialRichness + '에서 ' + reportedRichness + '으로 줄었어요. 이때도 군집은 계속 변하고 있었어요.',
             event: '홍합이 차지하는 면적이 커지면서 여러 종이 밀려나요.' }
         ]
       },
       control: {
-        label: '대조구', richness: '18종',
+        label: '대조구',
         phases: [
           initial,
           { phase: '불가사리 유지', who: '대조 조건', color: 'star', star: '있음', cover: '일부',
@@ -444,7 +447,7 @@ class Component extends DCLogic {
             event: '홍합을 먹은 자리에 드러난 바위가 보여요.' },
           { phase: '공존 유지', who: '남은 공간을 쓰는 여러 종', color: 'other', star: '있음', cover: '억제',
             caption: '빈 바위에 다른 종이 자리 잡음',
-            text: '홍합이 바위를 독점하지 못하면 다른 종도 자리를 잡아요. 수업에서 비교한 대조구에는 18종이 공존했어요.',
+            text: '홍합의 점유가 억제되어 다른 종도 바위에 자리를 잡을 수 있어요.',
             event: '따개비나 딱지조개 같은 다른 종이 바위에 자리 잡을 수 있어요.' }
         ]
       }
@@ -454,7 +457,8 @@ class Component extends DCLogic {
       const stage = phaseIndex(f);
       const phase = condition.phases[stage];
       const showResult = f >= finish;
-      const richness = showResult ? condition.richness : '—';
+      const removalResult = key === 'removal' && showResult;
+      const richness = removalResult ? reportedRichness : (phase.richness || '—');
       const removing = key === 'removal' && stage === 1 && f < 2.9;
       const approaching = key === 'control' && stage === 2 && f < 4.75;
       const event = removing ? '실험에서 불가사리를 바위 밖으로 옮겨요.'
@@ -464,10 +468,10 @@ class Component extends DCLogic {
       return {
         ...phase, richness, showResult, event,
         star: removing ? '이동 중' : phase.star,
-        caption: showResult ? '수업 예시 · ' + richness : caption,
-        description: showResult
-          ? condition.label + '의 수업 예시 결과는 ' + richness + '이에요. ' + event
-          : condition.label + '의 ' + phase.phase + ' 단계예요. ' + event
+        caption: removalResult ? '1966년 보고 · ' + initialRichness + ' → ' + reportedRichness : caption,
+        description: removalResult
+          ? '1966년 보고에서 제거구의 종 수가 ' + initialRichness + '에서 ' + reportedRichness + '으로 줄었어요. ' + event
+          : condition.label + '의 ' + phase.phase + ' 단계예요. ' + (phase.richness ? '관찰 종 수는 ' + richness + '이에요. ' : '') + event
       };
     };
     const modes = Object.entries(conditions).map(([key, condition]) => ({
@@ -497,7 +501,7 @@ class Component extends DCLogic {
     const reminders = [
       { title: '개체 수가 적어도 영향은 커요', text: '핵심종은 개체 수에 비해 군집 구조에 큰 영향을 주는 종이에요. 불가사리를 제거한 뒤 바위가 어떻게 바뀌는지 살펴보세요.' },
       { title: '포식이 공존을 도울 수 있어요', text: '불가사리가 홍합을 잡아먹으면 홍합의 점유가 억제돼요. 바위에 다른 종이 쓸 공간이 남아요.' },
-      { title: '종 수는 종류를 세요', text: '홍합 개체가 늘어도 홍합은 한 종류예요. 수업에서 비교한 종 수는 대조구 18종, 제거구 2종이에요.' }
+      { title: '종 수는 종류를 세요', text: '홍합 개체가 늘어도 홍합은 한 종류예요. Paine(1966)의 보고에서 제거구의 종 수는 ' + initialRichness + '에서 ' + reportedRichness + '으로 줄었어요.' }
     ];
 
     return {
