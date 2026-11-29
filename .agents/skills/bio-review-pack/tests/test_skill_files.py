@@ -265,7 +265,11 @@ class TestBlindCopySnippet(unittest.TestCase):
   <div class="problem"><p>그림에서 옳은 것은?</p>
     <figure class="figure"><img src=".assets/figures_x/p1.png" alt="세포 그림"></figure>
     <ul class="choices"><li>(1) 가</li><li>(2) 나</li></ul></div>
-  <details class="original"><summary>원문 정보 보기</summary>기출 3강 합본 12번</details>
+  <details class="original"><summary>기출 원문과 인쇄 답 보기</summary>
+    <p>ORIGINAL_STEM</p>
+    <ul><li>ORIGINAL_CHOICE</li></ul>
+    <p><strong>인쇄 답</strong> (2)</p>
+  </details>
   <details class="hint" open><summary>힌트 보기</summary>HINT_ONE</details>
   <details class="solution"><summary>풀이 보기</summary><p class="answer">정답: (2)</p> SOLUTION_ONE</details>
 </article>
@@ -324,7 +328,7 @@ class TestBlindCopySnippet(unittest.TestCase):
         self.assertEqual(svgs[0].parent.name, "blind-figs")
         self.assertTrue(svgs[0].exists(), svgs[0])
         self.assertIn("<svg", svgs[0].read_text(encoding="utf-8"))
-        for leaked in ("details", "풀이 보기", "힌트 보기", "HINT_", "SOLUTION_", "정답:"):
+        for leaked in ("details", "인쇄 답", "ORIGINAL_", "SVG 문항", "풀이 보기", "힌트 보기", "HINT_", "SOLUTION_", "정답:"):
             with self.subTest(leaked=leaked):
                 self.assertNotIn(leaked, out)
 
