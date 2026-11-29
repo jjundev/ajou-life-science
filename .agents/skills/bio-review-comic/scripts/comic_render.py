@@ -65,7 +65,12 @@ def render(run, output, image_root=None, *, page_context=None, planned=False):
                     image_href = relative(image_root / asset['file'], output.parent)
                     art = f'<img src="{esc(image_href)}" alt="{esc(panel["alt"])}" width="{asset["width"]}" height="{asset["height"]}" loading="lazy" decoding="async">'
                     # Reserve a quiet zone within the art for the HTML speech.
-                    space = f'<div class="comic-art-space" style="aspect-ratio:{asset["width"]} / {asset["height"] * 0.64:g}" aria-hidden="true"></div>' if panel.get('dialogue') else ''
+                    space = ''
+                    if panel.get('dialogue'):
+                        style = f'aspect-ratio:{asset["width"]} / {asset["height"] * 0.64:g}'
+                        if gap := panel.get('art_gap_px', 0):
+                            style += f';margin-block-start:{gap}px'
+                        space = f'<div class="comic-art-space" style="{style}" aria-hidden="true"></div>'
                 dialogue = []
                 for line in panel.get('dialogue', []):
                     speaker = line['speaker']
@@ -132,7 +137,7 @@ def build(run):
     output = run / 'preview.html'
     text = render(run, output)
     temp = output.with_suffix('.html.tmp')
-    temp.write_text(text, encoding='utf-8')
+    temp.write_bytes(text.encode('utf-8'))
     os.replace(temp, output)
     validate_output(output)
     return output

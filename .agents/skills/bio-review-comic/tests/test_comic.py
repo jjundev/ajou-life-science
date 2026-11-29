@@ -177,6 +177,25 @@ class ComicPipeline(unittest.TestCase):
         self.api.register_generation(self.run, self.page_art(task))
         self.assertEqual(self.api.prepare_page(self.run, pid, 'generate')['pending'], 0)
 
+    def test_panel_art_gap_only_changes_composition(self):
+        book = self.page_flow_fixture()
+        pid = book['pages'][0]['id']
+        self.page_report(self.api.prepare_page(self.run, pid, 'content'))
+        generation = self.api.prepare_page(self.run, pid, 'generate')
+        self.api.register_generation(self.run, self.page_art(generation))
+        before = self.api.fingerprints(self.run, pid)['pages'][pid]
+
+        book['pages'][0]['panels'][0]['art_gap_px'] = 12
+        self.write('storyboard.json', book)
+        after = self.api.fingerprints(self.run, pid)['pages'][pid]
+        self.assertEqual(after['content'], before['content'])
+        self.assertEqual(after['art'], before['art'])
+        self.assertNotEqual(after['composition'], before['composition'])
+
+        assignment = self.api.prepare_page(self.run, pid, 'review')
+        preview = Path(assignment['file']).parent / 'preview.html'
+        self.assertEqual(preview.read_text(encoding='utf-8').count('margin-block-start:12px'), 1)
+
     def test_copy_edits_keep_art_and_stale_approval_cannot_win(self):
         book = self.page_flow_fixture()
         pid = book['pages'][0]['id']
@@ -434,7 +453,7 @@ class ComicPipeline(unittest.TestCase):
         self.reviews()
         archive = Path(self.api.publish(self.run)['version'])
 
-        self.note.write_text(self.note.read_text().replace('재료와 생명을 구별', '재료와 세포를 비교'))
+        self.note.write_bytes(self.note.read_bytes().replace('재료와 생명을 구별'.encode(), '재료와 세포를 비교'.encode()))
         with self.assertRaisesRegex(ValueError, '원본.*변경'):
             self.api.check(archive, 'reviewed')
         newer = Path(self.tmp.name) / 'newer'
@@ -612,7 +631,7 @@ class ComicPipeline(unittest.TestCase):
         linked = self.api.link_notes(self.run)
         self.assertTrue(linked['changed'])
         from comic_links import strip_links
-        self.assertEqual(strip_links(self.note.read_text()).encode(), before)
+        self.assertEqual(strip_links(self.note.read_bytes().decode('utf-8')).encode(), before)
         self.assertEqual(self.api.check(self.run, 'browser')['status'], 'complete')
         self.assertFalse(self.api.link_notes(self.run)['changed'])
         newer = Path(self.tmp.name) / 'linked-new'
@@ -621,7 +640,7 @@ class ComicPipeline(unittest.TestCase):
         self.assertEqual(extracted['content_sha256'], inventory['content_sha256'])
         self.assertEqual(extracted['topics'], inventory['topics'])
         # Actual prose changes remain blocked even after linking.
-        self.note.write_text(self.note.read_text().replace('유기물이 검출', '세포가 검출'))
+        self.note.write_bytes(self.note.read_bytes().replace('유기물이 검출'.encode(), '세포가 검출'.encode()))
         with self.assertRaisesRegex(ValueError, '원본.*변경'):
             self.api.link_notes(self.run)
 

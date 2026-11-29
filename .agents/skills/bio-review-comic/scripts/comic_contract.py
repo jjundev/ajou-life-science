@@ -213,6 +213,9 @@ def validate_storyboard(run, *, historical=False, allow_draft=False, page_id=Non
             appearing = panel.get('characters', [])
             if not isinstance(appearing, list) or any(c not in participants for c in appearing):
                 raise ValueError(f'{pid}/{n}: 알 수 없는 출연자')
+            gap = panel.get('art_gap_px', 0)
+            if type(gap) is not int or gap < 0 or (gap and not panel.get('dialogue')):
+                raise ValueError(f'{pid}/{n}: 그림 여백은 대사가 있는 컷에 0 이상의 정수 픽셀로 지정하세요.')
             for line in panel.get('dialogue', []):
                 if not compact(line.get('speaker', '')) or not compact(line.get('text', '')):
                     raise ValueError(f'{pid}/{n}: 화자·대사 필요')

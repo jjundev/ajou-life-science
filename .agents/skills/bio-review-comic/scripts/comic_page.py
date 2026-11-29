@@ -97,7 +97,7 @@ def input_fingerprints(src, book, page, jobs, assets, criteria, *, frozen=None):
         content['figures'] = {tid: {href: ref['sha256'] for href, ref in topic['figures'].items()}
                               for tid, topic in frozen_topics.items() if topic['figures']}
     content['storyboard'] = fingerprint({
-        'page': {**page, 'panels': [{k: v for k, v in panel.items() if k not in ('style_reference', 'art_references')}
+        'page': {**page, 'panels': [{k: v for k, v in panel.items() if k not in ('style_reference', 'art_references', 'art_gap_px')}
                                    for panel in page['panels']]},
         'speakers': [{k: c[k] for k in ('id', 'name', 'role', 'voice')} for c in book['characters']
                      if c['id'] in page['narrative']['cast']],
@@ -107,8 +107,13 @@ def input_fingerprints(src, book, page, jobs, assets, criteria, *, frozen=None):
         art = {j['key']: {'prompt': j['prompt_sha256'], 'image': assets[j['key']]['sha256']} for j in jobs}
         art_sources = {key: content[key] for key in ('source', 'related', 'files', 'figures')}
         checks['art'] = fingerprint({'criteria': criteria, 'source': art_sources, 'art': art})
-        checks['composition'] = fingerprint({'content': checks['content'], 'art': checks['art'],
-                                             'template': digest(TEMPLATE.read_bytes()), 'css': digest(CSS.read_bytes())})
+        composition = {'content': checks['content'], 'art': checks['art'],
+                       'template': digest(TEMPLATE.read_bytes()), 'css': digest(CSS.read_bytes())}
+        gaps = {str(n): panel['art_gap_px'] for n, panel in enumerate(page['panels'], 1)
+                if panel.get('art_gap_px')}
+        if gaps:
+            composition['art_gap_px'] = gaps
+        checks['composition'] = fingerprint(composition)
     return checks
 
 
