@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>삼키기 반사와 식도 이동</title>
+<!-- 생성 파일: .assets/자료_인터렉티브_07_삼키기_반사와_식도_이동/Main.dc.html을 고친 뒤 bio-interactive/scripts/build.cjs로 다시 만드세요. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+body{margin:0}
+.app{--radius:8px;--tap:48px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--dur:220ms;--dur-exit:150ms;--ease-out:cubic-bezier(.2,.8,.2,1);--scrim:rgba(0,0,0,.4);
+  position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;box-sizing:border-box;
+  background:var(--bg);color:var(--ink);font-family:'Pretendard',system-ui,sans-serif;font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.app *,.app *::before,.app *::after{box-sizing:border-box}
+.app button{font-family:inherit;color:inherit}
+.app :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+
+.topbar{display:flex;align-items:center;gap:var(--s2);min-height:56px;padding:var(--s2) var(--s3);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:17px;font-weight:700;white-space:nowrap}
+.text-btn{flex:none;min-height:44px;min-width:44px;padding:0 var(--s3);border:0;border-radius:var(--radius);background:transparent;color:var(--ink);font:600 14px/1 'Pretendard',system-ui,sans-serif;cursor:pointer}
+.panel-toggle{display:inline-flex;align-items:center;gap:var(--s1);padding:0 var(--s2)}
+.panel-toggle svg,.theme-toggle svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel-toggle .strip{fill:transparent;stroke:none;transition:fill 150ms ease-out}
+.panel-toggle[aria-expanded="true"]{color:var(--accent-ink)}
+.panel-toggle[aria-expanded="true"] .strip{fill:currentColor}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;padding:0}
+.seg{flex:none;display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:var(--radius)}
+.seg button{min-height:40px;padding:0 var(--s3);border:0;border-radius:6px;background:transparent;color:var(--ink-2);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--btn-bg);color:var(--on-btn)}
+
+.layout{display:grid;grid-template-columns:auto minmax(320px,1fr) auto;min-height:0}
+.panel{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--bg);color:var(--ink)}
+.panel-left{grid-column:1;width:clamp(260px,20vw,320px);border-right:1px solid var(--line)}
+.panel-right{grid-column:3;width:clamp(320px,24vw,400px);border-left:1px solid var(--line)}
+.panel-inner{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--s4) var(--s4) var(--s6)}
+.panel-inner::-webkit-scrollbar{width:8px}
+.panel-inner::-webkit-scrollbar-track{background:transparent}
+.panel-inner::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:8px;border:2px solid var(--bg)}
+.panel-inner::-webkit-scrollbar-thumb:hover{background:var(--scroll-hover)}
+@supports (scrollbar-color:auto){.panel-inner{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}}
+.panel-head{display:flex;align-items:center;gap:var(--s2);min-height:44px;margin-bottom:var(--s2)}
+.panel-head h2{flex:1 1 0;min-width:0;margin:0;font-size:22px;line-height:1.4}
+.stage{grid-column:2;position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--bg)}
+.scrim{display:none}
+.panel-resize{display:none}
+
+.sec{margin-top:var(--s5);padding-top:var(--s5);border-top:1px solid var(--line)}
+.panel-head + .sec,.panel-head + div > .sec:first-child{margin-top:0;padding-top:0;border-top:0}
+.sec-title{display:block;margin:0 0 var(--s3);font-size:19px;font-weight:700;line-height:1.4;letter-spacing:-0.01em}
+.sub{margin:var(--s3) 0 0;font-size:14px;line-height:1.6;color:var(--ink-2)}
+
+.opt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.btn{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:var(--tap);padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);font-size:14px;font-weight:600;line-height:1.3;text-align:left;cursor:pointer}
+.btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink)}
+.btn .box{flex:none;width:12px;height:12px;border-radius:3px;border:1.5px solid currentColor}
+.btn[aria-pressed="true"] .box{background:currentColor}
+.steps{display:flex;flex-direction:column;gap:var(--s2)}
+.steps .btn{padding:var(--s2) var(--s3);gap:var(--s3)}
+.step-num{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid;font-size:12px;font-weight:700;color:var(--ink)}
+.step-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.step-txt b{font-size:15px;font-weight:700}
+.step-txt span{font-size:13px;font-weight:500;color:var(--ink-2)}
+.detail{margin-top:var(--s3);padding:var(--s4);border-radius:var(--radius);background:var(--surface);font-size:15px;line-height:1.7}
+
+
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{padding:var(--s3);border-radius:var(--radius);background:var(--surface)}
+.tile b{display:block;font-size:20px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.events{display:flex;flex-direction:column;gap:var(--s2)}
+.event{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.6}
+.dot{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2) var(--s3);font-size:13px;color:var(--ink-2)}
+.legend div{display:flex;align-items:center;gap:var(--s2)}
+.sw{flex:none;width:16px;height:6px;border-radius:3px}
+.sw.ball{width:12px;height:12px;border-radius:50%}
+.sec.warn{border-top:0;padding:var(--s4);border-radius:var(--radius);background:var(--surface);font-size:15px;line-height:1.7}
+.warn .sec-title{color:var(--warn);font-size:17px}
+.mistake{margin-top:var(--s3)}
+.mistake b{display:block;font-weight:700}
+.mistake span{color:var(--ink-2)}
+
+.canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.canvas.is-fixed{cursor:default}
+.view-btns{position:absolute;top:var(--s3);right:var(--s3);display:flex;gap:6px}
+.icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);cursor:pointer}
+.icon-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink)}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.float{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.hover-card{position:absolute;left:var(--s3);bottom:var(--s3);display:flex;flex-direction:column;gap:2px;padding:var(--s3) var(--s4);pointer-events:none}
+.hover-card .k{font-size:13px;color:var(--ink-2)}
+.hover-card .v{font-size:18px;font-weight:700}
+.playbar{position:absolute;left:var(--s3);right:var(--s3);bottom:var(--s3);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3)}
+.play{flex:none;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--radius);background:var(--btn-bg);color:var(--on-btn) !important;cursor:pointer}
+.play svg{width:18px;height:18px;fill:currentColor}
+.scrub{flex:1 1 200px;min-width:160px;display:flex;flex-direction:column;gap:2px}
+.scrub span{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.scrub input{width:100%;height:24px;margin:0;accent-color:var(--accent)}
+.speeds{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:var(--radius)}
+.speeds button{min-width:48px;height:40px;padding:0 var(--s2);border:0;border-radius:6px;background:transparent;color:var(--ink-2);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
+.speeds button[aria-pressed="true"]{background:var(--btn-bg);color:var(--on-btn)}
+
+@media (hover:hover){.btn:hover,.icon-btn:hover{background:var(--surface)}.text-btn:hover{background:var(--surface)}}
+@media (min-width:1024px){
+  .panel-head{display:none}
+  .layout{--pl:var(--pl-user,clamp(260px,20vw,320px));--pr:var(--pr-user,clamp(320px,24vw,400px))}
+  .panel{width:0;border-width:0;visibility:hidden;transition:width var(--dur-exit) ease-in,visibility 0s linear var(--dur-exit)}
+  .panel-left.is-open{width:var(--pl)}
+  .panel-right.is-open{width:var(--pr)}
+  .panel.is-open{visibility:visible;border-width:1px;transition:width var(--dur) var(--ease-out)}
+  .panel-left .panel-inner{width:var(--pl)}
+  .panel-right .panel-inner{width:var(--pr);align-self:flex-end}
+  .layout.is-resizing .panel{transition:none}
+  .layout.is-resizing{cursor:col-resize;user-select:none}
+  .panel-resize{display:block;position:absolute;top:0;bottom:0;z-index:2;width:12px;padding:0;border:0;background:transparent;cursor:col-resize;touch-action:none}
+  .panel-left .panel-resize{right:0}
+  .panel-right .panel-resize{left:0}
+  .panel-resize::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;transition:opacity 150ms ease-out}
+  .panel-left .panel-resize::after{right:0}
+  .panel-right .panel-resize::after{left:0}
+  .panel-resize:focus-visible{outline:none}
+  .panel-resize:focus-visible::after,.is-resizing .panel-resize:active::after{opacity:1}
+  @media (hover:hover){.panel-resize:hover::after{opacity:1}}
+}
+@media (max-width: 1023.98px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .stage{grid-column:1}
+  .panel{position:fixed;top:0;bottom:0;z-index:40;visibility:hidden;transition:transform var(--dur-exit) ease-in,visibility 0s linear var(--dur-exit)}
+  .panel-left{left:0;width:min(304px,88vw);transform:translateX(-100%)}
+  .panel-right{right:0;width:min(360px,88vw);transform:translateX(100%)}
+  .panel.is-open{visibility:visible;transform:none;transition:transform var(--dur) var(--ease-out)}
+  .panel-inner{padding-top:calc(var(--s3) + env(safe-area-inset-top));padding-bottom:calc(var(--s6) + env(safe-area-inset-bottom))}
+  .scrim{display:block;position:fixed;inset:0;z-index:35;background:var(--scrim);opacity:0;visibility:hidden;transition:opacity var(--dur-exit) ease-in,visibility 0s linear var(--dur-exit)}
+  .scrim.is-on{opacity:1;visibility:visible;transition:opacity var(--dur) var(--ease-out)}
+}
+@media (max-width:640px){.brand{display:none}.topbar{justify-content:space-between}}
+@media (max-width:480px){.panel-toggle span{display:none}.seg button{padding:0 var(--s2)}}
+@media (prefers-reduced-motion:reduce){.panel,.panel.is-open,.scrim,.scrim.is-on,.panel-toggle .strip,.panel-resize::after{transition:none}}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div class="app" onKeyDown="{{onKey}}" style="--bg: {{th.bg}}; --surface: {{th.surface}}; --ink: {{th.ink}}; --ink-2: {{th.ink2}}; --line: {{th.line}}; --accent: {{th.accent}}; --accent-ink: {{th.accentInk}}; --btn-bg: {{th.btnBg}}; --on-btn: {{th.onBtn}}; --warn: {{th.warn}}; --prof: {{th.prof}}; --supp: {{th.supp}}; --danger: {{th.danger}}; --scroll: {{th.scroll}}; --scroll-hover: {{th.scrollHover}}">
+<header class="topbar">
+<button class="text-btn panel-toggle" type="button" aria-label="조작 패널" aria-expanded="{{leftExpanded}}" onClick="{{toggleLeft}}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"></rect><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16"></path></svg><span>조작</span></button>
+<strong class="brand">삼키기 반사와 식도 이동</strong>
+<sc-if value="{{hasModes}}" hint-placeholder-val="{{ true }}">
+<div class="seg" role="group" aria-label="보기 선택">
+<sc-for list="{{modes}}" as="md" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{md.pressed}}" onClick="{{md.pick}}">{{md.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<button class="text-btn theme-toggle" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}">
+<sc-if value="{{isDark}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+<sc-if value="{{isLight}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if>
+</button>
+<button class="text-btn panel-toggle" type="button" aria-label="설명 패널" aria-expanded="{{rightExpanded}}" onClick="{{toggleRight}}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"></rect><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M15 4v16"></path></svg><span>설명</span></button>
+</header>
+
+<div class="layout {{layoutCls}}" style="{{layoutStyle}}">
+<aside class="panel panel-left {{leftCls}}" aria-label="조작">
+<div class="panel-resize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="220" aria-valuemax="480" aria-valuenow="{{leftWNow}}" ref="{{leftHandleRef}}"></div>
+<div class="panel-inner">
+<div class="panel-head"><h2>조작</h2><button class="text-btn" type="button" onClick="{{closePanels}}">닫기</button></div>
+
+<sc-if value="{{hasToggles}}" hint-placeholder-val="{{ true }}">
+<div class="sec">
+<h3 class="sec-title">보기 옵션</h3>
+<div class="opt">
+<sc-for list="{{toggles}}" as="t" hint-placeholder-count="2">
+<button class="btn" type="button" aria-pressed="{{t.pressed}}" onClick="{{t.toggle}}"><span class="box" aria-hidden="true"></span>{{t.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- SLOT:left -->
+<!-- /SLOT:left -->
+
+<sc-if value="{{hasSteps}}" hint-placeholder-val="{{ true }}">
+<div class="sec">
+<h3 class="sec-title">단계</h3>
+<div class="steps">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="2">
+<button class="btn" type="button" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}"><span class="step-num num" style="border-color: {{s.c}}">{{s.num}}</span><span class="step-txt"><b>{{s.title}}</b><span>{{s.who}}</span></span></button>
+</sc-for>
+</div>
+<sc-if value="{{hasStep}}" hint-placeholder-val="{{ false }}">
+<div class="detail" aria-live="polite">{{stepDetail}}</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</aside>
+
+<section class="stage" aria-label="모형 보기">
+<canvas class="canvas {{canvasCls}}" ref="{{canvasRef}}" role="img" aria-label="{{canvasLabel}}"></canvas>
+<div class="view-btns">
+<button class="icon-btn" type="button" aria-label="확대" onClick="{{zoomIn}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button class="icon-btn" type="button" aria-label="축소" onClick="{{zoomOut}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<button class="icon-btn" type="button" aria-label="시점 처음으로" onClick="{{resetView}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"></path><path d="M4 4v5h5"></path></svg></button>
+</div>
+
+<sc-if value="{{hasPlayback}}" hint-placeholder-val="{{ false }}">
+<div class="playbar float">
+<button class="play" type="button" aria-label="{{playLabel}}" onClick="{{togglePlay}}">
+<sc-if value="{{isPlaying}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+<sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"></path></svg></sc-if>
+</button>
+<label class="scrub">
+<span>{{fLabel}}</span>
+<input type="range" min="0" max="{{fMax10}}" step="1" value="{{fInt}}" onChange="{{onScrub}}">
+</label>
+<div class="speeds" role="group" aria-label="재생 속도">
+<sc-for list="{{speeds}}" as="sp" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{sp.pressed}}" onClick="{{sp.pick}}">{{sp.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</section>
+
+<aside class="panel panel-right {{rightCls}}" aria-label="설명">
+<div class="panel-resize" role="separator" aria-orientation="vertical" tabindex="0" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 기본 너비" aria-valuemin="280" aria-valuemax="720" aria-valuenow="{{rightWNow}}" ref="{{rightHandleRef}}"></div>
+<div class="panel-inner">
+<div class="panel-head"><h2>설명</h2><button class="text-btn" type="button" onClick="{{closePanels}}">닫기</button></div>
+
+<!-- SLOT:right -->
+<sc-if value="{{is.swallow}}" hint-placeholder-val="{{ true }}">
+<div>
+<div class="sec" aria-live="polite">
+<h3 class="sec-title">지금 일어나는 일</h3>
+<div class="events">
+<sc-for list="{{events}}" as="e" hint-placeholder-count="2">
+<div class="event"><span class="dot" style="background: {{e.c}}"></span><span>{{e.text}}</span></div>
+</sc-for>
+</div>
+</div>
+<div class="sec">
+<h3 class="sec-title">현재 상태</h3>
+<div class="tiles three">
+<div class="tile"><b style="color: {{status.zoneC}}">{{status.zone}}</b><span>음식 위치</span></div>
+<div class="tile"><b style="color: {{status.epiC}}">{{status.epi}}</b><span>후두덮개</span></div>
+<div class="tile"><b style="color: {{status.sphC}}">{{status.sph}}</b><span>위 입구 괄약근</span></div>
+</div>
+</div>
+<div class="sec">
+<h3 class="sec-title">범례</h3>
+<div class="legend">
+<div><span class="sw ball" style="background: {{legend.bolus}}"></span>음식 덩어리 · 녹말/엿당</div>
+<div><span class="sw ball" style="background: {{legend.amylase}}"></span>침아밀레이스</div>
+<div><span class="sw ball" style="background: {{legend.lysozyme}}"></span>라이소자임</div>
+<div><span class="sw ball" style="background: {{legend.bacteria}}"></span>세균 (세포벽)</div>
+<div><span class="sw" style="background: {{legend.epi}}"></span>후두덮개</div>
+<div><span class="sw" style="background: {{legend.sph}}"></span>위 입구 괄약근</div>
+<div><span class="sw" style="background: {{legend.trachea}}"></span>기도 (숨길)</div>
+<div><span class="sw" style="background: {{legend.tract}}"></span>식도 (음식길)</div>
+</div>
+<p class="sub">입에서 녹말은 엿당(이당류)으로 잘리고, 삼키기 반사로 후두덮개가 기도를 덮어 음식이 식도로만 내려가요.</p>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{is.anatomy}}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="sec">
+<h3 class="sec-title">목 갈림길과 괄약근</h3>
+<div class="tiles">
+<div class="tile"><b style="color: {{legend.trachea}}">앞쪽</b><span>기도 (숨길)</span></div>
+<div class="tile"><b style="color: {{legend.tract}}">뒤쪽</b><span>식도 (음식길)</span></div>
+<div class="tile"><b style="color: {{anat.epiC}}">{{anat.epi}}</b><span>후두덮개 상태</span></div>
+<div class="tile"><b style="color: {{anat.sphC}}">{{anat.sph}}</b><span>위 입구 괄약근</span></div>
+</div>
+</div>
+<div class="sec">
+<h3 class="sec-title">범례</h3>
+<div class="legend">
+<div><span class="sw" style="background: {{legend.tract}}"></span>구강 · 인두 · 식도</div>
+<div><span class="sw" style="background: {{legend.trachea}}"></span>기도 (앞쪽 숨길)</div>
+<div><span class="sw" style="background: {{legend.epi}}"></span>후두덮개 (기도 덮개)</div>
+<div><span class="sw" style="background: {{legend.sph}}"></span>위 입구 괄약근</div>
+<div><span class="sw ball" style="background: {{legend.receptor}}"></span>접촉수용체</div>
+<div><span class="sw ball" style="background: {{legend.acid}}"></span>산성 위 내용물</div>
+</div>
+<p class="sub">왼쪽 보기 옵션에서 후두덮개와 괄약근을 직접 열고 닫으며 3D 모형을 돌려 보세요. 앞쪽 기도·뒤쪽 식도 배치는 해부학 기준이에요(교과서 보충).</p>
+</div>
+</div>
+</sc-if>
+<!-- /SLOT:right -->
+
+<div class="sec warn">
+<h3 class="sec-title">꼭 기억해요</h3>
+<sc-for list="{{mistakes}}" as="m" hint-placeholder-count="3">
+<div class="mistake"><b>{{m.title}}</b><span>{{m.text}}</span></div>
+</sc-for>
+</div>
+</div>
+</aside>
+</div>
+<div class="scrim {{scrimCls}}" aria-hidden="true" onClick="{{closePanels}}"></div>
+</div>
+</template>
+<script>
+// Minimal x-dc runtime for opening the canvas component as a plain HTML page.
+// Supports what Main.dc.html uses: {{dotted.path}} holes in text and attributes,
+// event attributes (onClick, onKeyDown, onMouseEnter, onMouseLeave, onChange),
+// callback ref, <sc-if value> and <sc-for list as>.
+const DC_EVENTS = { onclick: 'click', onkeydown: 'keydown', onmouseenter: 'mouseenter', onmouseleave: 'mouseleave', onchange: 'input' };
+const DC_HOLE = /\{\{\s*([\w.$]+)\s*\}\}/g;
+let dcSchedule = () => {};
+
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(u) {
+    this.state = Object.assign({}, this.state, typeof u === 'function' ? u(this.state) : u);
+    dcSchedule();
+  }
+}
+
+function dcGet(scope, path) {
+  let o = scope;
+  for (const k of path.split('.')) { if (o == null) return undefined; o = o[k]; }
+  return o;
+}
+function dcInterp(str, scope) {
+  return str.replace(DC_HOLE, (_, p) => { const v = dcGet(scope, p); return v == null ? '' : String(v); });
+}
+function dcSingle(str) {
+  const m = str.match(/^\s*\{\{\s*([\w.$]+)\s*\}\}\s*$/);
+  return m ? m[1] : null;
+}
+
+// Compiles one node in place; pushes updaters that take the current scope.
+function dcCompile(node, ups) {
+  if (node.nodeType === 3) {
+    if (!node.data.includes('{{')) return;
+    const src = node.data;
+    let last;
+    ups.push((s) => { const v = dcInterp(src, s); if (v !== last) { node.data = v; last = v; } });
+    return;
+  }
+  if (node.nodeType !== 1) return;
+  const tag = node.tagName.toLowerCase();
+  if (tag === 'sc-if' || tag === 'sc-for') { dcBlock(node, tag, ups); return; }
+  for (const a of [...node.attributes]) {
+    const name = a.name, val = a.value;
+    if (name.startsWith('hint-')) { node.removeAttribute(name); continue; }
+    if (!val.includes('{{')) continue;
+    node.removeAttribute(name);
+    if (DC_EVENTS[name]) {
+      const p = dcSingle(val);
+      let cur;
+      node.addEventListener(DC_EVENTS[name], (e) => { const f = dcGet(cur, p); if (typeof f === 'function') f(e); });
+      ups.push((s) => { cur = s; });
+    } else if (name === 'ref') {
+      const p = dcSingle(val);
+      let done = false;
+      ups.push((s) => { if (!done) { done = true; const f = dcGet(s, p); if (typeof f === 'function') f(node); } });
+    } else {
+      let last;
+      ups.push((s) => {
+        const v = dcInterp(val, s);
+        if (v === last) return;
+        last = v;
+        if (name === 'value' && 'value' in node) node.value = v; else node.setAttribute(name, v);
+      });
+    }
+  }
+  for (const c of [...node.childNodes]) dcCompile(c, ups);
+}
+
+function dcBlock(el, tag, ups) {
+  const anchor = document.createComment(tag);
+  el.parentNode.replaceChild(anchor, el);
+  const tpl = document.createDocumentFragment();
+  while (el.firstChild) tpl.appendChild(el.firstChild);
+  const make = () => {
+    const frag = tpl.cloneNode(true), u = [];
+    for (const c of [...frag.childNodes]) dcCompile(c, u);
+    return { frag: frag, nodes: [...frag.childNodes], u: u };
+  };
+  if (tag === 'sc-if') {
+    const p = dcSingle(el.getAttribute('value') || '');
+    let inst = null;
+    ups.push((s) => {
+      const on = !!dcGet(s, p);
+      if (!on) { if (inst) { inst.nodes.forEach((n) => n.remove()); inst = null; } return; }
+      if (!inst) { inst = make(); anchor.parentNode.insertBefore(inst.frag, anchor); }
+      inst.u.forEach((f) => f(s));
+    });
+  } else {
+    const p = dcSingle(el.getAttribute('list') || ''), as = el.getAttribute('as');
+    const insts = [];
+    ups.push((s) => {
+      const list = dcGet(s, p) || [];
+      while (insts.length > list.length) insts.pop().nodes.forEach((n) => n.remove());
+      while (insts.length < list.length) { const i = make(); anchor.parentNode.insertBefore(i.frag, anchor); insts.push(i); }
+      list.forEach((item, k) => { const sc = Object.create(s); sc[as] = item; insts[k].u.forEach((f) => f(sc)); });
+    });
+  }
+}
+
+function mountDC(Component) {
+  const comp = new Component({});
+  const frag = document.getElementById('dc-template').content.cloneNode(true), ups = [];
+  for (const c of [...frag.childNodes]) dcCompile(c, ups);
+  const root = document.getElementById('dc-root');
+  let pending = false;
+  const render = () => { pending = false; const v = comp.renderVals(); ups.forEach((f) => f(v)); };
+  dcSchedule = () => { if (!pending) { pending = true; queueMicrotask(render); } };
+  root.appendChild(frag);
+  render();
+  window.addEventListener('pagehide', () => { if (comp.componentWillUnmount) comp.componentWillUnmount(); });
+}
+class Component extends DCLogic {
+  // ================= 주제 훅: 주제마다 바꾸는 곳은 이 네 메서드뿐이에요 =================
+  // 계약은 bio-interactive/references/scene-api.md에 있어요.
+
+  topic() {
+    const phaseOf = (f) => (f < 2 ? '씹기와 침 분비' : f < 4 ? '접촉수용체 자극' : f < 6 ? '후두덮개 닫힘' : f < 8 ? '식도 연동운동' : '괄약근 통과');
+    return {
+      MODES: [
+        {
+          key: 'swallow', label: '삼키기',
+          cam: { yaw: 0, pitch: 0, zoom: 1 }, fit: [13.8, 11.4], D: 56,
+          autoSpin: false, rotatable: false,
+          playback: { fmax: 10, rate: 0.9, label: (f) => phaseOf(f) + ' · ' + f.toFixed(1) + ' / 10' },
+          canvasLabel: (f) => '입에서 위까지 음식 이동 과정. 현재 ' + phaseOf(f) + ' 단계(' + f.toFixed(1) + '/10)예요.'
+        },
+        {
+          key: 'anatomy', label: '목 구조',
+          cam: { yaw: -0.52, pitch: 0.22, zoom: 1 }, fit: [12.8, 11.6], D: 32,
+          autoSpin: true, rotatable: true, playback: null,
+          canvasLabel: () => '구강, 인두, 앞쪽 기도, 뒤쪽 식도, 후두덮개, 위 입구 괄약근의 3D 구조. 끌어서 회전할 수 있어요.'
+        }
+      ],
+      STEPS: [
+        {
+          mode: 'swallow', f: 1.2, phase: '씹기와 침 분비', c: '#D97706',
+          title: '씹기와 침 분비', who: '치아 · 침아밀레이스 · 라이소자임',
+          text: '치아가 음식을 잘게 부수어 효소가 닿는 표면적을 넓혀요. 침아밀레이스(salivary amylase)는 녹말을 포도당 두 개짜리 엿당으로 자르고, 라이소자임(lysozyme)은 세균 세포벽을 분해해요.'
+        },
+        {
+          mode: 'swallow', f: 3.0, phase: '접촉수용체 자극', c: '#9333EA',
+          title: '접촉수용체 자극', who: '구강 뒤쪽 접촉수용체',
+          text: '침에 젖어 뭉쳐진 음식 덩어리가 구강 뒤쪽으로 넘어가요. 접촉수용체가 압력을 인지하면 삼키기 반사가 유발돼요.'
+        },
+        {
+          mode: 'swallow', f: 5.0, phase: '후두덮개 닫힘', c: '#D9385A',
+          title: '후두덮개 닫힘', who: '후두덮개(epiglottis)',
+          text: '삼키기 반사로 후두덮개가 앞쪽에서 뒤쪽으로 젖혀지며 기도(숨길) 입구를 덮어요. 음식이 숨길로 들어가지 않고 뒤쪽 식도로만 넘어가도록 막아 줘요(교과서 보충).'
+        },
+        {
+          mode: 'swallow', f: 7.0, phase: '식도 연동운동', c: '#2563EB',
+          title: '식도 연동운동', who: '식도 근육',
+          text: '식도의 연동운동(peristalsis)이 음식 덩어리를 위로 밀어 내려요. 음식 뒤쪽 근육이 수축하고 앞쪽이 이완하며 한 방향으로 이동해요(교과서 보충).'
+        },
+        {
+          mode: 'swallow', f: 8.7, phase: '괄약근 통과', c: '#0E9F6E',
+          title: '괄약근 통과', who: '위 입구 괄약근(sphincter)',
+          text: '위 입구 괄약근이 열려 음식이 위로 들어가고, 통과한 뒤 다시 닫혀요. 괄약근이 제대로 닫히지 않으면 산성 위 내용물이 식도로 역류할 수 있어요.'
+        }
+      ],
+      MISTAKES: {
+        swallow: [
+          { title: '엿당(맥아당) ≠ 입에서 흡수', text: '엿당은 포도당 두 개로 이루어진 이당류예요. 입에서 바로 흡수되지 않고 소장에서 포도당으로 잘린 뒤 흡수돼요.' },
+          { title: '침아밀레이스 ≠ 라이소자임', text: '침아밀레이스는 녹말을 엿당으로 가수분해하고, 라이소자임은 세균 세포벽을 무너뜨리는 선천 면역 효소예요.' },
+          { title: '후두덮개가 막는 곳 = 기도', text: '삼키기 반사 때 후두덮개는 식도가 아니라 기도(숨길) 입구를 덮어요. 3단계에서 덮개가 앞쪽 숨길을 막는 모습을 보세요.' }
+        ],
+        anatomy: [
+          { title: '앞쪽은 기도, 뒤쪽은 식도', text: '인두 갈림길에서 입 쪽(앞쪽)이 숨길인 기도, 목 뒤쪽이 음식길인 식도예요(교과서 보충). 모형을 돌려 위치를 확인해 보세요.' },
+          { title: '연동운동은 한 방향으로만', text: '식도 벽은 음식 뒤쪽이 수축하고 앞쪽이 이완하며 위쪽에서 아래쪽으로 밀어요(교과서 보충).' },
+          { title: '위 입구 괄약근과 역류 방지', text: '괄약근은 다음 구획으로 넘어가는 양을 조절해요. 위 입구가 덜 닫히면 산성 위 내용물이 식도로 역류할 수 있어요.' }
+        ]
+      },
+      TOGGLES: {
+        swallow: [['labels', '이름표'], ['enzymes', '침 효소 확대']],
+        anatomy: [['labels', '이름표'], ['closeEpiglottis', '후두덮개 닫기'], ['openSphincter', '괄약근 열기']]
+      },
+      PAL: {
+        light: {
+          bg: '#ffffff', labelBg: '#f7f8fa', ink: '#111111', ring: '#111111', blobAlpha: 0.30,
+          tract: '#788496', trachea: '#2574C7', epi: '#D9385A', sph: '#0E9F6E',
+          bolus: '#D97706', amylase: '#2563EB', lysozyme: '#7C3AED', bacteria: '#65A30D',
+          receptor: '#9333EA', acid: '#CA8A04', teeth: '#94A3B8', contract: '#E11D48', frame: '#CBD5E1'
+        },
+        dark: {
+          bg: '#17171c', labelBg: '#212128', ink: '#f2f4f6', ring: '#f2f4f6', blobAlpha: 0.42,
+          tract: '#9AA6B8', trachea: '#60A8FF', epi: '#FF6B8A', sph: '#34D399',
+          bolus: '#F59E0B', amylase: '#60A5FA', lysozyme: '#C084FC', bacteria: '#A3E635',
+          receptor: '#D8B4FE', acid: '#FACC15', teeth: '#E2E8F0', contract: '#FB7185', frame: '#475569'
+        }
+      }
+    };
+  }
+
+  // 장면 만들기: I(그리기 항목)와 O(라벨)에 push만 해요. 진행값은 this.sim.f를 써요.
+  buildScene(mode, I, O) {
+    const pal = this.pal(), st = this.state;
+
+    // 3D 원형 링 그리기 헬퍼
+    const addRing = (cx, cy, cz, rx, rz, n, c, w, a, rod) => {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const th = (i / n) * Math.PI * 2;
+        pts.push([cx + rx * Math.cos(th), cy, cz + rz * Math.sin(th)]);
+      }
+      for (let i = 0; i < n; i++) {
+        I.push({ k: 1, p: pts[i], q: pts[(i + 1) % n], w: w, c: c, a: a, rod: !!rod });
+      }
+      return pts;
+    };
+
+    // 후두덮개 판 (3D / 단면 공용): 앞쪽(혀뿌리·기도 앞벽 위쪽)에 부착되어 열림(위쪽)→닫힘(뒤쪽 식도 방향)으로 젖혀짐
+    const addEpiglottis = (closeAmt, is3d) => {
+      const piv = [-1.62, 1.40, 0];
+      const ang = (95 - 99 * closeAmt) * Math.PI / 180; // 열림 ~95도(위로 섬), 닫힘 ~-4도(뒤쪽으로 젖혀 기도 덮음)
+      const len = 1.32;
+      const dx = Math.cos(ang), dy = Math.sin(ang);
+      const zs = is3d ? [-0.38, -0.19, 0, 0.19, 0.38] : [0];
+      zs.forEach((zOff) => {
+        const tip = [piv[0] + dx * len, piv[1] + dy * len, zOff];
+        const base = [piv[0], piv[1], zOff * 0.75];
+        I.push({ k: 1, p: base, q: tip, w: is3d ? 0.13 : 0.22, c: pal.epi, rod: true });
+        I.push({ k: 0, p: tip, r: is3d ? 0.11 : 0.15, c: pal.epi });
+      });
+      if (is3d) {
+        const tipL = [piv[0] + dx * len, piv[1] + dy * len, -0.38];
+        const tipR = [piv[0] + dx * len, piv[1] + dy * len, 0.38];
+        const midL = [piv[0] + dx * len * 0.55, piv[1] + dy * len * 0.55, -0.36];
+        const midR = [piv[0] + dx * len * 0.55, piv[1] + dy * len * 0.55, 0.36];
+        I.push({ k: 1, p: tipL, q: tipR, w: 0.11, c: pal.epi, rod: true });
+        I.push({ k: 1, p: midL, q: midR, w: 0.09, c: pal.epi });
+      }
+      I.push({ k: 0, p: piv, r: 0.16, c: pal.epi });
+    };
+
+    // ==================== 모드 2: 3D 목 갈림길과 괄약근 ====================
+    if (mode === 'anatomy') {
+      const epiClose = st.closeEpiglottis ? 1 : 0;
+      const sphOpen = st.openSphincter ? 1 : 0;
+
+      // 1) 구강 아치 (앞쪽 -x에서 인두로 이어지는 통로)
+      const oralXs = [-3.6, -2.7, -1.8, -0.9, -0.1];
+      let prevOral = null;
+      oralXs.forEach((x, idx) => {
+        const cy = 3.25 - idx * 0.08;
+        const ry = 0.78 - idx * 0.03;
+        const rz = 0.85 - idx * 0.05;
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const th = (i / 10) * Math.PI * 2;
+          pts.push([x, cy + ry * Math.sin(th), rz * Math.cos(th)]);
+        }
+        for (let i = 0; i < 10; i++) {
+          I.push({ k: 1, p: pts[i], q: pts[(i + 1) % 10], w: 0.06, c: pal.tract, a: 0.55 });
+        }
+        if (prevOral) {
+          for (let i = 0; i < 10; i += 2) {
+            I.push({ k: 1, p: prevOral[i], q: pts[i], w: 0.05, c: pal.tract, a: 0.45 });
+          }
+        }
+        prevOral = pts;
+      });
+
+      // 앞쪽 치아 힌트
+      for (let i = -2; i <= 2; i++) {
+        I.push({ k: 0, p: [-3.35, 3.72, i * 0.25], r: 0.11, c: pal.teeth });
+        I.push({ k: 0, p: [-3.35, 2.78, i * 0.25], r: 0.11, c: pal.teeth });
+      }
+
+      // 2) 인두 (갈림길 위쪽 챔버)
+      const phYs = [3.1, 2.45, 1.85];
+      let prevPh = null;
+      phYs.forEach((y, idx) => {
+        const cx = 0.05 + idx * 0.05;
+        const rx = 1.05 + idx * 0.18;
+        const rz = 0.82;
+        const pts = addRing(cx, y, 0, rx, rz, 12, pal.tract, 0.07, 0.65, false);
+        if (prevPh) {
+          for (let i = 0; i < 12; i += 2) I.push({ k: 1, p: prevPh[i], q: pts[i], w: 0.05, c: pal.tract, a: 0.45 });
+        }
+        prevPh = pts;
+      });
+
+      // 구강 뒤쪽 접촉수용체
+      for (let i = -1; i <= 1; i++) {
+        I.push({ k: 0, p: [0.95, 2.95, i * 0.34], r: 0.14, c: pal.receptor });
+      }
+
+      // 3) 앞쪽 기도 (숨길, 연골 고리 3D 튜브)
+      const trYs = [1.28, 0.72, 0.16, -0.40, -0.96, -1.52, -2.08, -2.64];
+      let prevTr = null;
+      trYs.forEach((y) => {
+        const pts = addRing(-1.05, y, 0, 0.62, 0.62, 12, pal.trachea, 0.10, 0.9, true);
+        if (prevTr) {
+          for (let i = 0; i < 12; i += 3) I.push({ k: 1, p: prevTr[i], q: pts[i], w: 0.045, c: pal.trachea, a: 0.55 });
+        }
+        prevTr = pts;
+      });
+      // 기도 공기 흐름 표시 (후두덮개 열려 있을 때)
+      if (!st.closeEpiglottis) {
+        I.push({ k: 1, p: [-1.05, 1.9, 0], q: [-1.05, -2.2, 0], w: 0.045, c: pal.trachea, a: 0.45, flat: true });
+        I.push({ k: 4, p: [-1.05, 0.8, 0], q: [-1.05, 0.0, 0], c: pal.trachea });
+        I.push({ k: 4, p: [-1.05, -0.8, 0], q: [-1.05, -1.6, 0], c: pal.trachea });
+      }
+
+      // 4) 뒤쪽 식도 (음식길, 근육 튜브)
+      const esYs = [1.35, 0.75, 0.15, -0.45, -1.05, -1.65, -2.25];
+      let prevEs = null;
+      esYs.forEach((y) => {
+        const pts = addRing(0.95, y, 0, 0.54, 0.54, 12, pal.tract, 0.075, 0.78, false);
+        if (prevEs) {
+          for (let i = 0; i < 12; i += 2) I.push({ k: 1, p: prevEs[i], q: pts[i], w: 0.05, c: pal.tract, a: 0.55 });
+        }
+        prevEs = pts;
+      });
+
+      // 5) 후두덮개 (3D 판)
+      addEpiglottis(epiClose, true);
+
+      // 6) 위 입구 괄약근 (두꺼운 3D 도넛 링)
+      const sphR = 0.24 + 0.34 * sphOpen;
+      const sphRing = addRing(0.95, -2.85, 0, sphR, sphR, 12, pal.sph, 0.18, 1, true);
+      sphRing.forEach((pt, idx) => {
+        if (idx % 2 === 0) I.push({ k: 0, p: pt, r: 0.16, c: pal.sph });
+      });
+      // 식도 끝 → 괄약근 연결
+      for (let i = 0; i < 12; i += 2) {
+        I.push({ k: 1, p: prevEs[i], q: sphRing[i], w: 0.055, c: pal.tract, a: 0.6 });
+      }
+
+      // 7) 위 상단 주머니 (3D 링 확장)
+      const stLevels = [
+        { y: -3.35, cx: 1.05, rx: 0.95, rz: 0.85 },
+        { y: -3.95, cx: 1.20, rx: 1.45, rz: 1.15 },
+        { y: -4.55, cx: 1.10, rx: 1.25, rz: 0.98 }
+      ];
+      let prevSt = sphRing;
+      stLevels.forEach((lv) => {
+        const pts = addRing(lv.cx, lv.y, 0, lv.rx, lv.rz, 12, pal.tract, 0.07, 0.7, false);
+        for (let i = 0; i < 12; i += 2) I.push({ k: 1, p: prevSt[i], q: pts[i], w: 0.05, c: pal.tract, a: 0.5 });
+        prevSt = pts;
+      });
+
+      // 위 안쪽 산성 내용물
+      const acidPts = [[0.65, -4.1, 0.25], [1.45, -4.15, -0.2], [1.1, -4.3, 0.35], [1.75, -3.9, 0.15]];
+      acidPts.forEach((ap) => I.push({ k: 5, p: ap, r: 0.34, c: pal.acid }));
+      // 괄약근 닫혔을 때 역류 차단 화살표 힌트
+      if (!st.openSphincter) {
+        I.push({ k: 1, p: [0.95, -3.55, 0], q: [0.95, -3.12, 0], w: 0.05, c: pal.acid, a: 0.75 });
+      }
+
+      // 라벨 (최대 6개, 375px 모바일에서도 잘리지 않는 오프셋)
+      if (st.labels) {
+        O.push({ p: [-2.4, 3.9, 0], text: '구강', c: pal.tract, dy: -16 });
+        O.push({ p: [0.95, 2.95, 0], text: '인두 · 수용체', c: pal.receptor, dx: 36, dy: -16, lead: true });
+        O.push({ p: [-1.45, 1.85, 0], text: '후두덮개 (' + (st.closeEpiglottis ? '닫힘' : '열림') + ')', c: pal.epi, dx: -44, dy: -22, lead: true });
+        O.push({ p: [-1.55, -1.1, 0], text: '기도 (앞쪽)', c: pal.trachea, dx: -36, dy: 0, lead: true });
+        O.push({ p: [1.5, -0.7, 0], text: '식도 (뒤쪽)', c: pal.tract, dx: 36, dy: 0, lead: true });
+        O.push({ p: [1.15, -2.85, 0], text: '괄약근 (' + (st.openSphincter ? '열림' : '닫힘') + ')', c: pal.sph, dx: 34, dy: 14, lead: true });
+      }
+      return;
+    }
+
+    // ==================== 모드 1: 삼키기와 연동운동 (playback) ====================
+    const f = this.sim.f;
+
+    // 1) 음식 덩어리(bolus) 위치 계산
+    let bx = -2.8, by = 3.15;
+    if (f < 2) {
+      const t = this.sm(f / 2);
+      bx = -2.9 + 1.0 * t;
+      by = 3.15;
+    } else if (f < 3.2) {
+      const t = this.sm((f - 2) / 1.2);
+      bx = -1.9 + 2.30 * t;
+      by = 3.15 - 0.10 * t;
+    } else if (f < 4) {
+      const t = this.sm((f - 3.2) / 0.8);
+      bx = 0.40 + 0.15 * t;
+      by = 3.05 - 0.30 * t;
+    } else if (f < 6) {
+      const t = this.sm((f - 4) / 2);
+      bx = 0.55 + 0.40 * t;
+      by = 2.75 - 1.90 * t;
+    } else if (f < 8) {
+      const t = (f - 6) / 2;
+      bx = 0.95;
+      by = 0.85 - 3.10 * t;
+    } else {
+      const t = this.sm((f - 8) / 1.5);
+      bx = 0.95 + 0.20 * t;
+      by = -2.25 - 1.65 * t;
+    }
+
+    // 후두덮개 닫힘 정도 (f=3.7~4.5 닫힘, f=5.7~6.4 열림)
+    const epiClose = this.sm((f - 3.7) / 0.8) * (1 - this.sm((f - 5.7) / 0.7));
+    // 위 입구 괄약근 열림 정도 (f=8.0~8.45 열림, f=9.1~9.55 닫힘)
+    const sphOpen = this.sm((f - 8.0) / 0.45) * (1 - this.sm((f - 9.1) / 0.45));
+    // 씹기 움직임 (f < 2)
+    const chew = f < 2 ? 0.16 * Math.sin(f * Math.PI * 3.5) : 0;
+
+    // 2) 구강 및 인두 단면 벽 (혀뿌리가 앞쪽 기도 앞벽 위쪽 후두덮개 피벗으로 자연스럽게 연결)
+    const topWall = [[-4.1, 3.95, 0], [-2.5, 4.05, 0], [-0.8, 3.95, 0], [0.65, 3.65, 0], [1.45, 2.9, 0], [1.50, 1.5, 0]];
+    for (let i = 0; i < topWall.length - 1; i++) {
+      I.push({ k: 1, p: topWall[i], q: topWall[i + 1], w: 0.14, c: pal.tract, rod: true });
+    }
+    const botWall = [[-4.1, 2.45 + chew * 0.5, 0], [-2.5, 2.38 + chew * 0.3, 0], [-1.80, 2.22, 0], [-1.62, 1.40, 0]];
+    for (let i = 0; i < botWall.length - 1; i++) {
+      I.push({ k: 1, p: botWall[i], q: botWall[i + 1], w: 0.14, c: pal.tract, rod: true });
+    }
+
+    // 치아 (위·아래)
+    for (let i = 0; i < 4; i++) {
+      const tx = -3.75 + i * 0.34;
+      I.push({ k: 0, p: [tx, 3.74, 0.1], r: 0.13, c: pal.teeth });
+      I.push({ k: 0, p: [tx, 2.66 + chew, 0.1], r: 0.13, c: pal.teeth });
+    }
+
+    // 구강 뒤쪽 접촉수용체 (f=2.7~4.1에 음식 덩어리가 실제로 닿아 누름)
+    const recHot = f >= 2.7 && f < 4.1;
+    const recPts = [[0.35, 3.48, 0.1], [0.68, 3.26, 0.1], [0.92, 2.98, 0.1]];
+    recPts.forEach((rp) => I.push({ k: 0, p: rp, r: recHot ? 0.18 : 0.13, c: pal.receptor }));
+    if (recHot) {
+      O.push({ t: 'ring', p: [0.68, 3.26, 0.1], text: '삼키기 반사 신호' });
+    }
+
+    // 3) 앞쪽 기도 (숨길) 단면 + 연골 고리
+    I.push({ k: 1, p: [-1.62, 1.38, 0], q: [-1.62, -2.7, 0], w: 0.13, c: pal.trachea, rod: true });
+    I.push({ k: 1, p: [-0.46, 1.32, 0], q: [-0.46, -2.7, 0], w: 0.13, c: pal.trachea, rod: true });
+    for (let y = 1.05; y >= -2.5; y -= 0.55) {
+      I.push({ k: 1, p: [-1.58, y, -0.1], q: [-0.50, y, -0.1], w: 0.07, c: pal.trachea, a: 0.42 });
+    }
+    // 공기 흐름 (기도가 열려 있을 때)
+    if (epiClose < 0.35) {
+      I.push({ k: 1, p: [-1.04, 1.95, 0], q: [-1.04, -2.2, 0], w: 0.045, c: pal.trachea, a: 0.45 * (1 - epiClose * 2.5), flat: true });
+      I.push({ k: 4, p: [-1.04, 0.6, 0], q: [-1.04, -0.1, 0], c: pal.trachea, a: 1 - epiClose * 2.5 });
+      I.push({ k: 4, p: [-1.04, -1.0, 0], q: [-1.04, -1.7, 0], c: pal.trachea, a: 1 - epiClose * 2.5 });
+    }
+
+    // 4) 뒤쪽 식도 단면 (연동운동 파동 반영!)
+    const esSegs = 18;
+    const esTop = 1.50, esBot = -2.58;
+    const periActive = f >= 5.6 && f <= 8.5;
+    let pL = null, pR = null;
+    for (let i = 0; i <= esSegs; i++) {
+      const y = esTop + (esBot - esTop) * (i / esSegs);
+      let halfW = 0.54;
+      let segC = pal.tract;
+      if (periActive) {
+        const dyAbove = y - (by + 0.72); // 음식 뒤쪽(위쪽) 수축 구역
+        const dyBelow = y - (by - 0.55); // 음식 앞쪽(아래쪽) 이완 구역
+        const pinch = Math.exp(-(dyAbove * dyAbove) / 0.24);
+        const relax = Math.exp(-(dyBelow * dyBelow) / 0.28);
+        halfW = 0.54 - 0.30 * pinch + 0.14 * relax;
+        if (pinch > 0.45) segC = pal.contract;
+      }
+      const curL = [0.95 - halfW, y, 0];
+      const curR = [0.95 + halfW, y, 0];
+      if (pL) {
+        I.push({ k: 1, p: pL, q: curL, w: 0.14, c: segC, rod: true });
+        I.push({ k: 1, p: pR, q: curR, w: 0.14, c: segC, rod: true });
+      }
+      pL = curL; pR = curR;
+    }
+
+    // 연동운동 수축 화살표 (4단계)
+    if (f >= 6.0 && f < 8.1) {
+      const cy = Math.min(1.25, by + 0.72);
+      I.push({ k: 1, p: [0.05, cy, 0], q: [0.58, cy, 0], w: 0.055, c: pal.contract });
+      I.push({ k: 4, p: [0.05, cy, 0], q: [0.58, cy, 0], c: pal.contract });
+      I.push({ k: 1, p: [1.85, cy, 0], q: [1.32, cy, 0], w: 0.055, c: pal.contract });
+      I.push({ k: 4, p: [1.85, cy, 0], q: [1.32, cy, 0], c: pal.contract });
+      I.push({ k: 3, p: [2.28, cy, 0], text: '수축', size: 12, c: this.textTone(pal.contract) });
+      const ry = Math.max(-2.35, by - 0.55);
+      I.push({ k: 3, p: [2.28, ry, 0], text: '이완', size: 12, c: this.textTone(pal.amylase) });
+    }
+
+    // 5) 후두덮개
+    addEpiglottis(epiClose, false);
+    if (f >= 4.2 && f < 5.8) {
+      O.push({ t: 'ring', p: [-1.05, 1.48, 0.1], text: '기도 차단' });
+    }
+
+    // 6) 위 입구 괄약근
+    const gap = 0.15 + 0.46 * sphOpen;
+    I.push({ k: 0, p: [0.95 - gap - 0.16, -2.85, 0.08], r: 0.25, c: pal.sph });
+    I.push({ k: 0, p: [0.95 + gap + 0.16, -2.85, 0.08], r: 0.25, c: pal.sph });
+    I.push({ k: 1, p: [0.95 - gap - 0.36, -2.85, 0], q: [0.95 - gap, -2.85, 0], w: 0.22, c: pal.sph, rod: true });
+    I.push({ k: 1, p: [0.95 + gap, -2.85, 0], q: [0.95 + gap + 0.36, -2.85, 0], w: 0.22, c: pal.sph, rod: true });
+
+    // 7) 위(주머니 단면) + 산성 위 내용물
+    const stL = [[0.95 - gap - 0.2, -3.02, 0], [0.05, -3.45, 0], [-0.25, -4.15, 0], [0.25, -4.75, 0], [1.45, -4.85, 0]];
+    const stR = [[0.95 + gap + 0.2, -3.02, 0], [1.95, -3.35, 0], [2.45, -4.05, 0], [2.15, -4.68, 0], [1.45, -4.85, 0]];
+    for (let i = 0; i < stL.length - 1; i++) I.push({ k: 1, p: stL[i], q: stL[i + 1], w: 0.14, c: pal.tract, rod: true });
+    for (let i = 0; i < stR.length - 1; i++) I.push({ k: 1, p: stR[i], q: stR[i + 1], w: 0.14, c: pal.tract, rod: true });
+    const acidDots = [[0.45, -4.35, -0.05], [1.05, -4.45, -0.05], [1.65, -4.28, -0.05], [0.75, -4.02, -0.05], [1.48, -3.95, -0.05]];
+    acidDots.forEach((ap) => I.push({ k: 5, p: ap, r: 0.28, c: pal.acid }));
+    I.push({ k: 3, p: [1.1, -4.55, 0.1], text: '위 (산성 위액)', size: 12, c: pal.ink });
+
+    // 8) 음식 덩어리 (1단계에서는 씹혀 뭉쳐지고, 이후 덩어리로 이동)
+    if (f < 1.0) {
+      const sp = 1 - this.sm(f);
+      const pieces = [
+        [bx - 0.35 * sp, by + 0.12 * sp, 0.15],
+        [bx + 0.28 * sp, by + 0.16 * sp, 0.15],
+        [bx - 0.15 * sp, by - 0.18 * sp, 0.15],
+        [bx + 0.22 * sp, by - 0.14 * sp, 0.15],
+        [bx, by, 0.18]
+      ];
+      pieces.forEach((pc) => I.push({ k: 0, p: pc, r: 0.22, c: pal.bolus }));
+    } else {
+      I.push({ k: 0, p: [bx, by, 0.15], r: 0.40, c: pal.bolus });
+      I.push({ k: 0, p: [bx - 0.14, by + 0.12, 0.22], r: 0.15, c: pal.bolus });
+      I.push({ k: 0, p: [bx + 0.15, by - 0.10, 0.22], r: 0.14, c: pal.bolus });
+    }
+
+    // 9) 왼쪽 아래 보조 확대 박스: 침아밀레이스(녹말→엿당) & 라이소자임(세균 세포벽 분해)
+    if (st.enzymes) {
+      const ea = f < 2.3 ? 1.0 : 0.42;
+      const fx0 = -5.95, fx1 = -2.15, fy0 = -2.25, fy1 = 1.45;
+      // 박스 테두리
+      I.push({ k: 1, p: [fx0, fy1, -0.2], q: [fx1, fy1, -0.2], w: 0.04, c: pal.frame, a: ea, flat: true });
+      I.push({ k: 1, p: [fx1, fy1, -0.2], q: [fx1, fy0, -0.2], w: 0.04, c: pal.frame, a: ea, flat: true });
+      I.push({ k: 1, p: [fx1, fy0, -0.2], q: [fx0, fy0, -0.2], w: 0.04, c: pal.frame, a: ea, flat: true });
+      I.push({ k: 1, p: [fx0, fy0, -0.2], q: [fx0, fy1, -0.2], w: 0.04, c: pal.frame, a: ea, flat: true });
+      I.push({ k: 3, p: [(fx0 + fx1) / 2, fy1 - 0.34, 0], text: '입 속 침 효소 작용', size: 12, c: pal.ink, a: ea });
+
+      // (a) 녹말(포도당 6개 사슬) -> 침아밀레이스가 2개씩 엿당으로 절단
+      const cut = this.sm((f - 0.5) / 1.1);
+      const gXs = [];
+      for (let i = 0; i < 6; i++) {
+        const pairIdx = Math.floor(i / 2);
+        const gapX = (pairIdx - 1) * 0.42 * cut;
+        const gx = -5.15 + i * 0.44 + gapX;
+        const gy = 0.42 + (pairIdx === 1 ? 0.06 * cut : -0.05 * cut);
+        gXs.push([gx, gy, 0.05]);
+      }
+      for (let i = 0; i < 5; i++) {
+        const isCutSite = (i === 1 || i === 3);
+        const bondA = isCutSite ? ea * (1 - cut) : ea;
+        if (bondA > 0.03) I.push({ k: 1, p: gXs[i], q: gXs[i + 1], w: 0.075, c: pal.bolus, a: bondA });
+      }
+      gXs.forEach((gp) => I.push({ k: 0, p: gp, r: 0.16, c: pal.bolus, a: ea }));
+      // 침아밀레이스 효소 덩어리
+      const amX = -4.6 + 1.1 * cut;
+      I.push({ k: 5, p: [amX, 0.58, 0.15], r: 0.36, c: pal.amylase, focus: f < 2.0, a: ea });
+      I.push({ k: 3, p: [(fx0 + fx1) / 2, -0.14, 0], text: cut > 0.5 ? '침아밀레이스: 엿당(2개) 생성' : '침아밀레이스: 녹말 가수분해', size: 11, c: this.textTone(pal.amylase), a: ea });
+
+      // (b) 라이소자임: 세균 세포벽 분해
+      const lyse = this.sm((f - 0.6) / 1.2);
+      const bx0 = -4.15, by0 = -1.22;
+      const wallPts = [
+        [bx0 - 0.55 - 0.35 * lyse, by0 + 0.18 + 0.22 * lyse, 0.05],
+        [bx0 - 0.15, by0 + 0.28 + 0.25 * lyse, 0.05],
+        [bx0 + 0.35 + 0.28 * lyse, by0 + 0.18 + 0.18 * lyse, 0.05],
+        [bx0 + 0.45 + 0.32 * lyse, by0 - 0.18 - 0.20 * lyse, 0.05],
+        [bx0 - 0.05, by0 - 0.28 - 0.22 * lyse, 0.05],
+        [bx0 - 0.55 - 0.28 * lyse, by0 - 0.18 - 0.18 * lyse, 0.05]
+      ];
+      for (let i = 0; i < wallPts.length; i++) {
+        const nxt = wallPts[(i + 1) % wallPts.length];
+        if (lyse < 0.75) I.push({ k: 1, p: wallPts[i], q: nxt, w: 0.065, c: pal.bacteria, a: ea * (1 - lyse * 0.9) });
+        I.push({ k: 0, p: wallPts[i], r: 0.09, c: pal.bacteria, a: ea * (1 - lyse * 0.45) });
+      }
+      I.push({ k: 5, p: [bx0 - 0.65 + 0.55 * lyse, by0 + 0.04, 0.15], r: 0.33, c: pal.lysozyme, focus: f < 2.0, a: ea });
+      I.push({ k: 3, p: [(fx0 + fx1) / 2, -1.92, 0], text: lyse > 0.5 ? '라이소자임: 세균 세포벽 분해' : '라이소자임: 세균 공격', size: 11, c: this.textTone(pal.lysozyme), a: ea });
+    }
+
+    // 10) 이름표 (최대 6개, 겹치지 않고 375px에서도 잘리지 않는 고정 오프셋)
+    if (st.labels) {
+      O.push({ p: [-2.8, 4.05, 0], text: '구강 · 치아', c: pal.tract, dy: -18 });
+      O.push({ p: [0.68, 3.26, 0], text: '접촉수용체', c: pal.receptor, dx: 42, dy: -18, lead: true });
+      O.push({ p: [-1.45, 1.80, 0], text: '후두덮개', c: pal.epi, dx: -44, dy: -22, lead: true });
+      O.push({ p: [-1.04, -2.55, 0], text: '기도 (숨길)', c: pal.trachea, dy: 20 });
+      O.push({ p: [1.50, -0.45, 0], text: '식도 (음식길)', c: pal.tract, dx: 46, dy: 0, lead: true });
+      O.push({ p: [1.35, -2.85, 0], text: '위 입구 괄약근', c: pal.sph, dx: 46, dy: 0, lead: true });
+    }
+  }
+
+  // 주제 전용 상태(보기 옵션 키 등). 공통 상태에 합쳐져요.
+  extraState() {
+    return { labels: true, enzymes: true, closeEpiglottis: false, openSphincter: false };
+  }
+
+  // 주제 전용 마크업 값. renderVals() 결과에 합쳐져요.
+  extraVals(st) {
+    const pal = this.pal(), f = st.f;
+    const epiClose = this.sm((f - 3.7) / 0.8) * (1 - this.sm((f - 5.7) / 0.7));
+    const sphOpen = this.sm((f - 8.0) / 0.45) * (1 - this.sm((f - 9.1) / 0.45));
+    const epiClosedNow = epiClose >= 0.5;
+    const sphOpenNow = sphOpen >= 0.5;
+
+    let zone = '구강', zoneC = pal.bolus;
+    if (f >= 2.7 && f < 5.2) { zone = '인두'; zoneC = pal.receptor; }
+    else if (f >= 5.2 && f < 8.7) { zone = '식도'; zoneC = pal.amylase; }
+    else if (f >= 8.7) { zone = '위'; zoneC = pal.sph; }
+
+    let events;
+    if (f < 2.0) {
+      events = [
+        { c: pal.bolus, text: '치아가 음식을 잘게 씹고 침과 섞어 음식 덩어리를 만들어요.' },
+        { c: pal.amylase, text: '침아밀레이스가 녹말을 엿당으로 자르고, 라이소자임이 세균 세포벽을 분해해요.' }
+      ];
+    } else if (f < 2.7) {
+      events = [
+        { c: pal.bolus, text: '씹고 적셔진 음식 덩어리가 혀의 움직임으로 구강 뒤쪽으로 이동해요.' },
+        { c: pal.receptor, text: '곧 구강 뒤쪽 접촉수용체에 닿아 삼키기 반사를 일으켜요.' }
+      ];
+    } else if (f < 4.0) {
+      events = [
+        { c: pal.receptor, text: '음식 덩어리가 구강 뒤쪽 접촉수용체를 눌러 압력을 전달해요.' },
+        { c: pal.epi, text: '접촉수용체 자극으로 삼키기 반사가 시작돼요.' }
+      ];
+    } else if (f < 6.0) {
+      events = [
+        { c: pal.epi, text: '후두덮개가 앞쪽에서 뒤쪽으로 젖혀지며 기도(숨길) 입구를 덮어요(교과서 보충).' },
+        { c: pal.tract, text: '음식 덩어리가 후두덮개 위를 지나 뒤쪽 식도로 넘어가요(교과서 보충).' }
+      ];
+    } else if (f < 8.0) {
+      events = [
+        { c: pal.contract, text: '식도 벽의 연동운동으로 음식 뒤쪽은 수축하고 앞쪽은 이완해요(교과서 보충).' },
+        { c: pal.tract, text: '음식 덩어리가 식도를 따라 위 입구까지 한 방향으로 내려가요.' }
+      ];
+    } else if (f < 9.35) {
+      events = [
+        { c: pal.sph, text: '위 입구 괄약근이 열리며 음식 덩어리가 위로 들어가요.' },
+        { c: pal.acid, text: '위에 들어온 음식은 곧 산성 위액과 섞여 소화를 이어가요.' }
+      ];
+    } else {
+      events = [
+        { c: pal.sph, text: '음식이 통과한 뒤 위 입구 괄약근이 다시 닫혀요.' },
+        { c: pal.acid, text: '괄약근이 닫혀 산성 위 내용물이 식도로 역류하지 않도록 막아 줘요.' }
+      ];
+    }
+
+    return {
+      legend: {
+        bolus: pal.bolus, amylase: pal.amylase, lysozyme: pal.lysozyme,
+        bacteria: pal.bacteria, epi: pal.epi, sph: pal.sph,
+        trachea: pal.trachea, tract: pal.tract, receptor: pal.receptor, acid: pal.acid
+      },
+      status: {
+        zone: zone, zoneC: this.textTone(zoneC),
+        epi: epiClosedNow ? '닫힘' : '열림', epiC: this.textTone(epiClosedNow ? pal.epi : pal.trachea),
+        sph: sphOpenNow ? '열림' : '닫힘', sphC: this.textTone(sphOpenNow ? pal.sph : pal.tract)
+      },
+      anat: {
+        epi: st.closeEpiglottis ? '닫힘' : '열림',
+        epiC: this.textTone(st.closeEpiglottis ? pal.epi : pal.trachea),
+        sph: st.openSphincter ? '열림' : '닫힘',
+        sphC: this.textTone(st.openSphincter ? pal.sph : pal.tract)
+      },
+      events: events
+    };
+  }
+
+  // ================= 공통 셸: 아래는 주제와 무관해요. 고치지 않아요 =================
+  constructor(...args) {
+    super(...args);
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    let narrow = false;
+    try { narrow = window.matchMedia('(max-width: 1023.98px)').matches; } catch (e) {}
+    let saved = null;
+    try { saved = window.localStorage.getItem('od-theme'); } catch (e) {}
+    const PANEL_W = { left: { min: 220, max: 480 }, right: { min: 280, max: 720 } };
+    let widths = {};
+    try { widths = JSON.parse(window.localStorage.getItem('interactive-panel-w')) || {}; } catch (e) {}
+    const okW = (side) => { const v = widths[side]; return typeof v === 'number' && v >= PANEL_W[side].min && v <= PANEL_W[side].max ? v : null; };
+    this.T = this.topic();
+    this.state = Object.assign({
+      mode: this.T.MODES[0].key, f: 0, playing: false, speed: 1, step: -1, spin: !reduce,
+      theme: (saved === 'light' || saved === 'dark') ? saved : (this.systemDark() ? 'dark' : 'light'),
+      // leftOpen/rightOpen: docked panels on wide screens; drawer: the one open drawer on narrow screens
+      leftOpen: true, rightOpen: true, drawer: null, narrow: narrow,
+      // leftW/rightW: user-set docked widths in px (null = default); resizing: a handle is being dragged
+      leftW: okW('left'), rightW: okW('right'), resizing: false
+    }, this.extraState());
+    this.reduceMotion = reduce;
+    this.K = {
+      PANEL_W: PANEL_W, PANEL_W_KEY: 'interactive-panel-w', PANEL_DEFAULT: { left: 320, right: 400 },
+      THEMES: {
+        light: { bg: '#ffffff', surface: '#f7f8fa', ink: '#111111', ink2: '#6b7280', line: '#d9dee7', accent: '#1677ff', accentInk: '#1b64da', btnBg: '#1b64da', onBtn: '#ffffff', warn: '#b54708', prof: '#6941c6', supp: '#067647', danger: '#d92d20', scroll: '#c9d0db', scrollHover: '#9aa3b2' },
+        dark: { bg: '#17171c', surface: '#212128', ink: '#f2f4f6', ink2: '#a3abb8', line: '#34353d', accent: '#3182f6', accentInk: '#6ea4ff', btnBg: '#1b64da', onBtn: '#ffffff', warn: '#f5a15c', prof: '#b69cff', supp: '#5fd39a', danger: '#ff6b61', scroll: '#3f414b', scrollHover: '#5b5e6a' }
+      }
+    };
+    this.cam = Object.assign({}, this.modeDef().cam);
+    this.sim = { f: 0, cx: 0 };
+    this.pointer = { x: -1, y: -1, inside: false, drag: false, lx: 0, ly: 0 };
+    this.colorCache = {};
+    this._tick = (t) => this.tick(t);
+    this._canvasRef = (el) => this.attachCanvas(el);
+    this.handles = {};
+    this._handleRefL = (el) => this.attachHandle('left', el);
+    this._handleRefR = (el) => this.attachHandle('right', el);
+  }
+
+  componentWillUnmount() {
+    this.attachCanvas(null);
+    this.attachHandle('left', null);
+    this.attachHandle('right', null);
+  }
+
+  modeDef(key) {
+    const k = key || this.state.mode;
+    return this.T.MODES.find((m) => m.key === k) || this.T.MODES[0];
+  }
+  systemDark() {
+    try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
+  }
+  isNarrow() {
+    try { return window.matchMedia('(max-width: 1023.98px)').matches; } catch (e) { return false; }
+  }
+  syncBreakpoint() { this.setState({ narrow: this.isNarrow(), drawer: null }); }
+  // In drawer mode only one panel is open at a time.
+  togglePanel(side) {
+    const st = this.state;
+    if (st.narrow) this.setState({ drawer: st.drawer === side ? null : side });
+    else if (side === 'left') this.setState({ leftOpen: !st.leftOpen });
+    else this.setState({ rightOpen: !st.rightOpen });
+  }
+  // Docked panel width: the canvas column always keeps at least 400px.
+  panelMax(side) {
+    const lim = this.K.PANEL_W[side], other = side === 'left' ? 'right' : 'left', st = this.state;
+    const h = this.handles[other];
+    const otherOpen = other === 'left' ? st.leftOpen : st.rightOpen;
+    const otherW = !otherOpen ? 0 : h ? h.el.parentElement.getBoundingClientRect().width
+      : (st[other + 'W'] || this.K.PANEL_DEFAULT[other]);
+    return Math.max(lim.min, Math.min(lim.max, (window.innerWidth || 1440) - otherW - 400));
+  }
+  setPanelWidth(side, px, save) {
+    const v = Math.round(Math.min(Math.max(px, this.K.PANEL_W[side].min), this.panelMax(side)));
+    this.setState({ [side + 'W']: v });
+    if (save) this.savePanelWidths(side, v);
+  }
+  resetPanelWidth(side) {
+    this.setState({ [side + 'W']: null });
+    this.savePanelWidths(side, null);
+  }
+  savePanelWidths(side, v) {
+    try {
+      const key = this.K.PANEL_W_KEY;
+      let w = {};
+      try { w = JSON.parse(window.localStorage.getItem(key)) || {}; } catch (e) {}
+      if (v == null) delete w[side]; else w[side] = v;
+      window.localStorage.setItem(key, JSON.stringify(w));
+    } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ }
+  }
+  // Re-fit user widths when the window shrinks (not saved).
+  refitPanels() {
+    ['left', 'right'].forEach((side) => {
+      const w = this.state[side + 'W'];
+      if (w != null && w > this.panelMax(side)) this.setPanelWidth(side, w, false);
+    });
+  }
+  attachHandle(side, el) {
+    const old = this.handles[side];
+    if (old && old.el === el) return;
+    if (old) {
+      Object.keys(old.on).forEach((ev) => old.el.removeEventListener(ev, old.on[ev]));
+      delete this.handles[side];
+      if (!Object.keys(this.handles).length) window.removeEventListener('resize', this._refit);
+    }
+    if (!el) return;
+    const dir = side === 'left' ? 1 : -1;
+    const width = () => el.parentElement.getBoundingClientRect().width;
+    let drag = null;
+    const on = {
+      pointerdown: (e) => {
+        if (this.state.narrow || e.button !== 0) return;
+        e.preventDefault();
+        drag = { x: e.clientX, w: width() };
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        this.setState({ resizing: true });
+      },
+      pointermove: (e) => { if (drag) this.setPanelWidth(side, drag.w + dir * (e.clientX - drag.x), false); },
+      pointerup: () => {
+        if (!drag) return;
+        drag = null;
+        this.setState({ resizing: false });
+        this.setPanelWidth(side, width(), true);
+      },
+      dblclick: () => this.resetPanelWidth(side),
+      keydown: (e) => {
+        const step = e.shiftKey ? 64 : 16;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault(); e.stopPropagation();
+          this.setPanelWidth(side, width() + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+        } else if (e.key === 'Home') { e.preventDefault(); e.stopPropagation(); this.resetPanelWidth(side); }
+      }
+    };
+    on.pointercancel = on.pointerup;
+    Object.keys(on).forEach((ev) => el.addEventListener(ev, on[ev]));
+    if (!Object.keys(this.handles).length) {
+      this._refit = this._refit || (() => this.refitPanels());
+      window.addEventListener('resize', this._refit);
+    }
+    this.handles[side] = { el: el, on: on };
+  }
+  textTone(hex) { return this.state.theme === 'light' ? this.mix(hex, '#000000', 0.4) : hex; }
+  pal() { return this.T.PAL[this.state.theme] || this.T.PAL.dark; }
+  setTheme(t) {
+    this.setState({ theme: t });
+    try {
+      if ((t === 'dark') === this.systemDark()) window.localStorage.removeItem('od-theme');
+      else window.localStorage.setItem('od-theme', t);
+    } catch (e) {}
+  }
+
+  attachCanvas(el) {
+    if (this.canvas === el) return;
+    if (this.canvas) {
+      const c = this.canvas;
+      c.removeEventListener('pointerdown', this._pd);
+      c.removeEventListener('pointermove', this._pm);
+      c.removeEventListener('pointerup', this._pu);
+      c.removeEventListener('pointercancel', this._pu);
+      c.removeEventListener('pointerleave', this._pl);
+      cancelAnimationFrame(this.raf);
+      try { this._mq.removeEventListener('change', this._mqH); } catch (err) {}
+    }
+    this.canvas = el || null;
+    if (!el) return;
+    this.ctx = el.getContext('2d');
+    const p = this.pointer;
+    this._pd = (e) => {
+      if (!this.modeDef().rotatable) return;
+      p.drag = true; p.lx = e.clientX; p.ly = e.clientY;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      el.style.cursor = 'grabbing';
+    };
+    this._pm = (e) => {
+      const r = el.getBoundingClientRect();
+      p.x = e.clientX - r.left; p.y = e.clientY - r.top; p.inside = true;
+      if (p.drag && this.modeDef().rotatable) {
+        this.cam.yaw += (e.clientX - p.lx) * 0.008;
+        this.cam.pitch = Math.max(-1.45, Math.min(1.45, this.cam.pitch + (e.clientY - p.ly) * 0.008));
+        p.lx = e.clientX; p.ly = e.clientY;
+      }
+    };
+    this._pu = () => { p.drag = false; el.style.cursor = ''; };
+    this._pl = () => { p.inside = false; };
+    el.addEventListener('pointerdown', this._pd);
+    el.addEventListener('pointermove', this._pm);
+    el.addEventListener('pointerup', this._pu);
+    el.addEventListener('pointercancel', this._pu);
+    el.addEventListener('pointerleave', this._pl);
+    try {
+      this._mq = window.matchMedia('(max-width: 1023.98px)');
+      this._mqH = () => this.syncBreakpoint();
+      this._mq.addEventListener('change', this._mqH);
+    } catch (err) {}
+    this.last = 0;
+    this.raf = requestAnimationFrame(this._tick);
+  }
+
+  tick(t) {
+    if (!this.canvas) return;
+    const dt = this.last ? Math.min(0.05, (t - this.last) / 1000) : 0;
+    this.last = t;
+    const st = this.state, m = this.modeDef(), pb = m.playback;
+    if (m.autoSpin && st.spin && !this.pointer.drag) this.cam.yaw += dt * 0.3;
+    if (pb && st.playing) {
+      this.sim.f = Math.min(pb.fmax, this.sim.f + dt * pb.rate * st.speed);
+      if (this.sim.f >= pb.fmax) this.setState({ playing: false, f: this.sim.f });
+      else if (t - (this.lastPush || 0) > 120) { this.lastPush = t; this.setState({ f: this.sim.f }); }
+    }
+    // a broken scene keeps the page alive but is reported once for the browser check
+    try { this.draw(dt, t); } catch (err) { if (!this.drawErr) { this.drawErr = true; console.error(err); } }
+    this.raf = requestAnimationFrame(this._tick);
+  }
+
+  // ---------- math helpers (장면에서 써도 돼요) ----------
+  lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  sm(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  rgb(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  mix(hex, to, amt) {
+    const a = this.rgb(hex), b = this.rgb(to);
+    return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * amt) + ',' + Math.round(a[1] + (b[1] - a[1]) * amt) + ',' + Math.round(a[2] + (b[2] - a[2]) * amt) + ')';
+  }
+  rgba(hex, al) { const a = this.rgb(hex); return 'rgba(' + a[0] + ',' + a[1] + ',' + a[2] + ',' + al + ')'; }
+  shades(hex) {
+    let s = this.colorCache[hex];
+    if (!s) { s = { hi: this.mix(hex, '#FFFFFF', 0.55), mid: hex, lo: this.mix(hex, '#000000', 0.55) }; this.colorCache[hex] = s; }
+    return s;
+  }
+  proj(p, V) {
+    const x = p[0] - V.cx, y = p[1], z = p[2];
+    const x1 = x * V.cy + z * V.sy, z1 = -x * V.sy + z * V.cy;
+    const y2 = y * V.cp - z1 * V.sp, z2 = y * V.sp + z1 * V.cp;
+    const s = V.F / Math.max(2, V.D - z2);
+    return [V.ox + x1 * s, V.oy - y2 * s, z2, s];
+  }
+
+  // ---------- drawing ----------
+  draw(dt, now) {
+    const el = this.canvas, ctx = this.ctx, st = this.state, m = this.modeDef();
+    const dpr = window.devicePixelRatio || 1;
+    const W = el.clientWidth, H = el.clientHeight;
+    if (!W || !H) return;
+    if (el.width !== Math.round(W * dpr) || el.height !== Math.round(H * dpr)) { el.width = Math.round(W * dpr); el.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const pal = this.pal();
+    ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+
+    const I = [], O = [];
+    this.buildScene(st.mode, I, O);
+    const scale = Math.min(W / m.fit[0], H / m.fit[1]), D = m.D, z = this.cam.zoom;
+    const V = {
+      cx: this.sim.cx, cy: Math.cos(this.cam.yaw), sy: Math.sin(this.cam.yaw), cp: Math.cos(this.cam.pitch), sp: Math.sin(this.cam.pitch),
+      F: scale * z * D, D: D, ox: W / 2, oy: H / 2 - (m.playback ? 20 : 0)
+    };
+    let zmin = Infinity, zmax = -Infinity;
+    for (const it of I) {
+      it.A = this.proj(it.p, V);
+      if (it.q) { it.B = this.proj(it.q, V); it.z = (it.A[2] + it.B[2]) / 2; } else it.z = it.A[2];
+      if (it.z < zmin) zmin = it.z;
+      if (it.z > zmax) zmax = it.z;
+    }
+    I.sort((a, b) => a.z - b.z);
+    // depth fog; a flat scene (all items at one depth) is drawn without it
+    const span = zmax - zmin;
+    for (const it of I) {
+      const fog = span < 0.01 ? 1 : 0.42 + 0.58 * ((it.z - zmin) / span);
+      ctx.globalAlpha = Math.max(0, (it.a == null ? 1 : it.a) * fog);
+      if (ctx.globalAlpha < 0.01) continue;
+      const x = it.A[0], y = it.A[1], s = it.A[3];
+      if (it.k === 0) {
+        const R = it.r * s;
+        if (R < 0.4) continue;
+        if (it.flat) { ctx.fillStyle = it.c; ctx.beginPath(); ctx.arc(x, y, Math.max(1.3, R), 0, 6.2832); ctx.fill(); }
+        else {
+          const sh = this.shades(it.c);
+          const g = ctx.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R);
+          g.addColorStop(0, sh.hi); g.addColorStop(0.5, sh.mid); g.addColorStop(1, sh.lo);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.2832); ctx.fill();
+        }
+      } else if (it.k === 1) {
+        const lw = Math.max(1, it.w * (s + it.B[3]) / 2);
+        ctx.lineCap = it.flat ? 'butt' : 'round';
+        if (it.rod) {
+          ctx.strokeStyle = this.shades(it.c).lo; ctx.lineWidth = lw + 2;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(it.B[0], it.B[1]); ctx.stroke();
+        }
+        ctx.strokeStyle = it.c; ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(it.B[0], it.B[1]); ctx.stroke();
+      } else if (it.k === 3) {
+        const fs = Math.max(8, Math.min(14, it.size * s / (scale * z) * 1.05));
+        ctx.font = '700 ' + fs + 'px "Pretendard", system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = it.c; ctx.fillText(it.text, x, y + 0.5);
+      } else if (it.k === 4) {
+        const ang = Math.atan2(it.B[1] - y, it.B[0] - x), mx = (x + it.B[0]) / 2, my = (y + it.B[1]) / 2, r = 6;
+        ctx.fillStyle = it.c; ctx.beginPath();
+        ctx.moveTo(mx + Math.cos(ang) * r, my + Math.sin(ang) * r);
+        ctx.lineTo(mx + Math.cos(ang + 2.5) * r, my + Math.sin(ang + 2.5) * r);
+        ctx.lineTo(mx + Math.cos(ang - 2.5) * r, my + Math.sin(ang - 2.5) * r);
+        ctx.closePath(); ctx.fill();
+      } else if (it.k === 5) {
+        // lit translucent sphere, highlight up-left like the solid spheres
+        const R = it.r * s, ba = pal.blobAlpha == null ? 0.3 : pal.blobAlpha;
+        const g = ctx.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R);
+        g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(0.3, this.rgba(it.c, Math.min(1, ba + 0.15))); g.addColorStop(1, this.rgba(it.c, 0.18));
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.2832); ctx.fill();
+        ctx.strokeStyle = it.c; ctx.lineWidth = it.focus ? 3 : 1.5; ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (const o of O) this.drawOverlay(o, V, now);
+  }
+
+  drawOverlay(o, V, now) {
+    const ctx = this.ctx, A = this.proj(o.p, V), pal = this.pal();
+    if (o.t === 'ring') {
+      const r = Math.max(6, 0.32 * A[3]) * (1 + (this.reduceMotion ? 0 : 0.15 * Math.sin((now || 0) / 160)));
+      ctx.globalAlpha = 1; ctx.strokeStyle = pal.ring; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(A[0], A[1], r, 0, 6.2832); ctx.stroke();
+      ctx.font = '600 11px "Pretendard", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = pal.ring; ctx.fillText(o.text, A[0], A[1] + r + 10);
+      return;
+    }
+    const size = o.size || 12, x = A[0] + (o.dx || 0), y = A[1] + (o.dy || 0);
+    ctx.font = '600 ' + size + 'px "Pretendard", system-ui, sans-serif';
+    const tw = ctx.measureText(o.text).width, w = tw + 14, h = size + 10;
+    ctx.globalAlpha = o.a == null ? 1 : o.a;
+    if (o.lead) {
+      ctx.strokeStyle = this.rgba(o.c, 0.6); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(x, y); ctx.stroke();
+    }
+    ctx.fillStyle = pal.labelBg;
+    ctx.strokeStyle = this.rgba(o.c, 0.55); ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 6); else ctx.rect(x - w / 2, y - h / 2, w, h);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = pal.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(o.text, x, y + 0.5);
+    ctx.globalAlpha = 1;
+  }
+
+  setMode(mode) {
+    this.cam = Object.assign({}, this.modeDef(mode).cam);
+    this.sim.f = 0;
+    this.pointer.drag = false;
+    this.setState({ mode: mode, f: 0, playing: false, step: -1 });
+  }
+
+  pickStep(i) {
+    const s = (this.T.STEPS || [])[i];
+    if (!s) return;
+    if (s.mode !== this.state.mode) this.setMode(s.mode);
+    if (s.f != null) this.sim.f = s.f;
+    this.setState({ f: this.sim.f, playing: false, step: i });
+    this.revealStepDetail();
+  }
+
+  // Scroll the left panel so the step text under the list shows, keeping the pressed button in view.
+  revealStepDetail() {
+    if (typeof document === 'undefined') return;
+    requestAnimationFrame(() => {
+      const box = document.querySelector('.panel-left .panel-inner'), d = box && box.querySelector('.detail');
+      if (!d) return;
+      const pad = 16, b = box.getBoundingClientRect();
+      let dy = d.getBoundingClientRect().bottom + pad - b.bottom;
+      const btn = d.parentElement.querySelector('.steps [aria-pressed="true"]');
+      if (btn) dy = Math.min(dy, btn.getBoundingClientRect().top - pad - b.top);
+      if (dy <= 0) return;
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      box.scrollTo({ top: box.scrollTop + dy, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+
+  renderVals() {
+    const st = this.state, T = this.T, m = this.modeDef(), pb = m.playback;
+    const tg = T.TOGGLES ? (Array.isArray(T.TOGGLES) ? T.TOGGLES : (T.TOGGLES[st.mode] || [])) : [];
+    const togDefs = tg.concat(m.autoSpin ? [['spin', '자동 회전']] : []);
+    const toggles = togDefs.map((d) => ({
+      label: d[1], pressed: st[d[0]] ? 'true' : 'false',
+      toggle: () => { const o = {}; o[d[0]] = !st[d[0]]; this.setState(o); }
+    }));
+    const STEPS = T.STEPS || [];
+    const steps = STEPS.map((s, i) => ({ s: s, i: i })).filter((x) => x.s.mode === st.mode).map((x, k) => ({
+      num: k + 1, title: x.s.title, who: x.s.who, c: x.s.c, pressed: st.step === x.i ? 'true' : 'false',
+      pick: () => this.pickStep(x.i)
+    }));
+    const speeds = [0.5, 1, 2].map((v) => ({
+      label: v + '×', pressed: st.speed === v ? 'true' : 'false',
+      pick: () => this.setState({ speed: v })
+    }));
+    const is = {};
+    T.MODES.forEach((d) => { is[d.key] = d.key === st.mode; });
+    const f = st.f;
+    const isDark = st.theme === 'dark';
+    const leftOn = st.narrow ? st.drawer === 'left' : st.leftOpen, rightOn = st.narrow ? st.drawer === 'right' : st.rightOpen;
+    return Object.assign({
+      th: this.K.THEMES[st.theme], isDark: isDark, isLight: !isDark,
+      themeLabel: isDark ? '라이트 모드로 전환' : '다크 모드로 전환',
+      toggleTheme: () => this.setTheme(isDark ? 'light' : 'dark'),
+      canvasRef: this._canvasRef, canvasCls: m.rotatable ? '' : 'is-fixed',
+      hasModes: T.MODES.length > 1, is: is,
+      modes: T.MODES.map((d) => ({ label: d.label, pressed: d.key === st.mode ? 'true' : 'false', pick: () => { if (d.key !== this.state.mode) this.setMode(d.key); } })),
+      leftCls: leftOn ? 'is-open' : '', rightCls: rightOn ? 'is-open' : '',
+      leftExpanded: leftOn ? 'true' : 'false', rightExpanded: rightOn ? 'true' : 'false',
+      scrimCls: (st.narrow && st.drawer) ? 'is-on' : '',
+      toggleLeft: () => this.togglePanel('left'),
+      toggleRight: () => this.togglePanel('right'),
+      closePanels: () => this.setState({ drawer: null }),
+      layoutStyle: ((st.leftW ? '--pl-user: ' + st.leftW + 'px; ' : '') + (st.rightW ? '--pr-user: ' + st.rightW + 'px;' : '')).trim(),
+      layoutCls: st.resizing ? 'is-resizing' : '',
+      leftWNow: st.leftW ? String(st.leftW) : '', rightWNow: st.rightW ? String(st.rightW) : '',
+      leftHandleRef: this._handleRefL, rightHandleRef: this._handleRefR,
+      onKey: (e) => { if (e.key === 'Escape' && this.state.narrow && this.state.drawer) this.setState({ drawer: null }); },
+      hasToggles: toggles.length > 0, toggles: toggles,
+      hasSteps: steps.length > 0, steps: steps,
+      hasStep: st.step >= 0 && st.step < STEPS.length, stepDetail: st.step >= 0 && STEPS[st.step] ? STEPS[st.step].text : '',
+      mistakes: (T.MISTAKES && T.MISTAKES[st.mode]) || [],
+      canvasLabel: m.canvasLabel(f),
+      zoomIn: () => { this.cam.zoom = Math.min(3, this.cam.zoom * 1.2); },
+      zoomOut: () => { this.cam.zoom = Math.max(0.5, this.cam.zoom / 1.2); },
+      resetView: () => { this.cam = Object.assign({}, m.cam); },
+      hasPlayback: !!pb, isPlaying: st.playing, notPlaying: !st.playing, playLabel: st.playing ? '일시정지' : '재생',
+      togglePlay: () => {
+        if (!pb) return;
+        if (!st.playing && this.sim.f >= pb.fmax) this.sim.f = 0;
+        this.setState({ playing: !st.playing, step: -1, f: this.sim.f });
+      },
+      fInt: Math.round(f * 10), fLabel: pb ? pb.label(f) : '', fMax10: pb ? Math.round(pb.fmax * 10) : 0,
+      onScrub: (e) => { const v = Number(e.target.value) / 10; this.sim.f = v; this.setState({ f: v, playing: false, step: -1 }); },
+      speeds: speeds
+    }, this.extraVals(st));
+  }
+}
+mountDC(Component);
+</script>
+</body>
+</html>
