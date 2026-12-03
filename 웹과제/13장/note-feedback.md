@@ -24,7 +24,7 @@
 - 판별 기준. 호흡표면 기체교환의 유일한 원리인 단순확산에서 확산율이 거리의 제곱에 반비례하고 표면적에 비례한다는 관계를 폐렴(폐포 내강 액체 축적 → 확산 거리 증가) 상황에 대응시킨다.
 - 근거. 호흡표면 기체교환은 단순확산이며 확산율은 거리의 제곱에 반비례한다. PDF 1쪽, 13.1.1 “호흡표면에서의 기체교환은 농도 차에 의한 단순확산에 의함 / 확산율은 거리의 제곱에 반비례, 표면적에 비례” [강의노트](../../%EA%B0%95%EC%9D%98%EB%85%B8%ED%8A%B8/13%EC%9E%A5%20%ED%98%B8%ED%9D%A1%EA%B3%84%EA%B3%BC%20%EC%88%9C%ED%99%98%EA%B3%84.pdf)
 - 근거. 수업에서도 거리 증가가 확산 속도를 늦춘다는 점을 강조한다. 13–17행 “기체 교환의 원리는 오로지 확산... 거리가 멀어질수록 확산 속도가 느려지기 때문에 최대한 얇아지고 최대한 넓어집니다.” [1119 STT](../../STT/1119%20%EC%83%9D%EB%AA%85.md)
-- 대상 노트 토픽. [1119 기도의 구조와 방어](../../%EB%B3%B5%EC%8A%B5%EB%85%B8%ED%8A%B8/1119/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1119_Respiratory_and_Circulatory_Systems.html#s0-airway)
+- 대상 노트 토픽. [1117 기체 교환은 확산](../../%EB%B3%B5%EC%8A%B5%EB%85%B8%ED%8A%B8/1117/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1117_Nervous_and_Sensory_Systems_and_Respiratory_and_Circulatory_Systems.html#s6-diffusion) · [1119 기도의 구조와 방어](../../%EB%B3%B5%EC%8A%B5%EB%85%B8%ED%8A%B8/1119/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1119_Respiratory_and_Circulatory_Systems.html#s0-airway)
 - 원문 주의점. 새로운 임상 상황(코로나 19 폐렴)으로 확산 거리 원리를 전이한 문항이다.
 
 ### q03 운동 시 CO₂ 증가에 따른 혈액 pH 변화와 산소 포화도 곡선 이동
@@ -60,7 +60,7 @@
 - 판별 기준. 적혈구 내부의 산소 운반 단백질(철 원자 포함 헤모글로빈)과 혈장에 녹아 있는 혈액응고 단백질(피브리노겐)을 구별하고, EPO 촉진·수명 후 대식세포 파괴·혈구 수 비중을 함께 점검한다.
 - 근거. 적혈구 수명·대식세포 파괴·EPO 자극과 혈소판의 피브리노겐 전환이 각각 구별되어 제시된다. PDF 4쪽, 13.2.2 “수명이 다한 적혈구들은 비장, 간, 골수에서 대식세포(macrophage)에 의해 파괴 / 산소농도가 낮아지면 신장은 적혈구생성소(erythropoietin, EPO)라는 호르몬을 생산하여 골수에서 적혈구 생산을 증가 / 혈소판은 피브리노겐을 길고 불용성인 피브린 섬유로 전환시킨다.” [강의노트](../../%EA%B0%95%EC%9D%98%EB%85%B8%ED%8A%B8/13%EC%9E%A5%20%ED%98%B8%ED%9D%A1%EA%B3%84%EA%B3%BC%20%EC%88%9C%ED%99%98%EA%B3%84.pdf)
 - 근거. 피브리노겐은 혈장 단백질로 혈액 응고에 관여한다. 375–377행 “혈장 속에는 혈장 단백질이 있고, 알부민, 글로불린, 피브리노겐... 피브리노겐은 혈액 응고할 때 중요한데.” [1119 STT](../../STT/1119%20%EC%83%9D%EB%AA%85.md)
-- 대상 노트 토픽. [1119 혈액의 조성과 기능](../../%EB%B3%B5%EC%8A%B5%EB%85%B8%ED%8A%B8/1119/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1119_Respiratory_and_Circulatory_Systems.html#s2-circuits-supp-1) · [1124 혈구의 생성과 적혈구의 일생](../../%EB%B3%B5%EC%8A%B5%EB%85%B8%ED%8A%B8/1124/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1124_Respiratory_and_Circulatory_Systems_and_Immune_System.html#s0-bloodcells)
+- 대상 노트 토픽. [1119 혈액의 조성과 기능](../../%EB%B3%B5%EC%8A%B5%EB%85%B8%ED%8A%B8/1119/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1119_Respiratory_and_Circulatory_Systems.html#s2-blood)([보충](../../%EB%B3%B5%EC%8A%B5%EB%85%B8%ED%8A%B8/1119/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1119_Respiratory_and_Circulatory_Systems.html#s2-blood-supp-1)) · [1124 혈구의 생성과 적혈구의 일생](../../%EB%B3%B5%EC%8A%B5%EB%85%B8%ED%8A%B8/1124/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1124_Respiratory_and_Circulatory_Systems_and_Immune_System.html#s0-bloodcells)
 - 원문 주의점. 부정형 발문이며 헤모글로빈 자리에 피브리노겐을 바꿔 넣은 명칭 치환 함정이다.
 
 ### q07 숨을 참을 때 우선적으로 호흡을 재촉하는 변화

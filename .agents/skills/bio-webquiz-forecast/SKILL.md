@@ -22,7 +22,7 @@ description: 생명과학 장별 웹과제 예상문제를 연습형·시험형�
 
 ### 2. 원천 모으기
 - 출제 패턴: `.agents/skills/bio-review-pack/references/webquiz-style.md`, 이전 장 `웹과제/*/questions.json`.
-- 이 장 범위는 `복습노트/*/.assets/장마감_*_<N>장.md`(있으면)와 해당 장 정리노트 MD에서 확인한다. 공지와 강의 전사의 출제 발언은 앞뒤 맥락을 읽고 대상 웹과제, 다른 평가(중간·기말 등), 평가 불명으로 판별한다. 다른 평가나 평가 불명의 발언은 웹과제 범위 확대 근거에서 제외한다. 다음 장 개념은 `references/question-blueprint.md`의 경계 주제 규칙을 따르고, 앞서 배운 개념과의 연결은 기존 장섞기 규칙을 따른다.
+- 이 장 범위는 `복습노트/*/.assets/장마감_*_<N>장.md`(있으면)와 해당 장 정리노트 MD에서 확인한다. `장마감` §1에 적힌 수업 미언급·노트 미수록 강의노트 항목도 함께 읽고, 강의노트·교과서 원천 대조 결과를 `references/question-blueprint.md`의 장마감 미수록 항목 점검에 남긴다. 공지와 강의 전사의 출제 발언은 앞뒤 맥락을 읽고 대상 웹과제, 다른 평가(중간·기말 등), 평가 불명으로 판별한다. 다른 평가나 평가 불명의 발언은 웹과제 범위 확대 근거에서 제외한다. 다음 장 개념은 `references/question-blueprint.md`의 경계 주제 규칙을 따르고, 앞서 배운 개념과의 연결은 기존 장섞기 규칙을 따른다.
 - 기출 풀: `python "$SKILL/scripts/exam_pool.py" "$REPO" <N> --out "$RUN/pool.json"`. `--out`이 `RUN` 폴더도 만든다. 셸 리디렉션(`>`)은 PowerShell에서 한글 인코딩을 바꿀 수 있어 쓰지 않는다.
 - 이전 세트: `웹과제예상/<N>장/.pack/v*/blueprint.md`와 `pack.json`(쓴 기출 번호·주제). `.pack`은 숨김 폴더라 Glob/Grep이 건너뛰므로 이 경로를 직접 연다.
 - 실제 웹과제가 이미 있으면(`웹과제/<N>장/questions.json`) 그 발문은 피하고, 실제 경향을 개요에 반영한다.
