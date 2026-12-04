@@ -9,7 +9,7 @@ import shutil
 import sys
 
 from comic_contract import BROWSER_GATE_VERSION, REVIEW_VERSION, assets_for, check, jobs_for, local, raster, read, state, validate_storyboard, write
-from comic_render import build, publish
+from comic_render import build, clean_run, publish
 from comic_reviews import page_fingerprints, record_review, reuse_reviews
 from comic_links import link_notes
 from comic_page import copy_art_reference_fallback, prepare_page, register_generation, run_stats
@@ -159,6 +159,10 @@ def main(argv=None):
     prepare.add_argument('--redo', action='store_true', help='생성 입력이 같아도 실패한 실제 그림을 다시 생성')
     stats = commands.add_parser('run-stats', help='단계별 작업 시간·입력량·생성 호출 수 확인')
     stats.add_argument('--run', required=True, type=Path)
+    clean = commands.add_parser('clean', help='발행·검증이 완료된 임시 RUN 폴더 정리')
+    clean.add_argument('--run', required=True, type=Path)
+    clean.add_argument('--dry-run', action='store_true', help='삭제하지 않고 정리 가능 여부와 회수 용량만 확인')
+    clean.add_argument('--force', action='store_true', help='링크 미검증 또는 보류 페이지가 있어도 발행본 확인 후 정리')
     args = parser.parse_args(argv)
     try:
         if args.command == 'extract':
@@ -178,6 +182,8 @@ def main(argv=None):
             result = prepare_page(args.run, args.page, args.stage, redo=args.redo, panels=args.panel)
         elif args.command == 'run-stats':
             result = run_stats(args.run)
+        elif args.command == 'clean':
+            result = clean_run(args.run, dry_run=args.dry_run, force=args.force)
         elif args.command == 'build':
             result = {'preview': str(build(args.run)), **check(args.run, 'images')}
         elif args.command == 'check':

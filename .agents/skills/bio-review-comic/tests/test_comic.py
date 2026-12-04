@@ -756,6 +756,113 @@ class ComicPipeline(unittest.TestCase):
         analogy = text.split('class="comic-analogy"', 1)[1].split('</p>', 1)[0]
         self.assertIn('badge supp', analogy)
 
+    def _pass_published_link_check(self, result):
+        from comic_browser import inputs_for
+        from comic_browser_evidence import VIEWS, preserve_published_report, save_link_status
+        from comic_contract import write
+        from comic_source import digest
+        version = Path(result['version'])
+        inputs = inputs_for(self.run.resolve(), 'published')
+        out = self.run / 'checks' / 'published-fixture'
+        views = []
+        for width, height, theme in VIEWS:
+            shot = png(out / f'{width}-{theme}.png', size=(width, height))
+            views.append({'width': width, 'height': height, 'theme': theme, 'screenshot': shot.name,
+                          'screenshot_sha256': digest(shot.read_bytes()), 'failures': []})
+        report_path = out / 'report.json'
+        report = {'schema_version': 2, 'stage': 'published', 'status': 'passed',
+                  'input_hashes': inputs.hashes(), 'local_resources': {}, 'views': views, 'failures': []}
+        write(report_path, report)
+        archived_report, report_sha = preserve_published_report(version, report_path, report)
+        save_link_status(version, 'passed', stage='browser', report=archived_report,
+                         report_sha256=report_sha, input_hashes=inputs.hashes(), local_resources={})
+
+    def test_clean_run_archives_stats_and_removes_verified_tmp_run(self):
+        from comic_browser_evidence import link_status
+        self.run = self.repo / 'tmp' / 'bio-review-comic' / '1105-clean-ok'
+        self.api.extract(self.repo, '1105', self.run, review_version=1)
+        self.ready(); self.images(); self.api.build(self.run); self.reviews()
+        result = self.api.publish(self.run)
+        self._pass_published_link_check(result)
+        (self.run / 'tasks' / 't1').mkdir(parents=True)
+        (self.run / 'tasks' / 't1' / 'task.json').write_text(json.dumps({
+            'id': 't1', 'page_id': 's0-miller', 'stage': 'content',
+            'attempt_ns': 100, 'prepared_ns': 1_100_000_100,
+        }), encoding='utf-8')
+        dry = self.api.clean_run(self.run, dry_run=True)
+        self.assertEqual(dry['status'], 'dry-run')
+        self.assertGreater(dry['freed_bytes'], 0)
+        self.assertTrue(self.run.is_dir())
+        cleaned = self.api.clean_run(self.run)
+        self.assertEqual(cleaned['status'], 'cleaned')
+        self.assertFalse(self.run.exists())
+        version = Path(result['version'])
+        self.assertTrue(version.is_dir())
+        stats_file = version / 'run-stats.json'
+        self.assertTrue(stats_file.is_file())
+        archived_stats = json.loads(stats_file.read_text(encoding='utf-8'))
+        self.assertGreater(archived_stats['input_chars'], 0)
+        self.assertEqual(archived_stats['stages']['content']['tasks'], 1)
+        self.assertEqual(link_status(version)['status'], 'passed')
+
+    def test_clean_run_enforces_path_symlink_publication_and_gate_guards(self):
+        # 1. Outside REPO/tmp/bio-review-comic/ (self.run is under tmp.name/run)
+        self.ready(); self.images(); self.api.build(self.run); self.reviews()
+        outside_pub = self.api.publish(self.run)
+        self._pass_published_link_check(outside_pub)
+        with self.assertRaises(ValueError):
+            self.api.clean_run(self.run)
+        with self.assertRaises(ValueError):
+            self.api.clean_run(Path(outside_pub['version']))
+
+        # 2. Inside REPO/tmp/bio-review-comic/: unpublished rejected
+        self.run = self.repo / 'tmp' / 'bio-review-comic' / '1105-guards'
+        self.api.extract(self.repo, '1105', self.run, review_version=1)
+        with self.assertRaises(ValueError):
+            self.api.clean_run(self.run)
+
+        # 3. Published with pending link verification: rejected without --force
+        self.ready(); self.images(); self.api.build(self.run); self.reviews()
+        result = self.api.publish(self.run)
+        with self.assertRaises(ValueError):
+            self.api.clean_run(self.run)
+        self.assertTrue(self.run.is_dir())
+
+        # 4. Symlink pointing to valid RUN is rejected even after verification
+        self._pass_published_link_check(result)
+        link = self.repo / 'tmp' / 'bio-review-comic' / '1105-symlink'
+        link.symlink_to(self.run)
+        with self.assertRaises(ValueError):
+            self.api.clean_run(link)
+        self.assertTrue(self.run.is_dir())
+        link.unlink()
+
+        # 5. Tampered published version is rejected even with --force
+        art = Path(result['version']) / 'images' / 's0-miller' / '01.png'
+        backup = art.read_bytes()
+        art.unlink()
+        with self.assertRaises(ValueError):
+            self.api.clean_run(self.run, force=True)
+        art.write_bytes(backup)
+
+        # 6. CLI returns exit code 0 when clean succeeds
+        self.assertEqual(self.api.main(['clean', '--run', str(self.run)]), 0)
+        self.assertFalse(self.run.exists())
+
+    def test_clean_run_keeps_held_partial_run_unless_forced(self):
+        self.run = self.repo / 'tmp' / 'bio-review-comic' / '1105-partial'
+        self.api.extract(self.repo, '1105', self.run, review_version=1)
+        self.ready(held=True); self.images(); self.api.build(self.run); self.reviews()
+        result = self.api.publish(self.run)
+        self._pass_published_link_check(result)
+        with self.assertRaises(ValueError):
+            self.api.clean_run(self.run)
+        self.assertTrue(self.run.is_dir())
+        self.assertEqual(self.api.main(['clean', '--run', str(self.run)]), 1)
+        cleaned = self.api.clean_run(self.run, force=True)
+        self.assertEqual(cleaned['status'], 'cleaned')
+        self.assertFalse(self.run.exists())
+
 
 if __name__ == '__main__':
     unittest.main()

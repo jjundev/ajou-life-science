@@ -86,13 +86,14 @@ python3 "$SKILL/scripts/comic.py" publish --run "$RUN"
 
 원본 연결까지 발행 전에 시험하려면 [선택형 발행 리허설](references/review.md#선택형-발행-리허설)을 사용한다. `rehearse`로 실제 최종 경로와 같은 격리본에서 4종 왕복을 확인하고, `publish --rehearsal`에 그 폴더를 넘겨 검사한 두 HTML을 반영한다. 후보나 실제 입력이 바뀌었으면 새 리허설이 필요하다.
 
-발행과 연결 후에는 최종 정리노트의 안내 문맥을 읽고 별도 명령인 `browser-check --stage published`로 왕복을 확인한다. `link-status`가 `passed`일 때 연결 완료로 보고한다. 실패하면 발행본을 보존한 채 [원본 연결 복구](references/note-links.md#왕복-실패-복구)를 따른다. 의도적으로 `publish --no-link`를 썼으면 최종 검사에 `--comic-only`를 추가한다.
+발행과 연결 후에는 최종 정리노트의 안내 문맥을 읽고 별도 명령인 `browser-check --stage published`로 왕복을 확인한다. `link-status`가 `passed`일 때 연결 완료로 보고한다. 실패하면 발행본을 보존한 채 [원본 연결 복구](references/note-links.md#왕복-실패-복구)를 따른다. 의도적으로 `publish --no-link`를 썼으면 최종 검사에 `--comic-only`를 추가한다. 모든 페이지가 완료(`held` 없음)이고 `link-status`가 `passed`이면 `run-stats`를 확인한 뒤 `clean --run "$RUN"`으로 임시 실행 폴더를 자동 정리한다(`tasks/` 계측 요약은 발행 버전 폴더의 `run-stats.json`에 보존하고 `REPO/tmp/bio-review-comic/` 하위 `RUN`만 삭제한다; 미리 보기는 `--dry-run`, 보류·미검증 실행의 강제 정리는 `--force`).
 
 ```bash
 python3 "$SKILL/scripts/comic.py" browser-check --run "$RUN" --stage published --out "$RUN/checks/published"
 python3 "$SKILL/scripts/comic.py" link-status --run "$RUN"
 python3 "$SKILL/scripts/comic.py" link-notes --run "$RUN" --dry-run
 python3 "$SKILL/scripts/comic.py" link-notes --run "$RUN"
+python3 "$SKILL/scripts/comic.py" clean --run "$RUN"
 ```
 
 **명시적 한 페이지 샘플:** 사용자가 일부만 요청했거나 스킬의 실제 제작 검증을 할 때 `extract --page 토픽ID`로 범위를 명시한다. 파일명에 `_샘플_토픽ID`를 붙이며 차수 전체 완료로 보고하지 않는다. 전체 요청을 임의의 샘플로 축소하지 않는다.
@@ -118,9 +119,9 @@ python3 "$SKILL/scripts/comic.py" reuse-reviews --from "$PREVIOUS_RUN" --run "$N
 ## 마지막 보고
 
 - 상태: `완료 N/N페이지` 또는 `일부 완료 N/N페이지, 보류 ID와 이유`. 원본 충실성 검토와 기계 검사를 구별한다.
-- 최종 HTML, 그림·제작자료 폴더, 원본 연결, 실행 폴더의 실제 경로.
+- 최종 HTML, 그림·제작자료 폴더(발행 버전), 원본 연결, 임시 실행 폴더 정리 결과(회수 용량 또는 보류 시 유지 경로).
 - 혼동 지점·사용한 비유·한계·설명형/대화형. 정리노트 연결 added/updated/unchanged/skipped와 이유, 실패 시 재시도 방법.
-- 포함·제외 페이지와 실제 컷 수. `run-stats --run "$RUN"`의 입력 분량, 이미지 호출 수, 단계별 배정·작업·회수 시간을 보고한다. `task_window_seconds`는 첫 작업 배정부터 마지막 결과 회수까지다. 전체 시간은 추출 시작부터 최종 브라우저 확인까지 따로 잰다. 작업 입력 글자 수는 실제 사용 토큰과 구분한다.
+- 포함·제외 페이지와 실제 컷 수. `run-stats --run "$RUN"`(정리 후에는 발행 버전의 `run-stats.json`)의 입력 분량, 이미지 호출 수, 단계별 배정·작업·회수 시간을 보고한다. `task_window_seconds`는 첫 작업 배정부터 마지막 결과 회수까지다. 전체 시간은 추출 시작부터 최종 브라우저 확인까지 따로 잰다. 작업 입력 글자 수는 실제 사용 토큰과 구분한다.
 - 내용·그림 검토에서 고친 내용, 생략한 주변 내용, 남은 불확실성.
 - 데스크톱·모바일 및 라이트·다크 확인 결과와 제약.
 

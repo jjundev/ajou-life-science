@@ -10,8 +10,8 @@ import shutil
 import uuid
 from urllib.parse import quote, unquote, urlsplit
 
-from comic_browser_evidence import LINK_RECORD, preview_evidence, save_link_status
-from comic_contract import REVIEW_VERSION, CSS, TEMPLATE, assets_for, check, jobs_for, load, local, raster, read, state, validate_storyboard, write
+from comic_browser_evidence import LINK_RECORD, link_status, preview_evidence, save_link_status
+from comic_contract import REVIEW_VERSION, CSS, TEMPLATE, assets_for, check, jobs_for, load, local, raster, read, state, validate_storyboard, write, write_atomic
 from comic_source import digest, existing, nfc, parse
 
 
@@ -330,6 +330,72 @@ def publish(run, link_notes=True, *, rehearsal=None):
         # Keep evidence of linking beside the archived production inputs.
         write(version / 'note-links-result.json', linked)
     if (version / LINK_RECORD).is_file():
-        from comic_browser_evidence import link_status
         result = {**result, 'link_verification': link_status(version)}
     return result
+
+
+def _tree_size(root):
+    total = 0
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        base = Path(dirpath)
+        for name in (*dirnames, *filenames):
+            entry = base / name
+            if entry.is_symlink() or entry.is_file():
+                total += entry.lstat().st_size
+    return total
+
+
+def clean_run(run, *, dry_run=False, force=False):
+    run_path = Path(run)
+    if run_path.is_symlink():
+        raise ValueError('심볼릭 링크는 정리 대상이 될 수 없습니다.')
+    if not run_path.is_dir():
+        raise ValueError(f'실행 폴더가 없습니다: {run_path}')
+    resolved, src, book = load(run_path)
+    tmp_root = (Path(src['repo']).resolve() / 'tmp' / 'bio-review-comic').resolve()
+    if resolved == tmp_root or not resolved.is_relative_to(tmp_root):
+        raise ValueError(f'REPO/tmp/bio-review-comic/ 하위 실행 폴더만 정리할 수 있습니다: {resolved}')
+    pub_path = resolved / 'publication.json'
+    if not pub_path.is_file():
+        raise ValueError('발행 기록(publication.json)이 없는 실행 폴더는 정리할 수 없습니다.')
+    record = read(pub_path)
+    version = Path(record['version']).resolve()
+    if not version.is_dir() or version == resolved:
+        raise ValueError('유효한 발행 버전 폴더를 찾을 수 없습니다.')
+    _, output, _ = publication_paths(src)
+    jobs = jobs_for(src, book, run=resolved)
+    assets = assets_for(resolved, jobs)
+    if not reusable_publication(record, output, src, assets):
+        raise ValueError('발행 버전 검증에 실패해 실행 폴더를 정리할 수 없습니다.')
+    if not force:
+        verification = link_status(resolved)
+        if verification.get('status') != 'passed':
+            raise ValueError(f"최종 브라우저·링크 검증이 통과되지 않았습니다(status={verification.get('status')}). --force로 강제 정리할 수 있습니다.")
+        held_pages = [p['id'] for p in book.get('pages', []) if p.get('status') == 'held']
+        if held_pages or record.get('held'):
+            detail = ', '.join(held_pages) if held_pages else str(record.get('held'))
+            raise ValueError(f'보류 페이지가 남아 있는 실행 폴더입니다({detail}). --force로 강제 정리할 수 있습니다.')
+    freed_bytes = _tree_size(resolved)
+    has_tasks = (resolved / 'tasks').is_dir()
+    stats_path = version / 'run-stats.json'
+    if dry_run:
+        return {
+            'status': 'dry-run',
+            'run': str(resolved),
+            'version': str(version),
+            'freed_bytes': freed_bytes,
+            'stats_archived': str(stats_path) if has_tasks else None,
+        }
+    archived = None
+    if has_tasks:
+        from comic_page import run_stats
+        write_atomic(stats_path, run_stats(resolved))
+        archived = str(stats_path)
+    shutil.rmtree(resolved)
+    return {
+        'status': 'cleaned',
+        'run': str(resolved),
+        'version': str(version),
+        'freed_bytes': freed_bytes,
+        'stats_archived': archived,
+    }
