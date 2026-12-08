@@ -16,7 +16,7 @@ class TestExtract(unittest.TestCase):
         self.spec = json.loads((MINI / "spec.json").read_text(encoding="utf-8"))
         self.tpl = build.load_template()
         self.frags = build.load_fragments(self.spec, MINI / "sections")
-        self.html = build.render(self.tpl, self.spec["title"], "cheatsheet_9장", [self.frags[:2], self.frags[2:]])
+        self.html = build.render(self.tpl, self.spec, self.frags)
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -31,8 +31,16 @@ class TestExtract(unittest.TestCase):
         out = self.tmp / "sections"
         extract.write(extract.extract(self.html), out)
         again = build.load_fragments(self.spec, out)
-        html2 = build.render(self.tpl, self.spec["title"], "cheatsheet_9장", [again[:2], again[2:]])
+        html2 = build.render(self.tpl, self.spec, again)
         self.assertEqual(html2, self.html)
+
+    def test_legacy_a4_html_raises_clear_error(self):
+        legacy = '<html><body><section class="sec"><span class="sec-label">① 시험장 체크</span></section></body></html>'
+        with self.assertRaises(build.BuildError) as cm:
+            extract.extract(legacy)
+        msg = str(cm.exception)
+        self.assertIn("구형 A4", msg)
+        self.assertIn("전체 재생성", msg)
 
     def test_spec_mismatch_fails(self):
         p = self.tmp / "c.html"

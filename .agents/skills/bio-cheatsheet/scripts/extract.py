@@ -3,7 +3,7 @@
 사용: python3 extract.py HTML SECTIONS_DIR [--spec SPEC]
 출력: SECTIONS_DIR/NN.html (문서 순서대로 01부터). --spec을 주면 라벨이 spec과 같은지 확인한다.
 
-구역 앞에 붙은 주석(구역 출처 주석)도 조각에 함께 담는다. build.py가 넣은 4칸 들여쓰기는 걷어낸다.
+구역 앞에 붙은 주석(구역 출처 주석)도 조각에 함께 담는다. build.py가 넣은 6칸 들여쓰기는 걷어낸다.
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 
-SEC = re.compile(r'<section class="sec">.*?</section>', re.S)
+TOPIC = re.compile(r'<article\b[^>]*\bclass="[^"]*\btopic\b[^"]*"[^>]*>.*?</article>', re.S)
 LEAD_COMMENT = re.compile(r"<!--(?:(?!<!--).)*?-->[ \t]*\n?[ \t]*$", re.S)
-PAD = "    "
+PAD = "      "
 
 
 def _dedent(s: str) -> str:
@@ -30,7 +30,7 @@ def extract(html: str) -> list[str]:
     """구역 조각을 문서 순서대로 돌려준다(앞 주석 포함, 들여쓰기 제거)."""
     body = html.split("<body", 1)[1] if "<body" in html else html
     frags = []
-    for m in SEC.finditer(body):
+    for m in TOPIC.finditer(body):
         start = m.start()
         before = body[:start]
         # 구역 바로 앞의 주석들(빈 줄 없이 붙은 것)을 거꾸로 모은다
@@ -46,7 +46,9 @@ def extract(html: str) -> list[str]:
             start = line_start
         frags.append(_dedent(body[start:m.end()]).strip())
     if not frags:
-        raise build.BuildError("구역(<section class=\"sec\">)을 하나도 찾지 못함")
+        if '<section class="sec">' in body:
+            raise build.BuildError("구형 A4 형식 시트입니다 — refresh 대신 전체 재생성이 필요합니다")
+        raise build.BuildError('구역(<article class="topic">)을 하나도 찾지 못함')
     labels = [build.label_of(f) for f in frags]
     dup = sorted({l for l in labels if labels.count(l) > 1})
     if dup:
