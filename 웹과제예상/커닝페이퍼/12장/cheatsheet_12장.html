@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>12장 신경계와 감각계 커닝페이퍼</title>
+  <meta name="description" content="12장 신경계와 감각계 웹과제·시험 커닝페이퍼">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      /* 예전 조각이 참조할 수 있는 이름 */
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 레이어: 배경 없이 라벨과 구분선으로 나눈다 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    /* 정확히 말하면: 본문 크기 그대로, 굵은 첫머리만 진하게 */
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    /* 교수님 말씀 · 주의: 보조 정보는 한 단계 작게 */
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .layer.supp .badge.supp { margin-bottom: var(--s2); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    .badge.exam { color: var(--warn); margin-right: var(--s1); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 본문 형식: 비교표 · 함정 표 · 한 줄 정의 · 사슬 · 접힘 */
+    table.compare, table.pairs { font-size: var(--fs-sub); }
+    table.compare { table-layout: fixed; }
+    table.compare th:first-child { width: 24%; }
+    table.compare tbody th, table.pairs tbody th { color: var(--ink); font-weight: 700; }
+    table.pairs del { color: var(--ink-2); }
+    .define { margin: var(--s3) 0; font-size: var(--fs-sub); color: var(--ink-2); }
+    .define strong, .define b { color: var(--ink); }
+    ol.chain { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) 0; margin: var(--s3) 0 var(--s4); padding: 0; font-size: var(--fs-sub); }
+    ol.chain > li { position: relative; margin: 0; padding: var(--s2) var(--s3); border-radius: var(--radius); background: var(--surface); }
+    ol.chain > li + li { margin-left: var(--s5); }
+    ol.chain > li + li::before { content: "→"; content: "→" / ""; position: absolute; top: 50%; left: calc(-1 * var(--s5)); width: var(--s5); transform: translateY(-50%); text-align: center; color: var(--ink-2); }
+    details.more { margin-top: var(--s4); font-size: var(--fs-sub); }
+    details.more > summary, .layer.prof > details > summary { cursor: pointer; padding: var(--s1) 0; }
+    details.more > summary { font-weight: 700; color: var(--ink-2); }
+    details.more ul { padding-left: 1.2em; }
+    .more-toggle {
+      margin-inline-start: .35em; min-height: 28px; padding: 0 .3em;
+      border: 0; background: transparent; color: var(--accent-ink);
+      font-family: inherit; font-size: var(--fs-label); font-weight: 600; line-height: 1.25;
+      white-space: nowrap; cursor: pointer; touch-action: manipulation;
+    }
+    @media (hover: hover) { .more-toggle:hover { text-decoration: underline; } }
+    .more-heading { margin-bottom: var(--s2); }
+    .more-heading > h3 { display: inline; }
+    .more-panel {
+      margin: var(--s2) 0 var(--s3); padding: var(--s2) var(--s3);
+      border-inline-start: 2px solid var(--line); background: var(--surface);
+      font-size: var(--fs-sub);
+    }
+    .layer.prof > details > summary.layer-title { display: list-item; margin-bottom: 0; }
+    .layer.prof > details[open] > summary.layer-title { margin-bottom: var(--s3); }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 560px; color: var(--ink); }
+    .figure img { max-width: 100%; height: auto; }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 6em; }
+
+    /* 위젯 */
+    .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
+    .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-layer); line-height: 1.4; }
+    .widget-help { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 var(--s3); }
+    .controls { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: var(--s2); font-size: var(--fs-small); }
+    .controls label { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+    .controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+    .widget svg { width: 100%; height: auto; background: var(--bg); border-radius: var(--radius); }
+    .readout { font-size: var(--fs-small); margin-top: var(--s2); }
+    .legend { font-size: var(--fs-label); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: var(--s3); }
+    .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: var(--s1); border-radius: 2px; }
+    .sw.truth { background: var(--ink-2); } .sw.fit { background: var(--accent); } .sw.train { background: var(--accent); height: 10px; width: 10px; border-radius: 50%; }
+    .sw.test { background: var(--warn); height: 10px; width: 10px; border-radius: 50%; } .sw.like { background: var(--accent); } .sw.prior { background: var(--prof); } .sw.post { background: var(--supp); }
+    .axis { stroke: var(--line); stroke-width: 1.5; }
+    .tick { fill: var(--ink-2); font-size: 11px; }
+    .plot-truth { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .plot-fit { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .pt-train { fill: var(--accent); }
+    .pt-test { fill: var(--warn); }
+    .plot-like { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .plot-prior { fill: none; stroke: var(--prof); stroke-width: 2; stroke-dasharray: 6 4; }
+    .plot-post { fill: none; stroke: var(--supp); stroke-width: 3; }
+    .mark-ml { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .mark-map { stroke: var(--supp); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .fig-ink { stroke: currentColor; fill: none; stroke-width: 2; }
+    .fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+    .fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.5; }
+    .fig-dot { fill: var(--accent); }
+    .fig-text { fill: currentColor; font-size: 13px; font-family: inherit; }
+    .fig-muted { fill: var(--ink-2); font-size: var(--fs-fig); font-family: inherit; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 시트 ---------- */
+    .sheet { width: min(100%, var(--measure)); max-width: 100%; max-height: 80dvh; margin: auto auto 0; padding: 0; border: 0;
+      border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); }
+    .sheet::backdrop { background: rgba(0, 0, 0, .4); }
+    .sheet-inner { padding: var(--s4) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+    .sheet-head h2 { margin: 0; font-size: var(--fs-lead); }
+    .toc { display: flex; flex-direction: column; }
+    .toc > a, .toc-group > a { display: block; padding: var(--s3) 0 var(--s1); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); text-decoration: none; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+
+    /* ---------- 한 화면에 하나씩 (JS가 켤 때만) ---------- */
+    html:not(.js) .pager, html:not(.js) #toc-open { display: none; }
+    html:not(.js) .sheet { display: block; position: static; width: 100%; max-height: none; margin: 0 auto; border-radius: 0; border-bottom: 1px solid var(--line); }
+    html:not(.js) .sheet-close { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 12vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager, .sheet { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-sub { margin: 0 0 var(--s4); font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+    .panel-label { display: block; margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+
+    /* 진행 상태 */
+    .panel-meta { margin: 0 0 var(--s2); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .panel-meta b { color: var(--ink); }
+    .progress { height: 4px; margin-bottom: var(--s3); border-radius: 2px; background: var(--line); overflow: hidden; }
+    .progress > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 복습문제: 원문 · 힌트 · 풀이 */
+    .aid details:last-of-type { border-bottom: 1px solid var(--line); }
+    .aid details.original > summary { font-size: var(--fs-panel); }
+    .solved-btn { display: flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s5); padding: 0 var(--s4);
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 700 var(--fs-panel)/1.2 var(--font); cursor: pointer; }
+    .solved-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .solved-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-supp { margin-top: var(--s4); }
+    .sum-lead { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.6; }
+    .eq-list { list-style: none; margin: 0; padding: 0; }
+    .eq-list li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .eq-list li:first-child { padding-top: 0; }
+    .eq-name { display: block; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .eq-list .katex-display { margin: var(--s1) 0 0; text-align: left; }
+    .eq-list .katex-display > .katex { text-align: left; }
+    .terms { margin: 0; }
+    .terms dt { font-size: var(--fs-panel); font-weight: 700; margin-top: var(--s4); }
+    .terms dt:first-child { margin-top: 0; }
+    .terms dd { margin: var(--s1) 0 0; font-size: var(--fs-sub); line-height: 1.6; color: var(--ink-2); }
+    .flow { margin: 0; padding-left: 1.4em; font-size: var(--fs-sub); }
+    .flow li { margin: var(--s2) 0; }
+
+    @media (hover: hover) { .solved-btn:hover { background: var(--surface); } }
+
+    /* 넓은 화면: 본문 옆에 붙는 패널 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      /* 기본값: 왼쪽 패널과 본문 폭을 뺀 나머지를 오른쪽 패널이 차지 → 본문 옆 빈 여백이 생기지 않는다 */
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면: 가장자리에서 밀려 나오는 drawer */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .progress > span, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="cheatsheet-12장">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">커닝페이퍼</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-meta">읽은 토픽 <b id="progress-n">0</b> / <span id="progress-total">0</span></p>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <nav class="toc" aria-label="목차"><a href="#s-check">시험 준비</a><a href="#s-main">12장 신경계와 감각계</a></nav>
+      </div>
+    </aside>
+    <div class="content">
+  <main>
+    <div class="hero">
+      <h1>12장 신경계와 감각계</h1>
+      <p>12장 웹과제·시험 커닝페이퍼 · 구역 14개</p>
+    </div>
+    <section id="s-check">
+      <h2>시험 준비</h2>
+      <!-- 시험장 체크 출처: panic-patterns.md (12장 웹과제 사실·패턴 표), 웹과제/12장/questions.json (webquiz_12장_summary.md), 웹과제/12장/note-feedback.md -->
+      <article class="topic" id="sec-01" data-label="시험장 체크">
+        <h3>시험장 체크</h3>
+        <div class="tags">
+          <span class="tag">12장: 16문항·10분(문항당 약 37.5초)</span>
+          <span class="tag">부정형 5/16</span>
+          <span class="tag">그림 5·순서 2·조건 추론 3</span>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">12장 출제 형식과 즉시 판별</span>
+          <p class="define"><strong>12장 웹과제 형식:</strong> 총 16문항(문항당 1점, 최고 16점), 제한 시간 <b>10분(600초, 자동 제출 → 문항당 약 37.5초)</b>. 전 문항 단일 선택(라디오)이며 1문항(K⁺ 통로 억제 그래프)만 보기 4개, 나머지 15문항은 보기 5개다.</p>
+          <ul class="pts">
+            <li><b>시간 배분과 보기 순서:</b> 12장은 문항당 약 37.5초로 빠듯하다(1장: 17문항 11분·약 39초, 보기 순서 변경·15/17 다른 문장; 2장: 같은 발문에서 맞는 보기가 바뀐 사례). 번호를 외워 고르지 말고 핵심 낱말로 바로 구역 이동 → <a href="#sec-02">용어 바꿔 부르기</a></li>
+            <li><b>부정형 발문(5/16):</b> "잘못된 것"·"옳지 않은 것"·"옳지 않은 설명"·"틀린 것"이 5문항(말초신경계·막전위 형성·수초 그림·광수용기·화학시냅스)이다. 발문 끝 부정어를 먼저 확인하고 해당 구역의 함정 표부터 대조 → <a href="#sec-03">뉴런·아교세포·수초</a> · <a href="#sec-04">휴지전위와 펌프</a> · <a href="#sec-06">시냅스와 신호 전달</a> · <a href="#sec-08">신경계 구분·자율신경</a> · <a href="#sec-14">시각과 망막 배선</a></li>
+            <li><b>그림 판독(5/16):</b> 막전위 변화 그래프(전압개폐성 Na⁺ 통로 닫힘·K⁺ 통로 열림 시작 정점)와 활동전위 그래프(전압의존성 K⁺ 통로 억제 시 길어지는 구간)는 단계별 통로 전환을 짚고, 뇌 구조 모식도는 지시선이 끝나는 영역(중뇌·뇌교·연수·소뇌·사이뇌/시상하부·대뇌)을 확인하며, 수초·결절·축삭 그림과 화학시냅스 작동 그림(시냅스전 막 소포 융합 vs 시냅스후 막 수용체 결합)은 위치부터 가른다 → <a href="#sec-03">뉴런·아교세포·수초</a> · <a href="#sec-05">활동전위·실무율·전도</a> · <a href="#sec-06">시냅스와 신호 전달</a> · <a href="#sec-10">뇌간·소뇌·시상·변연계</a> · <a href="#sec-11">대뇌 4엽·언어·뇌량</a></li>
+            <li><b>순서 배열(2/16):</b> 회수반사 정보 흐름(구심성 뉴런 → 척수 연합뉴런 → 원심성 뉴런)과 음파 전달 경로(귓바퀴 → 고막 → 망치뼈 → 모루뼈 → 등자뼈 → 타원창 → 달팽이관)는 시작점과 중간 다리(연합뉴런·세 귓속뼈)가 맞는지부터 소거 → <a href="#sec-09">중추 보호와 척수 반사</a> · <a href="#sec-13">청각과 귀의 경로</a></li>
+            <li><b>조건 변경 추론(독·차단·통로 변화, 3/16 + 그래프 1):</b> 큐라레 독의 아세틸콜린 수용체 방해(분비 차단이 아니라 시냅스후 수용체 차단 → 근육수축 방해), 신경전달물질 작용 시간 연장(Ca²⁺ 유입이나 분해 증가가 아니라 시냅스전 말단 재흡수 차단), 초기 막전위 −70 mV에서 K⁺ 통로 추가 개방(세포 밖 K⁺ 유출 → 과분극), 전압의존성 K⁺ 통로 억제(재분극 기간 연장)처럼 정상 경로의 어느 단계가 막히거나 열리는지 짚는다 → <a href="#sec-04">휴지전위와 펌프</a> · <a href="#sec-05">활동전위·실무율·전도</a> · <a href="#sec-07">신경전달물질·제거·약물</a></li>
+            <li><b>기능 → 구조·신경망 거꾸로 묻기:</b> 감정·행동·동기부여·기억·정서적 유대에 관여하는 여러 뇌 구조의 기능적 부위(변연계)나 뇌 모세혈관 내피 밀착 장벽(혈액-뇌 장벽, BBB)처럼 기능 설명으로 대상을 고를 때는 단일 엽·단일 기관과 기능적 신경망·장벽 경계를 구별한다 → <a href="#sec-09">중추 보호와 척수 반사</a> · <a href="#sec-10">뇌간·소뇌·시상·변연계</a> · <a href="#sec-11">대뇌 4엽·언어·뇌량</a></li>
+            <li><b>원문 오타·표기 차이:</b> 12장 보기에 "많ㅇ ㅣ"(많이), "붕어 있어서"(붙어 있어서), "달패이관"(달팽이관) 같은 오타와 "섬모체/모양체", "큐라레/쿠라레", "전압개폐성/전압의존성", "휴지막/휴지전위" 같은 표기 혼용이 나온다(2장: "관계"=광계, "관합성" 오타 사례). 어색한 글자에 멈추지 말고 구조·개념 단서로 판별 → <a href="#sec-02">용어 바꿔 부르기</a></li>
+          </ul>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">12장은 10분·16문항(문항당 약 37.5초), 부정형 5·그림 5·순서 2·조건 추론 3문항이다. 부정어·지시선 끝·변화 지점부터 30초 안에 소거한다.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>부정형(옳지 않은·틀린·잘못된)</dt><dd>12장 5/16문항. 각 구역 함정 표부터 대조</dd>
+            <dt>그래프·단면·모식도 그림</dt><dd>12장 5/16문항. 전환 정점·지시선 끝·전/후 막 위치 확인</dd>
+            <dt>순서 묻기(회수반사·음파)</dt><dd>12장 2/16문항. 시작점과 중간 다리(연합뉴런·세 귓속뼈) 먼저 소거</dd>
+            <dt>독·차단·통로 개방/억제</dt><dd>12장 3/16(+그래프 1). 방출 시작 vs 수용체 vs 제거 vs 통로 방향 구별</dd>
+            <dt>원문 오타("많ㅇ ㅣ" 등)·다른 표기</dt><dd>오타는 정상 용어로 바꿔 읽고 표기 대응은 용어 바꿔 부르기에서 확인</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-02">용어 바꿔 부르기</a> · <a href="#sec-05">활동전위·실무율·전도</a> · <a href="#sec-07">신경전달물질·제거·약물</a> · <a href="#sec-10">뇌간·소뇌·시상·변연계</a></p>
+        </div>
+      </article>
+
+      <!-- 용어 바꿔 부르기 출처: 강의노트 12장 p1–6, 1112 정리노트 전체, 1117 정리노트 L42–L1466, 웹과제 12장 Q1·Q2·Q4·Q5·Q8·Q12·Q13·Q15, 12장 note-feedback.md -->
+      <article class="topic" id="sec-02" data-label="용어 바꿔 부르기">
+        <h3>용어 바꿔 부르기</h3>
+        <div class="tags">
+          <span class="tag">단서: 번역명·영어·강의노트 표기</span>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">뉴런·막전위·시냅스 같은 말</span>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>같은 말 (수업·강의노트·웹과제)</th><th>영어·원표기</th><th>짧은 현상 단서</th></tr></thead>
+            <tbody>
+              <!-- 출처: 강의노트 12장 p1 L6, 1112 정리노트 L76–78·L120, 1117 정리노트 L97–100, 웹과제 Q1 진단 -->
+              <tr><td><b>구심성 뉴런</b> = 감각 뉴런</td><td>afferent / sensory neuron</td><td>말초에서 중추로 신호가 들어오는 방향</td></tr>
+              <!-- 출처: 강의노트 12장 p1 L8, 1112 정리노트 L76–78·L121, 1117 정리노트 L97–100, 웹과제 Q1 진단 -->
+              <tr><td><b>원심성 뉴런</b> = 운동 뉴런</td><td>efferent / motor neuron</td><td>중추에서 근육·효과기로 신호가 나가는 방향</td></tr>
+              <!-- 출처: 강의노트 12장 p1 L11(오기 dentrite), 1112 정리노트 L53–55·L109·L117 -->
+              <tr><td><b>수상돌기</b> = 가지돌기</td><td>dendrite (강의노트 오기: dentrite)</td><td>시냅스 입력을 받는 뉴런의 가지</td></tr>
+              <!-- 출처: 강의노트 12장 p1 L21, 1112 정리노트 L149·L202, 웹과제 Q9·Q10 -->
+              <tr><td><b>미엘린수초</b> = 미엘린 수초·수초</td><td>myelin sheath</td><td>아교세포 막이 축삭을 감싼 지질성 절연막</td></tr>
+              <!-- 출처: 강의노트 12장 p2 L56, 1112 정리노트 L230, 웹과제 Q8·Q9·Q13 -->
+              <tr><td><b>전압개폐성 이온채널</b> = 전압의존성 이온 통로</td><td>voltage-gated ion channel</td><td>막전위 변화로 열리고 닫히는 통로 (채널 = 통로)</td></tr>
+              <!-- 출처: 강의노트 12장 p2 L42, 웹과제 Q8 보기 A·D, 12장 note-feedback.md L81 -->
+              <tr><td><b>휴지전위</b> / 휴지막 상태</td><td>resting potential</td><td>자극 없는 뉴런의 안정 음전위 (Na⁺ 밖 높음, K⁺ 안 높음)</td></tr>
+              <!-- 출처: 강의노트 12장 p2 L62–63, 1112 정리노트 L590·L653 -->
+              <tr><td><b>도약전도</b></td><td>saltatory conduction</td><td>유수 축삭에서 랑비에 결절마다 활동전위 재생</td></tr>
+              <!-- 출처: 강의노트 12장 p1 L26, 1112 정리노트 L682–684·L698 -->
+              <tr><td><b>시냅스전세포·시냅스후세포</b> = 시냅스 전·후 뉴런</td><td>presynaptic / postsynaptic</td><td>신호를 보내는 축삭말단 쪽이 전, 받는 수용체 쪽이 후</td></tr>
+              <!-- 출처: 강의노트 12장 p3 L76, 1112 정리노트 L828–830·L848 -->
+              <tr><td><b>흥분성·억제성 신호</b> = 자극적인 효과·억제효과</td><td>—</td><td>발화 가능성을 높이면 흥분(자극), 낮추면 억제</td></tr>
+              <!-- 출처: 강의노트 12장 p3 L82, 1112 정리노트 L911, 웹과제 Q5 발문 -->
+              <tr><td><b>쿠라레</b> = 큐라레</td><td>curare</td><td>아세틸콜린 수용체와 경쟁해 근육 수축 차단(이완성 마비)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">신경계·뇌·감각계 같은 말</span>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>같은 말 (수업·강의노트·웹과제)</th><th>영어·원표기</th><th>짧은 현상 단서</th></tr></thead>
+            <tbody>
+              <!-- 출처: 강의노트 12장 p4 L126, 1117 정리노트 L236·L244, 웹과제 Q4 발문 -->
+              <tr><td><b>혈액뇌장벽</b> = 혈액-뇌 장벽 = 혈관-뇌 장벽 = 뇌혈관장벽</td><td>blood-brain barrier (BBB)</td><td>뇌 모세혈관 상피세포가 밀착연접으로 붙은 차단 벽</td></tr>
+              <!-- 출처: 1117 정리노트 L323–325, 웹과제 Q1 발문 -->
+              <tr><td><b>회수 반사</b> = 굴근 반사 = 철회 반사</td><td>withdrawal reflex</td><td>뜨거운 자극에 뇌를 거치지 않고 척수 연합뉴런으로 손을 뗌</td></tr>
+              <!-- 출처: 강의노트 12장 p4 L114·L123·L136, 1117 정리노트 L343–350 -->
+              <tr><td><b>회색질</b> = 회백질 / <b>백질</b> = 백색질</td><td>gray matter / white matter</td><td>회색질은 세포체·수상돌기, 백질은 수초로 싸인 축삭</td></tr>
+              <!-- 출처: 강의노트 12장 p4 L124·L132, 1117 정리노트 L416–420 -->
+              <tr><td><b>뇌간</b> = 뇌줄기</td><td>brain stem</td><td>아래부터 연수(medulla oblongata)·뇌교(pons)·중뇌(midbrain)</td></tr>
+              <!-- 출처: 1117 정리노트 L544·L611·L619, 웹과제 Q15, 12장 note-feedback.md L144 -->
+              <tr><td><b>변연계</b> = 대뇌변연계</td><td>limbic system</td><td>편도체·해마 등 여러 구조가 정서·기억을 맡는 기능적 신경망</td></tr>
+              <!-- 출처: 강의노트 12장 p4 L125·p5 L148, 1117 정리노트 L710·L776 -->
+              <tr><td><b>대뇌겉질</b> = 대뇌피질</td><td>cerebral cortex</td><td>대뇌 표면의 주름진 세포층 (전두·두정·측두·후두엽)</td></tr>
+              <!-- 출처: 강의노트 12장 p4 L130(오기 양성자단층촬영법), 1117 정리노트 L814·L843·L847 -->
+              <tr><td><b>양전자 방출 단층촬영</b> (강의노트 오기: 양성자단층촬영법)</td><td>PET</td><td>방사성 동위원소로 표지한 포도당 소모로 활성 부위 확인</td></tr>
+              <!-- 출처: 강의노트 12장 p5 L154, 1117 정리노트 L902·L906 -->
+              <tr><td><b>측화</b> / <b>간질</b> = 뇌전증</td><td>lateralization / epilepsy</td><td>특정 고위 기능이 한쪽 반구에 치우침 / 뇌량 절단 실험 배경</td></tr>
+              <!-- 출처: 강의노트 12장 p5 L176(오기 nocireceptor), 1117 정리노트 L1003–1005 -->
+              <tr><td><b>통각 수용기</b> / <b>감칠맛</b> = 우마미</td><td>nociceptor (오기: nocireceptor) / umami</td><td>캡사이신(매운맛)은 통각 수용기, 감칠맛은 화학 수용기</td></tr>
+              <!-- 출처: 강의노트 12장 p6 L186·L191, 1117 정리노트 L1080, 웹과제 Q2 보기 B -->
+              <tr><td><b>타원창</b> = 난원창 / <b>덮개막</b> = 피개막 / <b>진동수</b> = 주파수</td><td>oval window / tectorial membrane / frequency</td><td>세 뼈 진동이 닿는 막 / 모세포 털이 닿는 막 / 음높이 결정 물리량</td></tr>
+              <!-- 출처: 강의노트 12장 p6 L202, 1117 정리노트 L1233–1235·L1253·L1264, 웹과제 Q12 보기 B·C -->
+              <tr><td><b>모양체근</b> = 섬모체근 (모양체 = 섬모체)</td><td>ciliary muscle (ciliary body)</td><td>수축하면 수정체가 구형으로 두꺼워져 가까운 물체에 초점</td></tr>
+              <!-- 출처: 강의노트 12장 p6 L200, 1117 정리노트 L1305–1307·L1360–1361 -->
+              <tr><td><b>간상세포</b> = 막대세포 / <b>원추세포</b> = 원뿔세포</td><td>rod / cone</td><td>간상은 약한 빛(로돕신), 원추는 색깔 감지(포톱신 3종)</td></tr>
+              <!-- 출처: 강의노트 12장 p6 L204, 1117 정리노트 L1384·L1425·L1445·L1455 -->
+              <tr><td><b>중심오목</b> = 중심와 = 오목</td><td>fovea</td><td>원추세포가 밀집하고 간상세포가 없는 망막의 좁은 부위</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">수업·강의노트·웹과제에서 이름만 다르게 쓴 같은 개념을 바로 치환해 소거한다.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>구심성 / 원심성</dt><dd>감각 뉴런(들어옴) / 운동 뉴런(나감)</dd>
+            <dt>회백질 / 대뇌겉질</dt><dd>회색질 / 대뇌피질과 같은 조직</dd>
+            <dt>모양체근 / 중심와</dt><dd>섬모체근 / 중심오목(fovea)과 같은 구조</dd>
+            <dt>피개막 / 난원창</dt><dd>덮개막 / 타원창과 같은 귀 구조</dd>
+            <dt>큐라레 / 휴지막 상태</dt><dd>쿠라레(curare) / 휴지전위 상태</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-03">뉴런·아교세포·수초</a> · <a href="#sec-09">중추 보호와 척수 반사</a> · <a href="#sec-13">청각과 귀의 경로</a> · <a href="#sec-14">시각과 망막 배선</a></p>
+        </div>
+      </article>
+    </section>
+
+    <section id="s-main">
+      <h2>12장 신경계와 감각계</h2>
+      <!-- 뉴런·아교세포·수초 출처: 1112 정리노트 L33–L211, 1112 복습문제 P1·P4·P10·P12·P15·P26·P32, 강의노트 12장 p1–2, 웹과제 12장 Q9·Q10, note-feedback q09·q10 -->
+      <article class="topic" id="sec-03" data-label="뉴런·아교세포·수초">
+        <h3>뉴런·아교세포·수초</h3>
+        <div class="tags">
+          <span class="tag">단서: 수상돌기·신경아교세포·미엘린수초·랑비에결절</span>
+        </div>
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1112 정리노트 L178, 1112 복습문제 P1(기출 12강 3번) -->
+              <tr><td>신경아교세포의 역할</td><td><del>직접 전기적 메시지 전달</del></td><td><b>비신경성 보조 세포</b>(영양 공급·지지·수초 형성), 전기 신호 전도는 뉴런</td></tr>
+              <!-- 출처: 1112 정리노트 L144–L147·L177·L189, 웹과제 12장 Q9 보기 D 진단 -->
+              <tr><td>미엘린수초를 만드는 세포 위치</td><td><del>중추 슈반세포 / 말초 희소돌기아교세포</del></td><td><b>중추 희소돌기아교세포</b> / <b>말초 슈반세포</b> (성상세포는 수초 형성 X)</td></tr>
+              <!-- 출처: 1112 복습문제 P4(기출 12강 8번), 웹과제 12장 Q10 보기 A·C 진단, 강의노트 12장 p2 -->
+              <tr><td>수초가 없거나 손상(다발성 경화증)될 때</td><td><del>활동전위가 더 빠르게 이동</del></td><td>전도 속도 <b>감소</b>·차단 (유수신경의 도약전도가 더 빠름)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>뉴런 부위</th><th>구조·위치</th><th>신호 역할·판별 주의</th></tr></thead>
+            <tbody>
+              <tr><td><b>수상돌기</b>(dendrite)</td><td>가지돌기</td><td>시냅스 입력(전기신호) 수용 · 흥분성 입력 시 Na⁺ 유입으로 국소 막전위 상승</td></tr>
+              <tr><td><b>세포체</b>(cell body)</td><td>핵·미토콘드리아 등 세포소기관</td><td>여러 입력을 합침 · 핵은 세포체 안의 소기관이며 입력 수신 돌기 X</td></tr>
+              <tr><td><b>축삭</b>(axon)</td><td>세포체에서 이어지는 긴 돌기</td><td>축삭둔덕→<b>축삭 초기분절</b>에서 역치 도달 시 발화 · 활동전위를 <b>축삭말단</b>까지 전도</td></tr>
+            </tbody>
+          </table></div>
+          <ol class="chain">
+            <li>구심성 뉴런(afferent, 감각뉴런: 감각 입력을 중심으로, PNS)</li>
+            <li>연합뉴런(interneuron: 두 뉴런 사이 정보 통합, CNS 뇌·척수)</li>
+            <li>원심성 뉴런(efferent, 운동뉴런: 중심에서 근육 등 효과기로, PNS)</li>
+          </ol>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>신경아교세포(glial cell)</th><th>위치</th><th>역할</th></tr></thead>
+            <tbody>
+              <tr><td><b>성상세포</b>(astrocyte)</td><td>뉴런 주변(별 모양)</td><td>물리적 지지·뉴런 환경 유지 (수초 형성 X)</td></tr>
+              <tr><td><b>희소돌기아교세포</b>(oligodendrocyte)</td><td>중추신경계(CNS, 뇌·척수)</td><td>미엘린수초 형성</td></tr>
+              <tr><td><b>슈반세포</b>(Schwann cell)</td><td>말초신경계(PNS)</td><td>미엘린수초 형성</td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li><b>미엘린수초</b>(myelin sheath): 아교세포 자체의 막이 축삭을 여러 겹 감싼 지질 함량이 높은 전기적 절연막(일부 뉴런을 덮는 보호층; 있으면 유수신경, 없으면 무수신경).</li>
+            <li><b>랑비에결절</b>(node of Ranvier): 수초 마디 사이에 축삭이 드러난 틈. 전압개폐성 이온 통로가 주로 결절에 모여 있어 대량 이온 교환과 활동전위 재생(도약전도)이 결절에서 일어남.</li>
+            <li><b>다발성 경화증</b>(multiple sclerosis): 절연성 미엘린수초가 상실되는 자가면역질환 → 활동전위 전도 속도 감소·차단, 근육 약화·마비·움직임 조정 부적절.</li>
+          </ul>
+          <figure class="figure">
+            <svg viewBox="0 0 540 160" role="img" aria-label="미엘린수초, 랑비에결절, 축삭의 세로 구조와 단면 판독 도식">
+              <defs>
+                <marker id="m3-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="fig-dot"/>
+                </marker>
+              </defs>
+              <line x1="25" y1="68" x2="345" y2="68" class="fig-ink" stroke-width="2"/>
+              <line x1="25" y1="92" x2="345" y2="92" class="fig-ink" stroke-width="2"/>
+              <line x1="40" y1="80" x2="330" y2="80" class="fig-ink" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#m3-arrow)"/>
+              <rect x="55" y="54" width="110" height="52" rx="10" fill="none" class="fig-accent" stroke-width="2.5"/>
+              <rect x="61" y="60" width="98" height="40" rx="6" fill="none" class="fig-accent" stroke-width="1" stroke-dasharray="3 2"/>
+              <rect x="205" y="54" width="110" height="52" rx="10" fill="none" class="fig-accent" stroke-width="2.5"/>
+              <rect x="211" y="60" width="98" height="40" rx="6" fill="none" class="fig-accent" stroke-width="1" stroke-dasharray="3 2"/>
+              <circle cx="178" cy="68" r="2.8" class="fig-dot"/>
+              <circle cx="192" cy="68" r="2.8" class="fig-dot"/>
+              <circle cx="178" cy="92" r="2.8" class="fig-dot"/>
+              <circle cx="192" cy="92" r="2.8" class="fig-dot"/>
+              <text x="110" y="24" text-anchor="middle" font-size="12" class="fig-text">미엘린수초</text>
+              <text x="110" y="38" text-anchor="middle" font-size="10" class="fig-muted">지질 절연막(아교세포 막)</text>
+              <line x1="110" y1="43" x2="110" y2="53" class="fig-ink" stroke-opacity="0.45" stroke-width="1"/>
+              <text x="260" y="24" text-anchor="middle" font-size="12" class="fig-text">다발성 경화증</text>
+              <text x="260" y="38" text-anchor="middle" font-size="10" class="fig-muted">수초 손상 → 속도 감소</text>
+              <line x1="260" y1="43" x2="260" y2="53" class="fig-ink" stroke-opacity="0.45" stroke-width="1"/>
+              <line x1="38" y1="92" x2="38" y2="112" class="fig-ink" stroke-opacity="0.45" stroke-width="1"/>
+              <text x="40" y="126" text-anchor="middle" font-size="12" class="fig-text">축삭</text>
+              <line x1="185" y1="97" x2="185" y2="118" class="fig-ink" stroke-opacity="0.45" stroke-width="1"/>
+              <text x="185" y="132" text-anchor="middle" font-size="12" class="fig-text">랑비에결절</text>
+              <text x="185" y="147" text-anchor="middle" font-size="10" class="fig-muted">수초 사이 틈 · 전압개폐성 통로 집중</text>
+              <line x1="378" y1="20" x2="378" y2="145" class="fig-ink" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/>
+              <text x="460" y="24" text-anchor="middle" font-size="11" class="fig-muted">단면 판독</text>
+              <circle cx="460" cy="80" r="34" fill="none" class="fig-accent" stroke-width="2.5"/>
+              <circle cx="460" cy="80" r="26" fill="none" class="fig-accent" stroke-width="1.2" stroke-dasharray="4 2"/>
+              <circle cx="460" cy="80" r="19" fill="none" class="fig-accent" stroke-width="1"/>
+              <circle cx="460" cy="80" r="11" fill="none" class="fig-ink" stroke-width="2.2"/>
+              <circle cx="460" cy="80" r="3.5" class="fig-dot"/>
+              <text x="460" y="132" text-anchor="middle" font-size="11" class="fig-text">중앙 = 축삭</text>
+              <text x="460" y="147" text-anchor="middle" font-size="10" class="fig-muted">바깥 여러 겹 = 미엘린수초</text>
+            </svg>
+            <figcaption>수초로 덮인 구간(미엘린수초), 수초 사이 노출된 틈(랑비에결절), 단면 중앙(축삭)을 구분한다.</figcaption>
+          </figure>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">수상돌기(입력)→세포체→축삭(출력), 구심성→연합→원심성, 아교세포는 비신경성 보조(중추 희소돌기·말초 슈반이 수초 형성).</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>전기신호 수용(안테나)</dt><dd>수상돌기 (핵·세포체 X)</dd>
+            <dt>신경아교세포</dt><dd>비신경성 보조 (직접 전도 X)</dd>
+            <dt>중추 / 말초 수초</dt><dd>희소돌기아교세포 / 슈반세포</dd>
+            <dt>랑비에결절</dt><dd>수초 사이 틈 · 전압개폐성 통로 밀집</dd>
+            <dt>다발성 경화증</dt><dd>미엘린수초 손상 → 전도 속도 감소·마비</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-05">활동전위·실무율·전도</a> · <a href="#sec-06">시냅스와 신호 전달</a> · <a href="#sec-08">신경계 구분·자율신경</a></p>
+        </div>
+      </article>
+
+      <!-- 휴지전위와 펌프 출처: 1112 정리노트 L212–L367, 1112 복습문제 P3·P8·P11·P17·P20·P28·P34, 강의노트 12장 p2, 웹과제 12장 Q8·Q16, 웹과제 12장 note-feedback q08·q16 -->
+      <article class="topic" id="sec-04" data-label="휴지전위와 펌프">
+        <h3>휴지전위와 펌프</h3>
+        <div class="tags">
+          <span class="tag">단서: 휴지전위·분극·Na⁺/K⁺ 펌프·과분극</span>
+          <span class="tag">교수님 강조</span>
+        </div>
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1112 정리노트 L269, 1112 복습문제 P3·P20, 웹과제 12장 Q8 보기 A·E 진단 -->
+              <tr><td>휴지 상태 농도와 펌프 방향</td><td><del>세포 안 Na⁺ 높음 / Na⁺ 2개 밖·K⁺ 3개 안</del></td><td><b>바깥 Na⁺·안쪽 K⁺</b> 높음 / <b>Na⁺ 3개 밖·K⁺ 2개 안</b> (ATP 능동수송)</td></tr>
+              <!-- 출처: 1112 정리노트 L271·L302·L347, 1112 복습문제 P11·P34, 웹과제 12장 Q16 보기 C·E 진단 -->
+              <tr><td>휴지(−70 mV)에서 K⁺ 통로 추가 개방</td><td><del>펌프가 상쇄해 변화 없음 / 역치에 가까워짐</del></td><td>K⁺ 유출 증가 → <b>과분극</b> (더 음성·K⁺ 평형전위 접근)</td></tr>
+              <!-- 출처: 1112 정리노트 L344·L346·L349, 1112 복습문제 P3·P11·P20·P28 -->
+              <tr><td>휴지전위가 음(−)인 이유·ATP 역할</td><td><del>펌프 전하 이동만으로 형성 / 펌프는 ATP 불필요</del></td><td>펌프(ATP로 농도 차 유지) + <b>높은 K⁺ 누설 투과성</b> + <b>세포 안 음이온</b></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+          <p class="define"><strong>휴지전위(resting potential)</strong> = 자극받지 않은 뉴런의 안정된 음(−) 막전위(세포 밖 기준 안쪽 전압; 강의노트 <b>−50 ~ −60 mV</b>, 그래프 예시 <b>−70 mV</b>). 막 안팎에 전위 차가 있는 이 상태가 <strong>분극(polarized)</strong>.</p>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>비교 기준</th><th>채널(통로·누설 채널)</th><th>Na⁺/K⁺ 능동수송펌프</th></tr></thead>
+            <tbody>
+              <tr><td>이동 방향·방식</td><td>전기화학 기울기(농도 차 + 전압 차)를 따른 수동 이동</td><td>전기화학 기울기를 거스르는 <b>능동수송</b></td></tr>
+              <tr><td>ATP 사용</td><td>직접 쓰지 않음 (ATP 끊겨도 누설 지속)</td><td><b>ATP 가수분해</b> 필수 (끊기면 정지 → 농도 차 감소)</td></tr>
+              <tr><td>핵심 역할</td><td>휴지 막은 <b>K⁺ 투과성 &gt; Na⁺ 투과성</b>; 막전위 급변(탈분극·과분극) 담당</td><td><b>Na⁺ 3개 밖·K⁺ 2개 안</b>("나트륨은 나간다", Ca²⁺ 아님) → 농도 차 장기 유지</td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li><strong>휴지 상태 이온 분포:</strong> 바깥쪽 <b>Na⁺ 높음</b> · 안쪽 <b>K⁺ 높음</b>의 불균등 분포(균등 분포면 전위차 없음). 전체 막전류의 합이 0일 때 안정되며 모든 이온 이동이 정지한 것은 아님.</li>
+            <li><strong>휴지전위(안쪽 음전하) 형성 3요인:</strong> Na⁺/K⁺ 펌프의 농도 차 유지(순양전하 1개 밖) + 휴지 막의 <b>높은 K⁺ 누설 투과성</b>(K⁺ 유출로 K⁺ 평형전위에 접근) + 막을 자유롭게 못 넘는 <b>세포 안 음이온</b>(단백질·아미노산·핵산/DNA).</li>
+            <li><strong>휴지(−70 mV)에서 K⁺ 통로 추가 개방:</strong> 세포 안 K⁺ 농도가 높으므로 K⁺가 밖으로 더 유출 → 안쪽이 더 음성이 되어 <b>과분극</b>(역치에서 멀어짐, K⁺ 평형전위에 접근). 펌프는 농도 차를 장기 유지할 뿐 즉각적인 통로 투과성 변화에 따른 전위 변화를 상쇄·고정하지 않음.</li>
+            <li><strong>ATP 공급 차단·기출 오답 구별:</strong> ATP가 끊기면 펌프만 멈추고 누설 채널은 열려 있어 농도 차가 점차 감소 → 휴지전위 유지·활동전위 발생 모두 어려워짐. <b>2장:</b> 세포호흡 단계(크레브스 회로·전자전달계)는 ATP를 생성할 뿐 막 이온 분포를 직접 만드는 장치가 아님.</li>
+          </ul>
+          <figure class="figure">
+            <svg viewBox="0 0 520 190" role="img" aria-label="휴지 상태 세포막의 Na⁺/K⁺ 펌프와 누설 채널 이온 이동 방향">
+              <defs>
+                <marker id="m4-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="fig-ink" fill="currentColor"/>
+                </marker>
+                <marker id="m4-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="fig-accent" fill="currentColor"/>
+                </marker>
+              </defs>
+              <text x="16" y="16" class="fig-text" font-size="12" font-weight="700">세포 밖 (+ · Na⁺ 높음)</text>
+              <!-- 세포막 점선(단백질 사이 구간만 표시) -->
+              <line x1="16" y1="74" x2="28" y2="74" class="fig-ink" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="16" y1="114" x2="28" y2="114" class="fig-ink" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="172" y1="74" x2="208" y2="74" class="fig-ink" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="172" y1="114" x2="208" y2="114" class="fig-ink" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="352" y1="74" x2="388" y2="74" class="fig-ink" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="352" y1="114" x2="388" y2="114" class="fig-ink" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="500" y1="74" x2="508" y2="74" class="fig-ink" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="500" y1="114" x2="508" y2="114" class="fig-ink" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <!-- Na⁺/K⁺ 펌프 -->
+              <rect x="28" y="70" width="144" height="48" rx="8" class="fig-accent" fill="none" stroke-width="2"/>
+              <text x="100" y="90" text-anchor="middle" class="fig-text" font-size="12" font-weight="700">Na⁺/K⁺ 펌프</text>
+              <text x="100" y="107" text-anchor="middle" class="fig-muted" font-size="11">ATP 능동수송</text>
+              <line x1="64" y1="142" x2="64" y2="118" class="fig-accent" stroke-width="2"/>
+              <line x1="64" y1="70" x2="64" y2="42" class="fig-accent" stroke-width="2" marker-end="url(#m4-arr-acc)"/>
+              <text x="64" y="35" text-anchor="middle" class="fig-text" font-size="11" font-weight="700">3 Na⁺ 밖</text>
+              <line x1="136" y1="42" x2="136" y2="70" class="fig-accent" stroke-width="2"/>
+              <line x1="136" y1="118" x2="136" y2="144" class="fig-accent" stroke-width="2" marker-end="url(#m4-arr-acc)"/>
+              <text x="136" y="160" text-anchor="middle" class="fig-text" font-size="11" font-weight="700">2 K⁺ 안</text>
+              <!-- K⁺ 누설 채널 -->
+              <rect x="208" y="70" width="144" height="48" rx="8" class="fig-ink" fill="none" stroke-width="1.8"/>
+              <text x="280" y="90" text-anchor="middle" class="fig-text" font-size="12" font-weight="700">K⁺ 누설 채널</text>
+              <text x="280" y="107" text-anchor="middle" class="fig-muted" font-size="11">수동 이동 · 투과성 높음</text>
+              <line x1="280" y1="142" x2="280" y2="118" class="fig-ink" stroke-width="2"/>
+              <line x1="280" y1="70" x2="280" y2="42" class="fig-ink" stroke-width="2" marker-end="url(#m4-arr)"/>
+              <text x="280" y="35" text-anchor="middle" class="fig-text" font-size="11" font-weight="700">K⁺ 유출 (추가 개방 → 과분극)</text>
+              <!-- Na⁺ 누설 채널 -->
+              <rect x="388" y="70" width="112" height="48" rx="8" class="fig-ink" fill="none" stroke-width="1.4"/>
+              <text x="444" y="90" text-anchor="middle" class="fig-text" font-size="12" font-weight="700">Na⁺ 누설</text>
+              <text x="444" y="107" text-anchor="middle" class="fig-muted" font-size="11">투과성 낮음</text>
+              <line x1="444" y1="42" x2="444" y2="70" class="fig-ink" stroke-width="1.4"/>
+              <line x1="444" y1="118" x2="444" y2="144" class="fig-ink" stroke-width="1.4" marker-end="url(#m4-arr)"/>
+              <text x="444" y="160" text-anchor="middle" class="fig-muted" font-size="11">소량 Na⁺ 유입</text>
+              <text x="16" y="182" class="fig-text" font-size="12" font-weight="700">세포 안 (− · K⁺ 높음 · 음이온: 단백질·아미노산·핵산/DNA)</text>
+            </svg>
+            <figcaption>펌프는 ATP로 바깥 Na⁺·안쪽 K⁺ 농도 차를 유지하고, 휴지 막의 높은 K⁺ 투과성과 세포 안 음이온이 음(−) 휴지전위를 만든다.</figcaption>
+          </figure>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">휴지 상태는 바깥 Na⁺·안쪽 K⁺(펌프 3밖:2안, ATP 능동수송)이고, K⁺ 통로가 더 열리면 K⁺ 유출로 과분극된다.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>바깥 Na⁺ · 안쪽 K⁺</dt><dd>휴지전위 불균등 분포 · 펌프는 Na⁺ 3 밖, K⁺ 2 안</dd>
+            <dt>휴지(−70 mV) K⁺ 통로 개방</dt><dd>K⁺ 유출 증가 → 과분극 (펌프 즉각 상쇄 X)</dd>
+            <dt>분극(polarized)</dt><dd>막 안쪽 음(−)·바깥 양(+) 전위 차 유지 상태</dd>
+            <dt>ATP 차단</dt><dd>펌프만 정지 · 누설 지속 → 농도 차·휴지전위 소실</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-05">활동전위·실무율·전도</a> · <a href="#sec-06">시냅스와 신호 전달</a></p>
+        </div>
+      </article>
+
+      <!-- 활동전위·실무율·전도 출처: 1112 정리노트 L368–L661, 1112 복습문제 P9·P16·P18·P21·P22·P27·P30·P31·P33, 12장 강의노트 p2, 12장 웹과제 Q3·Q8·Q9·Q10·Q13, note-feedback q03·q08·q09·q10·q13 -->
+      <article class="topic" id="sec-05" data-label="활동전위·실무율·전도">
+        <h3>활동전위·실무율·전도</h3>
+        <div class="tags">
+          <span class="tag">단서: 탈분극·역치·재분극·실무율·도약전도</span>
+          <span class="tag">교수님 강조</span>
+        </div>
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1112 정리노트 L386·L444–L445, 1112 복습문제 P22·P33, 12장 웹과제 Q3·Q13 진단 -->
+              <tr><td>전압 개폐성 K⁺ 통로 억제 시 변화</td><td><del>탈분극 소실·정점 감소·휴지전위 양(+) 전환</del></td><td><b>재분극(하강) 완만·기간 연장</b> (정점에서 Na⁺ 닫힘·K⁺ 열림 전환)</td></tr>
+              <!-- 출처: 1112 정리노트 L545–L547, 1112 복습문제 P21·P31 -->
+              <tr><td>강한 지속 자극 / 역치 미만 자극</td><td><del>활동전위 높이 증가 / 작은 활동전위 발생</del></td><td>한 번의 <b>크기 일정·발화 빈도 증가</b> / 역치 미만은 <b>활동전위 없음</b>(국소 변화만)</td></tr>
+              <!-- 출처: 1112 정리노트 L638–L641, 1112 복습문제 P27, 12장 웹과제 Q9·Q10 진단 -->
+              <tr><td>전도 속도 조건과 이온 통로 위치</td><td><del>가늘거나 수초 없을수록 빠름·수초 아래 이온 교환 활발</del></td><td><b>지름이 클수록·수초 있을수록</b> 빠름·통로는 <b>랑비에 결절</b>에 집중</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+          <p class="define"><strong>활동전위(action potential):</strong> 막 안팎 전위차가 급히 올랐다가 내려오며 축삭 초기분절(축삭둔덕 바로 다음)에서 축삭말단 방향으로 전파되는 탈분극의 파동. <b>탈분극</b>은 상승 구간, <b>활동전위</b>는 전체 파형이다. (말단→세포체 전파 X, Ca²⁺ 유입은 말단 소포 융합 단계)</p>
+          <figure class="figure">
+            <svg id="m5-ap-graph" viewBox="0 0 560 272" role="img" aria-label="활동전위 막전위 변화 그래프">
+              <line x1="68" y1="22" x2="68" y2="248" class="fig-ink" stroke-width="1.5"/>
+              <line x1="68" y1="248" x2="538" y2="248" class="fig-ink" stroke-width="1.5"/>
+              <text x="68" y="14" text-anchor="middle" font-size="11" class="fig-muted">막전위</text>
+              <text x="538" y="264" text-anchor="end" font-size="11" class="fig-muted">시간</text>
+
+              <line x1="68" y1="100" x2="528" y2="100" class="fig-ink" stroke-opacity="0.45" stroke-dasharray="4 4" stroke-width="1"/>
+              <line x1="68" y1="160" x2="528" y2="160" class="fig-ink" stroke-opacity="0.45" stroke-dasharray="4 4" stroke-width="1"/>
+              <line x1="68" y1="190" x2="528" y2="190" class="fig-ink" stroke-opacity="0.45" stroke-dasharray="4 4" stroke-width="1"/>
+
+              <text x="60" y="52" text-anchor="end" font-size="10.5" class="fig-muted">+30 mV</text>
+              <text x="60" y="104" text-anchor="end" font-size="10.5" class="fig-muted">0 mV</text>
+              <text x="60" y="164" text-anchor="end" font-size="10.5" class="fig-muted">−55 mV</text>
+              <text x="60" y="194" text-anchor="end" font-size="10.5" class="fig-muted">−70 mV</text>
+
+              <path d="M 232 48 C 276 48, 344 126, 422 190" class="fig-ink" stroke-opacity="0.55" fill="none" stroke-width="1.8" stroke-dasharray="5 4"/>
+              <path d="M 72 190 L 130 190 C 150 190, 165 178, 180 160 C 198 130, 215 48, 232 48 C 252 48, 278 135, 308 190 C 324 214, 344 218, 366 210 C 392 200, 420 190, 450 190 L 520 190" class="fig-accent" fill="none" stroke-width="2.6"/>
+
+              <circle cx="180" cy="160" r="4" class="fig-dot"/>
+              <circle cx="232" cy="48" r="4" class="fig-dot"/>
+              <circle cx="276" cy="132" r="4" class="fig-dot"/>
+              <circle cx="346" cy="215" r="4" class="fig-dot"/>
+              <circle cx="475" cy="190" r="4" class="fig-dot"/>
+
+              <text x="106" y="208" text-anchor="middle" font-size="11" class="fig-muted">휴지(분극)</text>
+              <text x="166" y="148" text-anchor="end" font-size="11.5" font-weight="700" class="fig-text">역치</text>
+
+              <text x="192" y="74" text-anchor="end" font-size="11.5" font-weight="700" class="fig-text">탈분극</text>
+              <text x="192" y="89" text-anchor="end" font-size="10.5" class="fig-muted">Na⁺ 유입</text>
+
+              <text x="232" y="22" text-anchor="middle" font-size="11.5" font-weight="700" class="fig-text">정점: Na⁺ 닫힘(불활성화)</text>
+              <text x="232" y="36" text-anchor="middle" font-size="10.5" class="fig-text">K⁺ 통로 열림 전환</text>
+
+              <text x="236" y="128" text-anchor="middle" font-size="11.5" font-weight="700" class="fig-text">재분극</text>
+              <text x="236" y="143" text-anchor="middle" font-size="10.5" class="fig-muted">K⁺ 유출</text>
+
+              <text x="364" y="78" text-anchor="start" font-size="10.5" font-weight="700" class="fig-muted">K⁺ 통로 억제 시</text>
+              <text x="364" y="93" text-anchor="start" font-size="10.5" class="fig-muted">재분극 하강 지연</text>
+
+              <text x="346" y="233" text-anchor="middle" font-size="11" font-weight="700" class="fig-text">과분극 (K⁺ 느린 닫힘)</text>
+              <text x="475" y="176" text-anchor="middle" font-size="11" class="fig-text">회복 (휴지전위)</text>
+            </svg>
+            <figcaption>예시 수치(휴지 −70 mV, 역치 −55 mV, 정점 +30 mV; 강의노트 휴지 −50~−60 mV). 정점에서 Na⁺ 불활성화와 지연성 K⁺ 통로 작동이 겹친다.</figcaption>
+          </figure>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>구분</th><th>핵심 판별 기준</th><th>비교·주의</th></tr></thead>
+            <tbody>
+              <tr><td><b>실무율</b> (all-or-nothing)</td><td>축삭 초기분절이 <b>역치</b>에 닿으면 활동전위 발생; 역치 미만이면 발생 0</td><td>수상돌기·세포체 <b>국소 막전위 변화</b>는 입력에 따라 크기 연속 변화(아날로그); 활동전위는 같은 조건에서 크기 일정·자극 세기는 <b>발화 빈도</b>로 구분</td></tr>
+              <tr><td><b>불응기</b></td><td><b>절대 불응기</b>: Na⁺ 채널 불활성화 → 재발화 불가</td><td><b>상대 불응기</b>: Na⁺ 회복 중·일부 K⁺ 열림 → 평소보다 강한 자극 필요</td></tr>
+              <tr><td><b>유수 축삭</b> (<b>도약전도</b>)</td><td><b>미엘린 수초</b>(지질성 절연체)가 전류 누출 감소 → <b>랑비에 결절</b>에 전압 개폐성 Na⁺ 채널 집중·결절마다 재생</td><td>같은 지름의 <b>무수 축삭</b>(막 전체 연속 재생)보다 빠르고 펌프 ATP 복구 부담 감소; 수초 아래 막에도 이온 채널은 존재</td></tr>
+              <tr><td><b>축삭 지름</b>·<b>다발성 경화증</b></td><td>다른 조건 같을 때 <b>지름이 클수록</b> 내부 저항 감소 → 전도 빠름</td><td><b>다발성 경화증</b>: 자가면역 중추 수초 손상(탈수초) → 전류 누출 증가 → 전도 지연·차단 → 근력 저하·마비 (축삭 손상 동반 가능)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">역치→탈분극(Na⁺ 유입)→정점(Na⁺ 닫힘·K⁺ 열림)→재분극(K⁺ 유출)→과분극; 세기는 크기 X 빈도 O, 도약전도는 결절 재생·굵고 수초 있을수록 빠름.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>음전하 감소·상승</dt><dd>탈분극 (전압 개폐성 Na⁺ 통로 열림·Na⁺ 유입)</dd>
+            <dt>Na⁺ 닫힘·K⁺ 열림</dt><dd>정점 (최고치, 진행 중인 재분극과 구별)</dd>
+            <dt>K⁺ 통로 억제</dt><dd>재분극 하강 완만·기간 증가</dd>
+            <dt>휴지전위보다 낮음</dt><dd>과분극 (지연성 K⁺ 통로 느린 닫힘)</dd>
+            <dt>실무율·강한 자극</dt><dd>크기 일정·발화 빈도 증가 (역치 미만 = 활동전위 0)</dd>
+            <dt>도약전도·결절</dt><dd>유수 축삭 랑비에 결절에 통로 집중·다발성 경화증은 탈수초로 전도 지연·차단</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-03">뉴런·아교세포·수초</a> · <a href="#sec-04">휴지전위와 펌프</a> · <a href="#sec-06">시냅스와 신호 전달</a></p>
+        </div>
+      </article>
+
+      <!-- 시냅스와 신호 전달 출처: 1112 정리노트 L662–L877, 1112 복습문제 P2·P14·P19·P23·P24·P30, 12장 강의노트 p1–3, 웹과제 Q14 -->
+      <article class="topic" id="sec-06" data-label="시냅스와 신호 전달">
+        <h3>시냅스와 신호 전달</h3>
+        <div class="tags">
+          <span class="tag">단서: 시냅스소포·리간드개폐성·Ca²⁺</span>
+          <span class="tag">교수님 강조</span>
+        </div>
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1112 정리노트 L787–L790, 1112 복습문제 P14·P23, 웹과제 Q14 -->
+              <tr><td>시냅스소포가 융합하는 막</td><td><del>시냅스후 막으로 함입(소포가 틈을 건넘)</del></td><td><b>시냅스전 막</b>에 융합 → <b>신경전달물질</b>만 틈 확산</td></tr>
+              <!-- 출처: 1112 정리노트 L785, 1112 복습문제 P30 -->
+              <tr><td>축삭말단 Ca²⁺ 채널을 여는 조건</td><td><del>신경전달물질 결합(리간드개폐성)</del></td><td>활동전위 도착에 따른 <b>막전위 변화(전압개폐성)</b></td></tr>
+              <!-- 출처: 1112 정리노트 L858·L861, 1112 복습문제 P24 -->
+              <tr><td>신경전달물질 결합 결과·억제 조건</td><td><del>늘 흥분성 / 과분극 없으면 억제 불가</del></td><td><b>수용체·이온·막전위</b>에 따라 흥분성·억제성 갈림 (Cl⁻는 <b>동시 흥분 약화</b>로도 억제)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>비교 기준</th><th>화학시냅스</th><th>전기시냅스</th></tr></thead>
+            <tbody>
+              <tr><td>건너가는 것</td><td>신경전달물질</td><td>이온 (예: Na⁺)</td></tr>
+              <tr><td>두 세포 사이</td><td>시냅스틈으로 분리</td><td>두 세포를 잇는 통로</td></tr>
+              <tr><td>전달 방식</td><td>시냅스전 축삭말단 방출 → 시냅스후 수용체(주로 수상돌기) 결합</td><td>통로를 통한 이온의 직접 이동</td></tr>
+            </tbody>
+          </table></div>
+
+          <ol class="chain">
+            <li>활동전위가 시냅스전 축삭말단에 도착</li>
+            <li>전압개폐성 Ca²⁺ 채널 열림 → Ca²⁺ 유입</li>
+            <li>Ca²⁺가 시냅스소포와 시냅스전 막의 융합 촉발 → 신경전달물질 방출</li>
+            <li>신경전달물질이 시냅스틈을 확산</li>
+            <li>시냅스후 막 수용체(리간드개폐성 이온채널 등) 결합 → 이온 이동</li>
+          </ol>
+
+          <figure class="figure">
+            <svg viewBox="0 0 540 275" role="img" aria-label="화학시냅스 신호 전달 도식">
+              <defs>
+                <marker id="m6-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 1 L 9 5 L 1 9 z" class="fig-accent" />
+                </marker>
+              </defs>
+              <!-- 시냅스전 축삭말단 -->
+              <path d="M 175,12 L 175,48 C 175,66 145,82 145,112 C 145,136 158,146 182,146 L 233,146 C 233,128 267,128 267,146 L 318,146 C 342,146 355,136 355,112 C 355,82 325,66 325,48 L 325,12" fill="none" stroke-width="2" class="fig-ink" />
+              <!-- 1. 활동전위 도착 -->
+              <line x1="250" y1="12" x2="250" y2="44" stroke-width="2" class="fig-accent" marker-end="url(#m6-arrow)" />
+              <text x="165" y="32" text-anchor="end" font-size="12" class="fig-text">1. 활동전위 도착</text>
+              <!-- 2. 전압개폐성 Ca²⁺ 채널 및 유입 -->
+              <rect x="138" y="94" width="14" height="7" rx="2" class="fig-accent" />
+              <rect x="138" y="107" width="14" height="7" rx="2" class="fig-accent" />
+              <line x1="112" y1="104" x2="172" y2="104" stroke-width="2" class="fig-accent" marker-end="url(#m6-arrow)" />
+              <text x="132" y="84" text-anchor="end" font-size="12" class="fig-text">2. 전압개폐성 Ca²⁺ 채널</text>
+              <text x="106" y="108" text-anchor="end" font-size="12" class="fig-muted">Ca²⁺ 유입</text>
+              <!-- 시냅스소포 -->
+              <circle cx="218" cy="84" r="16" fill="none" stroke-width="1.8" class="fig-ink" />
+              <circle cx="213" cy="81" r="2.5" class="fig-dot" />
+              <circle cx="222" cy="80" r="2.5" class="fig-dot" />
+              <circle cx="218" cy="89" r="2.5" class="fig-dot" />
+              <circle cx="282" cy="82" r="16" fill="none" stroke-width="1.8" class="fig-ink" />
+              <circle cx="277" cy="79" r="2.5" class="fig-dot" />
+              <circle cx="286" cy="79" r="2.5" class="fig-dot" />
+              <circle cx="282" cy="87" r="2.5" class="fig-dot" />
+              <line x1="302" y1="82" x2="362" y2="82" stroke-width="1.2" class="fig-ink" stroke-opacity="0.45" />
+              <text x="368" y="86" text-anchor="start" font-size="12" class="fig-text">시냅스소포</text>
+              <!-- 3. 시냅스전 막 융합·방출 -->
+              <line x1="274" y1="138" x2="362" y2="138" stroke-width="1.2" class="fig-ink" stroke-opacity="0.45" />
+              <text x="368" y="142" text-anchor="start" font-size="12" class="fig-text">3. 시냅스전 막 융합·방출</text>
+              <!-- 4. 시냅스틈 확산 -->
+              <circle cx="243" cy="147" r="2.8" class="fig-dot" />
+              <circle cx="255" cy="151" r="2.8" class="fig-dot" />
+              <circle cx="248" cy="164" r="2.8" class="fig-dot" />
+              <circle cx="239" cy="175" r="2.8" class="fig-dot" />
+              <circle cx="259" cy="177" r="2.8" class="fig-dot" />
+              <text x="132" y="172" text-anchor="end" font-size="12" class="fig-text">4. 시냅스틈 확산</text>
+              <text x="132" y="188" text-anchor="end" font-size="11" class="fig-muted">신경전달물질만 이동</text>
+              <!-- 5. 시냅스후 막과 리간드개폐성 이온채널 -->
+              <line x1="140" y1="204" x2="229" y2="204" stroke-width="2.2" class="fig-ink" />
+              <line x1="271" y1="204" x2="360" y2="204" stroke-width="2.2" class="fig-ink" />
+              <rect x="229" y="192" width="12" height="24" rx="3" class="fig-accent" />
+              <rect x="259" y="192" width="12" height="24" rx="3" class="fig-accent" />
+              <circle cx="235" cy="188" r="3.2" class="fig-dot" />
+              <line x1="250" y1="190" x2="250" y2="244" stroke-width="2" class="fig-accent" marker-end="url(#m6-arrow)" />
+              <text x="368" y="203" text-anchor="start" font-size="12" class="fig-text">5. 시냅스후 막 수용체</text>
+              <text x="368" y="219" text-anchor="start" font-size="11" class="fig-muted">리간드개폐성 이온채널</text>
+              <text x="250" y="264" text-anchor="middle" font-size="12" class="fig-text">이온 이동 (Na⁺·K⁺·Cl⁻) → 흥분성 / 억제성</text>
+            </svg>
+            <figcaption>화학시냅스 전달: Ca²⁺ 유입 → 시냅스소포가 시냅스전 막에 융합 → 신경전달물질 확산 → 시냅스후 리간드개폐성 통로 결합</figcaption>
+          </figure>
+
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>시냅스후 채널</th><th>이온 순이동</th><th>막전위 변화·신호 효과</th></tr></thead>
+            <tbody>
+              <tr><td>Na⁺ 통과 채널</td><td>Na⁺ 유입 우세</td><td>탈분극 → 역치 근접 (<b>흥분성</b>)</td></tr>
+              <tr><td>K⁺ 채널</td><td>K⁺ 유출 우세</td><td>과분극 → 역치에서 멀어짐 (<b>억제성</b>)</td></tr>
+              <tr><td>Cl⁻ 채널 (예: GABA<sub>A</sub>)</td><td>막전위 &gt; Cl⁻ 평형전위면 유입, &lt;면 유출, 같으면 순이동 없음</td><td>Cl⁻ 평형전위 쪽 이동 → 과분극 또는 동시 흥분성 입력 약화 (<b>억제성</b>)</td></tr>
+            </tbody>
+          </table></div>
+
+          <ul>
+            <li><b>전도 구간 vs 전달 구조:</b> 축삭·랑비에 결절은 활동전위 전도 구간(화학시냅스 전달 직접 요소 X); 전달 직접 구조는 전압개폐성 Ca²⁺ 채널·시냅스소포·수용체·리간드개폐성 이온채널.</li>
+            <li><b>채널 개폐 조건 3종:</b> 축삭 초기분절·축삭 Na⁺ 채널(전압개폐성) / 축삭말단 Ca²⁺ 채널(전압개폐성) / 시냅스후 막 이온채널(리간드개폐성, 신경전달물질 결합; 세포 안 신호를 거쳐 채널을 간접 조절하는 수용체도 존재).</li>
+            <li><b>방출 전 준비·예외:</b> 소분자(예: 아세틸콜린)는 축삭말단 합성·시냅스소포 포장 / 신경펩타이드(예: 엔도르핀)는 세포체 합성·포장 후 운동단백질이 미세소관을 따라 운반 / 산화질소는 소포 없이 확산. 막과 융합하는 구조는 소포체(ER)가 아니라 <b>시냅스소포</b>.</li>
+          </ul>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">화학시냅스는 Ca²⁺ 유입으로 시냅스소포가 시냅스전 막에 융합해 신경전달물질을 틈으로 내보내고, 시냅스후 수용체·이온·막전위에 따라 흥분성·억제성이 갈린다.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>소포가 시냅스후 막에 함입</dt><dd>거짓 — 시냅스전 막에 융합, 틈은 전달물질만 확산</dd>
+            <dt>축삭말단 Ca²⁺ 채널</dt><dd>전압개폐성 (활동전위 도착으로 열림, 리간드개폐성 X)</dd>
+            <dt>시냅스후 수용체 채널</dt><dd>리간드개폐성 (전달물질 결합; 간접 조절 수용체도 존재)</dd>
+            <dt>전달 직접 요소 제외</dt><dd>축삭·랑비에 결절은 전도 구간</dd>
+            <dt>전기시냅스</dt><dd>틈 없이 통로로 이온(Na⁺) 직접 이동</dd>
+            <dt>Cl⁻ 채널 열림</dt><dd>억제성 (과분극 또는 동시 흥분성 입력 약화)</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-05">활동전위·실무율·전도</a> · <a href="#sec-07">신경전달물질·제거·약물</a></p>
+        </div>
+      </article>
+
+      <!-- 신경전달물질·제거·약물 출처: 1112 정리노트 L878–L1087, 1112 복습문제 P5·P6·P7·P13·P25·P29, 강의노트 12장 p3, 12장 웹과제 Q5·Q11, note-feedback q05·q11 -->
+      <article class="topic" id="sec-07" data-label="신경전달물질·제거·약물">
+        <h3>신경전달물질·제거·약물</h3>
+        <div class="tags">
+          <span class="tag">단서: 아세틸콜린·쿠라레·도파민·세로토닌·재흡수</span>
+          <span class="tag">교수님 강조</span>
+        </div>
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1112 정리노트 L949, 1112 복습문제 P25, 12장 웹과제 Q5 -->
+              <tr><td>쿠라레(큐라레)의 차단 지점과 결과</td><td><del>시냅스전 아세틸콜린 분비 차단</del></td><td><b>시냅스후 수용체</b> 경쟁 차단 → <b>근육수축 방해</b>(이완성 마비)</td></tr>
+              <!-- 출처: 1112 정리노트 L1030, 1112 복습문제 P29, 12장 웹과제 Q11 -->
+              <tr><td>작용 시간 연장 vs 방출 감소</td><td><del>재흡수 차단=새 합성 증가 / Ca²⁺ 통로 차단=작용 연장</del></td><td><b>재흡수 차단·분해 억제</b>=체류 연장 / <b>Ca²⁺ 통로 차단</b>=방출 감소</td></tr>
+              <!-- 출처: 1112 정리노트 L947–L948·L1033·L1035, 1112 복습문제 P5·P6·P25 -->
+              <tr><td>파상풍 독·코카인의 역할과 장소</td><td><del>파상풍=이완성 마비 / 코카인=전달물질·축삭 작용</del></td><td>파상풍=GABA·글리신 방출 차단→<b>경직·경련</b> / 코카인=<b>시냅스</b> 재흡수 차단 약물</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>신경전달물질</th><th>핵심 작용·기능</th><th>약물·질환·비교 단서</th></tr></thead>
+            <tbody>
+              <tr><td><b>아세틸콜린</b><br>(acetylcholine)</td><td>운동뉴런→골격근 니코틴성 수용체 결합(Na⁺ 유입·K⁺ 유출, 순양전하 유입 탈분극→수축); 뇌에서도 사용</td><td><b>쿠라레</b> 경쟁 차단→이완성 마비; <b>알츠하이머병</b>(분비 뉴런 퇴화); 분해효소로 제거</td></tr>
+              <tr><td><b>글루탐산·아스파르트산</b></td><td>아미노산 전달물질, 기억·학습에 중요</td><td>GABA는 글루탐산에서 생성</td></tr>
+              <tr><td><b>GABA</b>(·글리신)</td><td>대표 억제성; GABA<sub>A</sub>=Cl⁻ 채널(과분극·흥분 약화), GABA<sub>B</sub>=간접 조절(K⁺ 채널 등)</td><td><b>파상풍 독</b>: 척수 억제 뉴런의 GABA·글리신 방출 차단→억제 해제→경직·경련</td></tr>
+              <tr><td><b>노르에피네프린·에피네프린</b></td><td>생합성 아민; 위급 시 근육 혈류 증가·힘 사용, 혈압 유지 등</td><td>코카인이 재흡수 차단(교재: 높은 에너지)</td></tr>
+              <tr><td><b>도파민</b></td><td>의식·기억·기분·감각·근육 움직임·수면, 기분 좋은 느낌</td><td><b>코카인</b> 재흡수 차단(도취감·중독); <b>파킨슨병</b>(강의노트: 근육조절 부위 도파민 뉴런 퇴화)</td></tr>
+              <tr><td><b>세로토닌</b></td><td>식욕·생식·근육 움직임·수면·불안 조절(연합뉴런 분비)</td><td><b>세로토닌 재흡수 억제제</b>(우울증 치료); 우울증은 생물학·심리·환경 요인 함께 관여</td></tr>
+              <tr><td><b>엔도르핀</b></td><td>극심한 고통 완화(신경전달물질)</td><td><b>모르핀</b>(양귀비 성분): 재흡수 차단 아님, 엔도르핀 수용체에 직접 결합해 진통</td></tr>
+              <tr><td><b>산화질소(NO)</b>·일산화탄소</td><td>기체 전달물질; NO는 혈관벽 민무늬근 이완→혈관 팽창·혈류 증가</td><td>수업·교재 단순화: <b>비아그라</b>가 NO 제거 효소 억제(니코틴은 아세틸콜린 수용체 자극 흥분제로 다름)</td></tr>
+            </tbody>
+          </table></div>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>제거 경로·조작</th><th>기작</th><th>시냅스 결과</th></tr></thead>
+            <tbody>
+              <tr><td><b>확산 / 분해 / 재흡수</b>(reuptake)</td><td>틈 밖으로 퍼짐 / 효소 절단(아세틸콜린 분해 효소) / 운반단백질로 시냅스전 뉴런 회수·재사용</td><td>신호 종료(제거되지 않으면 수용체 결합·신호 지속)</td></tr>
+              <tr><td><b>재흡수 차단</b>·<b>분해효소 억제</b></td><td>이미 분비된 물질의 제거 지연(작용 장소=<b>시냅스</b>; 코카인은 노르에피네프린·도파민·세로토닌 회수 차단)</td><td>시냅스 틈 체류 증가 → <b>작용 시간 연장·효과 증가</b></td></tr>
+              <tr><td><b>분해효소 활성 증가</b> / <b>시냅스전 Ca²⁺ 통로 차단</b></td><td>전달물질 빠른 절단 / Ca²⁺ 유입·소포 융합 저해로 초기 방출 감소</td><td><b>작용 단축 또는 방출 감소</b>(연장 X)</td></tr>
+              <tr><td><b>Na⁺/K⁺ 펌프 억제</b> / <b>미엘린 수초 증가</b></td><td>막전위 유지 / 축삭 전도에 관여</td><td>시냅스 틈 전달물질 제거 지연의 직접 기작 아님</td></tr>
+            </tbody>
+          </table></div>
+          <p class="define"><strong>효과 증가 가능성 4가지:</strong> <b>재흡수 방지</b> · <b>분해 효소 억제</b> · <b>합성 효소 공급 증가</b> · <b>시냅스후 수용체 수 증가</b> — 모두 수용체 결합 기회를 늘린다.</p>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">쿠라레는 시냅스후 수용체 경쟁 차단(수축 방해), 재흡수·분해 억제는 체류 연장, 시냅스전 Ca²⁺ 통로 차단은 방출 감소.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>쿠라레(큐라레)</dt><dd>시냅스후 아세틸콜린 수용체 경쟁 차단 → 근육수축 방해(분비 차단 X)</dd>
+            <dt>파상풍 독</dt><dd>GABA·글리신 방출 차단 → 억제 해제 → 경직·경련</dd>
+            <dt>재흡수 차단·분해 억제</dt><dd>이미 분비된 물질 체류 연장(작용 장소=시냅스, 합성 증가 X)</dd>
+            <dt>코카인 vs 모르핀</dt><dd>코카인=재흡수 차단 약물 / 모르핀=엔도르핀 수용체 직접 결합</dd>
+            <dt>산화질소(NO)</dt><dd>기체 전달물질, 민무늬근 이완 → 혈관 팽창·혈류 증가</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-06">시냅스와 신호 전달</a> · <a href="#sec-05">활동전위·실무율·전도</a> · <a href="#sec-04">휴지전위와 펌프</a></p>
+        </div>
+      </article>
+
+      <!-- 신경계 구분·자율신경 출처: 1117 정리노트 L73–L217, 1117 복습문제 P10·P14·P19·P21·P30, 강의노트 12장 p3, 웹과제 12장 Q7, note-feedback q07 -->
+      <article class="topic" id="sec-08" data-label="신경계 구분·자율신경">
+        <h3>신경계 구분·자율신경</h3>
+        <div class="tags">
+          <span class="tag">단서: 구심성·원심성·체성·자율·교감·부교감</span>
+        </div>
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1117 정리노트 L125, 1117 복습문제 P21 보기 4, 웹과제 12장 Q7 보기 C 진단, note-feedback q07 -->
+              <tr><td>체성신경계가 조절하는 움직임</td><td><del>일차적으로 불수의적인 움직임</del></td><td>골격근의 <b>수의적</b>(의식적) 움직임 (불수의적 = 자율)</td></tr>
+              <!-- 출처: 1117 정리노트 L121·L127·L129, 1117 복습문제 P14 보기 1·2·4·5 -->
+              <tr><td>말초 → 중추로 신호를 들여보내는 뉴런</td><td><del>원심성·운동·억제성·연합뉴런</del></td><td><b>구심성 뉴런</b>(감각뉴런) — 연합뉴런은 중추 안</td></tr>
+              <!-- 출처: 1117 정리노트 L188–L189·L192, 1117 복습문제 P10 보기 2·4·P30 보기 3, 웹과제 12장 Q7 보기 D·E 진단 -->
+              <tr><td>자율신경계 하위 구분과 교감 활성 시 소화</td><td><del>구심·원심 / 수의·불수의 구분, 교감 시 소화 촉진</del></td><td><b>교감·부교감</b>뿐(대립 작용), 교감 시 소화 <b>억제</b></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+          <p class="define"><strong>분류 계층</strong> — <b>중추신경계(CNS)</b> = 뇌 + 척수(등으로 뻗은 척수도 말초가 아니라 중추, 연합뉴런 위치) · <b>말초신경계(PNS)</b> = 구심성 + 원심성 → <b>원심성</b> = 체성 + 자율 → <b>자율</b> = 교감 + 부교감</p>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>구분 단계·기준</th><th>갈래 A</th><th>갈래 B</th></tr></thead>
+            <tbody>
+              <tr><td><b>말초신경계(PNS)</b><br>기준: 신호 방향</td><td><b>구심성(afferent)</b><br>말초 → 중추(들어옴)<br>감각뉴런(sensory neuron)<br>하위 구분 없음</td><td><b>원심성(efferent)</b><br>중추 → 근육·기관(나감)<br>운동뉴런(motor neuron)<br>체성 + 자율로 분화</td></tr>
+              <tr><td><b>원심성 부위</b><br>기준: 의식적 조절 여부</td><td><b>체성신경계(somatic)</b><br>골격근(skeletal muscle) 연결<br>일차적으로 <b>수의적</b> 조절<br>(척수 반사와 구분)</td><td><b>자율신경계(autonomic)</b><br>심장·장 등 기관 연결<br><b>불수의적</b>(involuntary)<br>교감 + 부교감으로만 분화</td></tr>
+            </tbody>
+          </table></div>
+          <p class="define"><strong>방향 이름 아님</strong> — <b>연합뉴런(interneuron)</b>은 척수 등 중추 안에서 감각·운동뉴런을 연결. <b>흥분성·억제성</b>은 받는 세포에 주는 효과 이름이며 방향 구분이 아님.</p>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>자율신경계 (대립 작용)</th><th>교감신경계 (sympathetic)</th><th>부교감신경계 (parasympathetic)</th></tr></thead>
+            <tbody>
+              <tr><td>우세한 상황</td><td>위험·긴급·스트레스·흥분<br>싸움 혹은 도망(fight or flight), 왕성한 육체 활동</td><td>휴식·안정<br>조용하고 스트레스 없는 상태</td></tr>
+              <tr><td>심박수·혈압</td><td>심박수·강도 <b>증가</b>, 혈관 수축으로 혈압 <b>증가</b></td><td>심박수 <b>감소</b>, 혈압 <b>감소</b></td></tr>
+              <tr><td>소화</td><td><b>억제</b> (근육에 에너지 집중)</td><td><b>촉진</b> (소화 활동)</td></tr>
+              <tr><td>호흡·기타</td><td>폐 기관지 <b>확장</b>, 호흡 증가, 땀 분비 유도, 동공 확장</td><td>수업·강의노트 미언급 (소화·심박·혈압만 정반대 대비)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">뇌+척수는 중추, 말초는 구심(들어옴)·원심(나감), 원심은 체성(골격근·수의)·자율(기관·불수의), 자율은 교감·부교감 대립.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>뇌 + 척수</dt><dd>중추신경계(CNS) — 말초 X</dd>
+            <dt>말초 → 중추</dt><dd>구심성 뉴런(감각뉴런)</dd>
+            <dt>체성신경계</dt><dd>원심성, 골격근, 일차적 수의적 조절 (불수의 X)</dd>
+            <dt>자율신경계 하위</dt><dd>교감·부교감뿐 (대립 작용)</dd>
+            <dt>교감 vs 부교감</dt><dd>교감: 심박·혈압↑·기관지 확장·소화 억제 / 부교감: 심박·혈압↓·소화 촉진</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-03">뉴런·아교세포·수초</a> · <a href="#sec-09">중추 보호와 척수 반사</a></p>
+        </div>
+      </article>
+
+      <!-- 중추 보호와 척수 반사 출처: 1117 정리노트 L218–L395, 1117 복습문제 P3·P9·P16·P42·P43, 강의노트 12장 p3–4, 12장 웹과제 Q1·Q4, note-feedback q01·q04 -->
+      <article class="topic" id="sec-09" data-label="중추 보호와 척수 반사">
+        <h3>중추 보호와 척수 반사</h3>
+        <div class="tags">
+          <span class="tag">단서: 혈액뇌장벽·밀착연접·뇌척수액·뇌척수막·회수 반사</span>
+        </div>
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1117 정리노트 L264–L271, 1117 복습문제 P3·P43, 12장 웹과제 Q4 보기 A·B·D·E -->
+              <tr><td>혈액뇌장벽(BBB) 정체·작용</td><td><del>슈반세포·판막·뇌 조직(대뇌겉질·회색질), 수용성 약물 유입 도움</del></td><td><b>뇌 모세혈관 상피(내피)세포 밀착연접</b> — 혈액→뇌 유입 차단(약물도 막음)</td></tr>
+              <!-- 출처: 1117 정리노트 L361–L363, 1117 복습문제 P16 보기 2·3, 12장 웹과제 Q1 보기 A·B·C·E -->
+              <tr><td>회수 반사 경로·뇌 관여</td><td><del>뇌가 먼저 명령 / 연합뉴런 생략 / 원심성 먼저 시작</del></td><td><b>구심성→척수 연합뉴런→원심성</b> (뇌 참여 없이 수행, 통증은 손을 뗀 뒤 인식)</td></tr>
+              <!-- 출처: 1117 정리노트 L364–L365, 1117 복습문제 P42 보기 2·3 -->
+              <tr><td>회수 반사 두 근육 신호</td><td><del>두 근육 모두 흥분성(함께 수축) 또는 신호 뒤바뀜</del></td><td>수축 근육(굴근·이두근) <b>흥분성</b> + 이완 근육(신근·삼두근) <b>억제성</b> (펼 때 반대)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>보호 구조</th><th>정체</th><th>핵심 역할·판별 포인트</th></tr></thead>
+            <tbody>
+              <tr><td><b>뼈</b> (두개골·척추뼈)</td><td>뇌(두개골)·척수(척추뼈)를 감싸는 뼈</td><td>바깥 물리적 충격 차단 (혈액 속 물질·약물 차단은 아님)</td></tr>
+              <tr><td><b>뇌척수막</b> (meninges)</td><td>뇌와 척수를 둘러싼 막</td><td>뇌척수액과 함께 중추신경계 보호</td></tr>
+              <tr><td><b>뇌척수액</b> (CSF)</td><td>뇌와 척수를 둘러싼 액체</td><td>물리적 충격 흡수·완충, 영양분 공급, 노폐물 제거, 해로운 물질 보호 (약물 분해·판막 아님)</td></tr>
+              <tr><td><b>혈액뇌장벽</b> (BBB)</td><td><b>뇌 모세혈관 상피(내피)세포</b>가 <b>밀착연접(tight junction)</b>으로 틈 없이 붙은 혈관 벽</td><td>혈액→뇌로 세균·바이러스·독성 물질 유입 차단. 약물도 막아 <b>전구물질(precursor)</b> 투여 후 중추 안에서 약물로 전환. 일반 모세혈관은 느슨해 틈 있음</td></tr>
+            </tbody>
+          </table></div>
+          <ol class="chain">
+            <li><b>자극·구심성 입력:</b> 뜨거운 물체에 닿으면 <b>구심성 뉴런(감각뉴런)</b>이 척수로 신호 전달</li>
+            <li><b>척수 통합:</b> <b>척수 회백질</b>의 <b>연합뉴런</b>이 신호를 받아 뇌 명령 없이 원심성 뉴런으로 직접 분기</li>
+            <li><b>원심성 출력(회수 반사):</b> <b>굽히는 근육(굴근·이두근)</b> 운동뉴런에 <b>흥분성 신호(탈분극·수축)</b>, <b>펴는 근육(신근·삼두근)</b> 운동뉴런에 <b>억제성 신호(이완)</b> → 손을 뗌</li>
+            <li><b>뇌 인식(사후):</b> 일부 감각뉴런이 뇌로 신호를 전달 → 통증은 <b>손을 뗀 후</b> 인식</li>
+          </ol>
+          <ul>
+            <li><b>혈액뇌장벽 판별:</b> 뇌에도 모세혈관이 있으며 그 벽이 장벽이다. 슈반세포(말초 수초)·판막·감각과 운동뉴런 사이 막이 아니다. 보기에 ‘혈관 속으로’처럼 방향 오표기가 있더라도 <b>뇌 모세혈관 내피(상피)세포 밀착</b>을 짚은 항목으로 판별한다.</li>
+            <li><b>척수 정의:</b> 뇌와 말초신경계 사이 신호 통로(손상 시 연결 부위 마비) + 운동 반사를 조절하는 연합뉴런 신경망 보유. 연수(뇌간)도 구토·삼키기 반사를 맡지만 <b>뇌–말초 신호 통로</b> 조건은 <b>척수</b>에만 해당한다.</li>
+            <li><b>백질 vs 회색질(회백질):</b> <b>백질(백색질)</b>은 미엘린 수초로 싸인 <b>축삭</b>(하얌), <b>회색질(회백질)</b>은 <b>세포체·수상돌기</b> 부위이며 척수 회백질에 반사 연합뉴런이 있다.</li>
+          </ul>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">중추 보호는 뼈·뇌척수막·뇌척수액·혈액뇌장벽(뇌 모세혈관 밀착연접)이고, 회수 반사는 뇌 없이 구심성→척수 연합뉴런→원심성으로 먼저 손을 뗀다.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>밀착연접·뇌 모세혈관</dt><dd>혈액뇌장벽(BBB) — 혈액→뇌 유입 차단, 약물도 막아 전구물질 우회 (슈반세포·판막 X)</dd>
+            <dt>뇌척수막·뇌척수액</dt><dd>뇌·척수 보호·충격 완충·영양분 공급·노폐물 제거 (약물 분해 장벽 X)</dd>
+            <dt>회수 반사 순서</dt><dd>구심성 뉴런 → 척수 연합뉴런 → 원심성 뉴런 (통증은 손을 뗀 뒤 뇌 인식)</dd>
+            <dt>굽힐 때 두 근육</dt><dd>굴근(이두근) 흥분성·수축 + 신근(삼두근) 억제성·이완 (펼 때 반대)</dd>
+            <dt>뇌–말초 통로·운동반사</dt><dd>척수 (백질=축삭·수초, 회색질·회백질=세포체·수상돌기·반사 연합뉴런)</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-08">신경계 구분·자율신경</a> · <a href="#sec-03">뉴런·아교세포·수초</a> · <a href="#sec-10">뇌간·소뇌·시상·변연계</a></p>
+        </div>
+      </article>
+
+      <!-- 뇌간·소뇌·시상·변연계 출처: 1117 정리노트 L396–L691, 1117 복습문제 P8·P13·P36·P37·P38·P44·P45, 강의노트 12장 p4–5, 웹과제 12장 Q6·Q15, note-feedback q06·q15 -->
+      <article class="topic" id="sec-10" data-label="뇌간·소뇌·시상·변연계">
+        <h3>뇌간·소뇌·시상·변연계</h3>
+        <div class="tags">
+          <span class="tag">단서: 뇌간·소뇌·시상·시상하부·편도체·해마·변연계</span>
+          <span class="tag">교수님 강조</span>
+        </div>
+
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1117 정리노트 L458–L464, 1117 복습문제 P37·P38, 웹과제 12장 Q6 보기 B·D 진단 -->
+              <tr><td>뇌간·소뇌 기능 / 뇌사 기준</td><td><del>뇌교=균형, 소뇌=호흡 중추, 식물인간=인공호흡기</del></td><td><b>소뇌</b>=균형·협응, <b>연수</b>=호흡·심박, <b>뇌사</b>=뇌간 정지·인공호흡기</td></tr>
+              <!-- 출처: 1117 정리노트 L537–L544, 1117 복습문제 P8 보기 3·4·5 -->
+              <tr><td>감각 중계 vs 감정 기억 vs 후각</td><td><del>시상=감정 전달, 편도체=감각 중계, 기저핵=후각</del></td><td><b>시상</b>=감각 중계, <b>편도체</b>=공포·정서 기억, <b>후각엽</b>=후각</td></tr>
+              <!-- 출처: 1117 정리노트 L609·L655–L657, 1117 복습문제 P36·P44, 웹과제 12장 Q15 보기 A·E 진단 -->
+              <tr><td>해마 손상 / 정서·기억 신경망</td><td><del>단기·옛 기억 상실 / 단일 엽(두정엽)</del></td><td><b>단기→장기 전환</b>만 불가 / 여러 구조 신경망=<b>변연계</b></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+
+          <figure class="figure">
+            <svg viewBox="0 0 540 265" role="img" aria-label="뇌 단면 위치 도식: 대뇌, 사이뇌(시상·시상하부), 중뇌, 뇌교, 연수, 척수, 뇌교 뒤쪽 소뇌">
+              <g id="m10-brain">
+                <!-- 대뇌 외곽 (왼쪽=앞, 오른쪽=뒤) -->
+                <path d="M 168,132 C 160,62 212,26 266,28 C 322,30 356,66 350,122 C 346,142 328,150 306,147" class="fig-ink" fill="none" stroke-width="1.8"/>
+                <text x="258" y="54" text-anchor="middle" font-size="11" font-weight="700" class="fig-text">대뇌 겉질</text>
+                <text x="192" y="64" text-anchor="middle" font-size="10" class="fig-muted">앞</text>
+                <text x="322" y="102" text-anchor="middle" font-size="10" class="fig-muted">뒤(후두엽)</text>
+
+                <!-- 사이뇌 영역 (시상 + 시상하부) -->
+                <rect x="218" y="86" width="62" height="53" rx="16" class="fig-accent" fill="none" stroke-width="1.7" stroke-dasharray="4 3"/>
+                <ellipse cx="250" cy="103" rx="22" ry="10" class="fig-accent" fill="none" stroke-width="1.6"/>
+                <ellipse cx="240" cy="125" rx="16" ry="8" class="fig-accent" fill="none" stroke-width="1.6"/>
+                <!-- 뇌하수체 -->
+                <circle cx="232" cy="145" r="5" class="fig-ink" fill="none" stroke-width="1.5"/>
+
+                <!-- 뇌간: 중뇌 -> 뇌교(앞 돌출) -> 연수 -->
+                <rect x="245" y="140" width="28" height="20" rx="4" class="fig-ink" fill="none" stroke-width="1.6"/>
+                <path d="M 245,160 L 273,160 L 273,192 L 245,192 C 231,188 231,164 245,160 Z" class="fig-ink" fill="none" stroke-width="1.8"/>
+                <path d="M 246,192 L 272,192 L 269,224 L 249,224 Z" class="fig-ink" fill="none" stroke-width="1.6"/>
+                <!-- 척수 -->
+                <path d="M 250,224 L 250,256 M 268,224 L 268,256" class="fig-ink" stroke-opacity="0.45" fill="none" stroke-width="1.6" stroke-dasharray="3 2"/>
+
+                <!-- 소뇌 (뇌교 뒤쪽) -->
+                <ellipse cx="313" cy="180" rx="30" ry="22" class="fig-ink" fill="none" stroke-width="1.8"/>
+                <path d="M 294,174 Q 313,168 332,174 M 292,184 Q 313,178 334,184" class="fig-ink" stroke-opacity="0.45" fill="none" stroke-width="1"/>
+              </g>
+
+              <g id="m10-labels-left">
+                <line x1="158" y1="68" x2="220" y2="88" class="fig-accent" stroke-width="1.2" stroke-dasharray="3 2"/>
+                <circle cx="220" cy="88" r="2.8" class="fig-dot"/>
+                <text x="152" y="72" text-anchor="end" font-size="11" font-weight="700" class="fig-text">사이뇌 (시상+시상하부)</text>
+
+                <line x1="158" y1="98" x2="228" y2="103" class="fig-accent" stroke-width="1.2"/>
+                <circle cx="228" cy="103" r="2.8" class="fig-dot"/>
+                <text x="152" y="102" text-anchor="end" font-size="11" class="fig-text">시상 (감각 중계)</text>
+
+                <line x1="158" y1="125" x2="224" y2="125" class="fig-accent" stroke-width="1.2"/>
+                <circle cx="224" cy="125" r="2.8" class="fig-dot"/>
+                <text x="152" y="129" text-anchor="end" font-size="11" class="fig-text">시상하부 (항상성)</text>
+
+                <line x1="158" y1="152" x2="227" y2="145" class="fig-ink" stroke-opacity="0.45" stroke-width="1.2"/>
+                <circle cx="227" cy="145" r="2.5" class="fig-dot"/>
+                <text x="152" y="156" text-anchor="end" font-size="11" class="fig-text">뇌하수체 (밑 혹)</text>
+
+                <line x1="158" y1="180" x2="235" y2="176" class="fig-ink" stroke-width="1.2"/>
+                <circle cx="235" cy="176" r="2.8" class="fig-dot"/>
+                <text x="152" y="184" text-anchor="end" font-size="11" font-weight="700" class="fig-text">뇌교 (앞 돌출·호흡 다듬기)</text>
+
+                <line x1="158" y1="210" x2="247" y2="208" class="fig-ink" stroke-width="1.2"/>
+                <circle cx="247" cy="208" r="2.8" class="fig-dot"/>
+                <text x="152" y="214" text-anchor="end" font-size="11" font-weight="700" class="fig-text">연수 (호흡·심박·구토·삼키기)</text>
+
+                <line x1="158" y1="240" x2="250" y2="240" class="fig-ink" stroke-opacity="0.45" stroke-width="1.2"/>
+                <circle cx="250" cy="240" r="2.5" class="fig-dot"/>
+                <text x="152" y="244" text-anchor="end" font-size="11" class="fig-muted">척수 (신호 전달·반사)</text>
+              </g>
+
+              <g id="m10-labels-right">
+                <line x1="342" y1="78" x2="372" y2="78" class="fig-ink" stroke-opacity="0.45" stroke-width="1.2"/>
+                <circle cx="342" cy="78" r="2.5" class="fig-dot"/>
+                <text x="378" y="82" text-anchor="start" font-size="11" class="fig-text">대뇌 겉질</text>
+                <text x="378" y="96" text-anchor="start" font-size="10" class="fig-muted">시각 1차 처리=뒤쪽 후두엽</text>
+
+                <line x1="273" y1="149" x2="372" y2="134" class="fig-ink" stroke-width="1.2"/>
+                <circle cx="273" cy="149" r="2.8" class="fig-dot"/>
+                <text x="378" y="138" text-anchor="start" font-size="11" font-weight="700" class="fig-text">중뇌 (안구 운동)</text>
+
+                <line x1="343" y1="180" x2="372" y2="180" class="fig-ink" stroke-width="1.2"/>
+                <circle cx="343" cy="180" r="2.8" class="fig-dot"/>
+                <text x="378" y="180" text-anchor="start" font-size="11" font-weight="700" class="fig-text">소뇌 (뇌교 뒤쪽)</text>
+                <text x="378" y="194" text-anchor="start" font-size="10" class="fig-muted">균형·협응·운동 능력 학습</text>
+
+                <line x1="272" y1="214" x2="372" y2="226" class="fig-ink" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="3 2"/>
+                <text x="378" y="228" text-anchor="start" font-size="11" class="fig-text">뇌간 = 중뇌 + 뇌교 + 연수</text>
+                <text x="378" y="242" text-anchor="start" font-size="10" class="fig-muted">중심부 그물 구조 = 망상체</text>
+              </g>
+            </svg>
+            <figcaption>단면 판별: 지시선 <b>끝점</b>이 앞 돌출이면 뇌교, 뒤쪽이면 소뇌, 뇌교 아래면 연수. 사이뇌 전체 영역을 가리키면 시상하부(항상성)까지 포함해 읽는다.</figcaption>
+          </figure>
+
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>구조</th><th>위치</th><th>핵심 기능·판별</th></tr></thead>
+            <tbody>
+              <tr><td><b>중뇌</b> (midbrain)</td><td>뇌간 맨 위</td><td>눈동자 움직임(안구 운동) 조절</td></tr>
+              <tr><td><b>뇌교</b> (pons)</td><td>뇌간 가운데 (앞쪽 돌출)</td><td>호흡 리듬을 부드럽게 다듬음 (리듬 생성 X)</td></tr>
+              <tr><td><b>연수</b> (medulla oblongata)</td><td>뇌간 맨 아래 (척수 바로 위)</td><td>호흡 리듬 생성·호흡·심박수 조절, 구토 반사·삼키기 반사(기도 입구 닫힘). 소속은 뇌간, 뇌간 안 세부 중추는 연수</td></tr>
+              <tr><td><b>소뇌</b> (cerebellum)</td><td>뇌교 뒤쪽</td><td>감각 입력 통합·몸 움직임 조절·균형/근육 협응·운동 능력 기억과 학습</td></tr>
+              <tr><td><b>망상체</b> (reticular formation)</td><td>뇌간 중심부 (뉴런 그물)</td><td>중요한 감각 신호만 골라내는 필터; 무의식→의식 깨어날 때 제일 먼저 각성</td></tr>
+            </tbody>
+          </table></div>
+
+          <p class="define"><strong>뇌사 vs 식물인간:</strong> 가르는 기준은 <b>뇌간 생존 여부</b>. <b>뇌사</b>는 뇌간 포함 뇌 전체 기능 상실 → 자발 호흡 불가 → 인공호흡기 필요(연수 반사 X). <b>식물인간</b>은 뇌간(연수) 생존 → 스스로 호흡 → 인공호흡기 불필요(삼키기 등 연수 반사 남을 수 있음).</p>
+
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>구조</th><th>위치</th><th>핵심 기능·판별</th></tr></thead>
+            <tbody>
+              <tr><td><b>시상</b> (thalamus)</td><td>사이뇌 위쪽(뇌간 위)</td><td>감각 정보를 받아 대뇌 피질로 전달하는 <b>중계</b> (감정·공포 신호는 편도체)</td></tr>
+              <tr><td><b>시상하부</b> (hypothalamus)</td><td>사이뇌 아래쪽(시상 아래)</td><td><b>항상성 조절 중추</b>(체온·Na⁺ 농도·식욕·삼투압·혈당량), 호르몬 분비·일주기 리듬</td></tr>
+              <tr><td><b>뇌하수체</b> (pituitary gland)</td><td>시상하부 바로 밑 돌출</td><td>시상하부 아래에 매달린 구조</td></tr>
+              <tr><td><b>후각엽</b> (olfactory lobe)</td><td>변연계 구성 부위</td><td>후각 정보가 들어오는 곳 (기저핵 X)</td></tr>
+            </tbody>
+          </table></div>
+
+          <ol class="chain">
+            <li>온몸 감각</li>
+            <li>척수</li>
+            <li>뇌간 중심부 (망상체 필터)</li>
+            <li>시상 (중계)</li>
+            <li>대뇌 (하행은 역순)</li>
+          </ol>
+
+          <p class="define"><strong>변연계(limbic system):</strong> 편도체·해마·시상·시상하부·기저핵·후각엽 등 <b>여러 뇌 구조가 정서(두려움·분노·공포·기쁨·동기부여·정서적 유대)와 기억에 함께 관여하는 기능적 신경망</b>. 단일 엽(두정엽)·반구 연결 축삭 다발(뇌량)·생존 중추(연수)·단일 구성 요소(시상하부)와 구별.</p>
+
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>구조</th><th>핵심 기능</th><th>손상·제거 결과</th></tr></thead>
+            <tbody>
+              <tr><td><b>편도체</b> (amygdala)</td><td>정서적 경험 정보를 변연계로 전달 = <b>공포와 관련된 기억</b></td><td>제거한 쥐는 고양이를 무서워하지 않음</td></tr>
+              <tr><td><b>해마</b> (hippocampus)</td><td><b>단기기억 → 장기기억 전환</b>, 정보를 전두엽으로 보냄</td><td>단기기억(방금 들은 번호)·손상 전 장기기억(옛 친구)은 정상, <b>새 장기기억 형성만 불가</b> (알코올 마비 필름 끊김도 저장 자체 불가 → 최면 복구 X)</td></tr>
+            </tbody>
+          </table></div>
+
+          <ul>
+            <li><strong>기억(memory):</strong> 감각·운동 경험과 사고의 저장과 되새김 — <b>단기기억</b>(수초~길어야 1시간) vs <b>장기기억</b>(수일~평생).</li>
+            <li><strong>학습(learning):</strong> 기억으로 저장된 경험이나 정보에 의존하여 주어진 자극에 대한 반응이 변하는 것.</li>
+            <li><strong>의식(consciousness):</strong> 자기 자신·자아의 정체성·주변을 알고, 경험하는 사건의 중요성과 예측되는 결과를 이해하는 것.</li>
+          </ul>
+        </div>
+
+        <div class="sum" hidden>
+          <p class="sum-lead">뇌간(위→아래 중뇌·뇌교·연수)은 생존·호흡·뇌사 기준, 뒤쪽은 소뇌(균형), 사이뇌는 시상(감각 중계)+시상하부(항상성), 변연계는 편도체(공포)·해마(단기→장기 전환) 포함 정서·기억 신경망.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>단면 앞 돌출 / 뒤쪽 / 아래</dt><dd>앞=뇌교(호흡 다듬기), 뒤=소뇌(균형·협응), 아래=연수(호흡·심박)</dd>
+            <dt>뇌사 vs 식물인간</dt><dd>뇌간 정지=뇌사(인공호흡기 O), 뇌간 생존=식물인간(자발 호흡)</dd>
+            <dt>시상 vs 시상하부 vs 편도체</dt><dd>시상=감각 중계, 시상하부=항상성·호르몬, 편도체=공포 기억</dd>
+            <dt>해마 손상 / 필름 끊김</dt><dd>단기·옛 장기기억 정상, 단기→장기 전환만 불가</dd>
+            <dt>여러 구조 정서·기억 신경망</dt><dd>변연계 (두정엽·뇌량·연수·시상하부 X)</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-09">중추 보호와 척수 반사</a> · <a href="#sec-11">대뇌 4엽·언어·뇌량</a></p>
+        </div>
+      </article>
+
+      <!-- 대뇌 4엽·언어·뇌량 출처: 1117 정리노트 L692–L966, 1117 복습문제 P1·P4·P7·P11·P35, 강의노트 12장 p4–p5, 웹과제 12장 Q6·Q15, 웹과제 12장 note-feedback q06·q15 -->
+      <article class="topic" id="sec-11" data-label="대뇌 4엽·언어·뇌량">
+        <h3>대뇌 4엽·언어·뇌량</h3>
+        <div class="tags">
+          <span class="tag">단서: 4엽·브로카·베르니케·PET·fMRI·뇌량·분리뇌</span>
+          <span class="tag">교수님 강조</span>
+        </div>
+
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1117 정리노트 L747·L844, 1117 복습문제 P1·P11, 웹과제 12장 Q6 보기 E -->
+              <tr><td>시각 중추(뇌 영상 앞쪽 화살표 반대편 끝)</td><td><del>측두엽·앞쪽 대뇌 겉질·시상하부</del></td><td><b>후두엽</b>(뒤통수 쪽)</td></tr>
+              <!-- 출처: 1117 정리노트 L751·L756, 강의노트 12장 p5 -->
+              <tr><td>빠르고 유창하지만 의미 없는 말</td><td><del>브로카 영역 손상</del></td><td><b>베르니케 영역</b> 손상(이해 장애)</td></tr>
+              <!-- 출처: 1117 정리노트 L930·L934·L939, 1117 복습문제 P35 -->
+              <tr><td>분리뇌 환자가 왼쪽 시야로만 본 것</td><td><del>말할 수 있음 · 오른손으로 고름</del></td><td><b>말하지 못함</b> · <b>왼손</b>으로 쓰거나 고름</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+
+          <p class="define"><strong>대뇌 피질(대뇌겉질)</strong>: 대뇌 표면에 세포가 늘어선 층(주름으로 표면적 확대). <strong>연합영역</strong>: 감각영역 정보를 통합해 반응을 생성하고 1차 운동영역으로 보냄.</p>
+
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>대뇌 4엽</th><th>위치</th><th>주요 기능·언어 영역</th></tr></thead>
+            <tbody>
+              <tr><td><b>전두엽</b> (frontal lobe)</td><td>이마 쪽(앞)</td><td>1차 운동영역(체성감각영역 앞 띠모양)·계획성·자아의식(게이지 사례), <b>브로카 영역</b></td></tr>
+              <tr><td><b>두정엽</b> (parietal lobe)</td><td>정수리 쪽(위)</td><td>1차 체성감각 영역(두정엽 가로지르는 띠모양) · 정서·기억 기능적 신경망은 변연계</td></tr>
+              <tr><td><b>측두엽</b> (temporal lobe)</td><td>옆</td><td>청각·언어 (<b>베르니케 영역</b>은 두정엽과 측두엽에 걸침)</td></tr>
+              <tr><td><b>후두엽</b> (occipital lobe)</td><td>뒤통수 쪽(뒤)</td><td><b>시각 중추</b>(시각 정보 1차 처리, 뇌 영상 앞쪽 화살표 반대편 끝 활성 = 보기)</td></tr>
+            </tbody>
+          </table></div>
+
+          <p class="define"><strong>실어증(언어 영역 손상)</strong> — 속도가 아니라 <b>의미가 통하는지</b>로 구별: <b>브로카 영역</b>(전두엽, 언어 표현·입 근육 조절) 손상 = 의미는 통하지만 느리고 더듬음 / <b>베르니케 영역</b>(두정엽·측두엽 경계, 언어 이해) 손상 = 빠르고 유창하지만 의미 없음.</p>
+
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>뇌 측정 기법</th><th>보는 대상</th><th>측정 방식·주의</th></tr></thead>
+            <tbody>
+              <tr><td><b>PET</b> (양전자 방출 단층촬영)</td><td><b>포도당 소모</b></td><td>방사성 동위원소 표지 포도당 신호 · 물질대사율·혈류 흐름 감지 ("양성자"는 오기)</td></tr>
+              <tr><td><b>fMRI</b> (기능적 자기공명영상)</td><td><b>산소 소모(간접)</b></td><td>산소 결합/비결합 헤모글로빈 신호 차이 · 뉴런 전기 신호 직접 측정 X</td></tr>
+              <tr><td><b>뇌전도(EEG)</b></td><td><b>뇌 뉴런 전기 신호</b></td><td>Na⁺ 유입 신호를 두피 전극으로 기록 (심장 전기 신호는 심전도 ECG)</td></tr>
+            </tbody>
+          </table></div>
+
+          <p class="define"><strong>디폴트 모드 네트워크(DMN)</strong>: 아무것도 안 할 때(멍때리기·잠 안 올 때 잡생각·창의적 생각) 활성화되는 3차원 연결 네트워크 — 아무것도 안 해도 뇌 전체가 쉬지 않음.</p>
+
+          <p class="define"><strong>측화(lateralization)</strong>: 몇몇 고위 기능은 양쪽 반구에 분포하지만 일부는 한쪽 대뇌 반구에 치우쳐 존재. <strong>뇌량(corpus callosum)</strong>: <b>좌우 두 대뇌 반구</b>를 다리처럼 잇는 두꺼운 축삭 다발(전두엽–후두엽·뇌하수체–시상하부·척수 회백질–백질·소뇌–척수 연결 X).</p>
+
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>반구</th><th>교차 지배(몸·시야)</th><th>우세 기능</th></tr></thead>
+            <tbody>
+              <tr><td><b>좌반구</b></td><td><b>몸 오른쪽</b> · 두 눈의 <b>오른쪽 시야</b></td><td><b>언어(언어 중추)</b>·말하기·쓰기·추론·논리·분석·과학·수학적 계산</td></tr>
+              <tr><td><b>우반구</b></td><td><b>몸 왼쪽</b> · 두 눈의 <b>왼쪽 시야</b></td><td><b>음악적·예술적 능력</b>·공간감각/공간 인지·직관력(직감적 사고)·상상력·퍼즐·비언어적 구체화 과정</td></tr>
+            </tbody>
+          </table></div>
+
+          <ul>
+            <li><b>분리뇌(간질 치료로 뇌량 절단, 스페리 실험)</b>: 기준은 눈이 아니라 <b>시야</b> — 왼쪽 눈을 가려도 오른쪽 눈의 왼쪽 시야는 우반구로 감.</li>
+            <li><b>오른쪽 시야</b> → 좌반구(언어 중추) 도달 → 본 것을 <b>말할 수 있음</b>.</li>
+            <li><b>왼쪽 시야</b> → 우반구 도달(좌반구 미도달) → <b>말하지 못함</b>, 우반구가 맡는 <b>왼손</b>으로 쓰거나("스푼") 골라냄(오른손 불가).</li>
+          </ul>
+        </div>
+
+        <div class="sum" hidden>
+          <p class="sum-lead">후두엽은 시각·전두엽은 운동과 브로카·두정/측두 경계는 베르니케, PET는 포도당·fMRI는 산소, 뇌량은 좌우 반구를 잇고 언어 중추는 좌반구.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>뒤통수 / 화살표 반대편 끝</dt><dd>후두엽 (시각 중추·보기)</dd>
+            <dt>유창·무의미 / 느리고 더듬음</dt><dd>베르니케(이해) / 브로카(표현)</dd>
+            <dt>PET / fMRI / EEG</dt><dd>포도당 / 산소(간접) / 뇌 전기 신호</dd>
+            <dt>뇌량</dt><dd>좌우 두 대뇌 반구 연결 축삭 다발</dd>
+            <dt>분리뇌 왼쪽 시야</dt><dd>우반구 도달 → 말 못함, 왼손 선택</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-10">뇌간·소뇌·시상·변연계</a> · <a href="#sec-14">시각과 망막 배선</a></p>
+        </div>
+      </article>
+
+      <!-- 감각수용기 5유형 출처: 1117 정리노트 L967–L1046, 1117 복습문제 P2·P12·P18·P39, 강의노트 12장 p5 -->
+      <article class="topic" id="sec-12" data-label="감각수용기 5유형">
+        <h3>감각수용기 5유형</h3>
+        <div class="tags">
+          <span class="tag">단서: 기계수용기·고유수용기·캡사이신</span>
+        </div>
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1117 정리노트 L1014–L1015, 1117 복습문제 P39 -->
+              <tr><td>고추의 캡사이신(매운맛) 수용기</td><td><del>화학수용기 (다섯 가지 맛에 포함)</del></td><td><b>통각수용기</b> (매운맛은 맛이 아님)</td></tr>
+              <!-- 출처: 1117 정리노트 L1017–L1018, 1117 복습문제 P18 -->
+              <tr><td>균형 유지·손발 위치 감지 수용기</td><td><del>자기수용기·전기수용기 · 여섯 번째 유형</del></td><td><b>고유수용기</b> (<b>기계수용기</b>에 속함)</td></tr>
+              <!-- 출처: 1117 정리노트 L1013·L1019, 1117 복습문제 P2 -->
+              <tr><td>감각수용기의 정의와 위치</td><td><del>시냅스 화학물질 · 중추신경계에 위치</del></td><td>자극 감지 <b>세포·구조</b> · 대부분 동물 공통 <b>5가지 유형</b></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+          <p class="define"><strong>분류 기준:</strong> 위치(중추신경계 여부)가 아니라 <b>받아들이는 자극의 종류</b>로 나눔. 대부분 동물에 공통인 기본 유형은 <b>5가지</b>.</p>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>유형 (영어)</th><th>감지 자극</th><th>예·위치 및 시험 단서</th></tr></thead>
+            <tbody>
+              <tr><td><b>기계수용기</b> (mechanoreceptor)</td><td>물리적 에너지 (압력·진동·몸의 위치·가속 변화)</td><td>청각수용기(귀 모세포), 촉감·압력, <b>고유수용기</b>(손발 위치·근육 수축·물건 무게·균형)</td></tr>
+              <tr><td><b>광수용기</b> (photoreceptor)</td><td>빛 에너지</td><td>눈의 망막 (간상세포·원추세포)</td></tr>
+              <tr><td><b>화학수용기</b> (chemoreceptor)</td><td>화학 물질·화학적 상태 (맛·냄새 분자, 산성)</td><td>미각(혀의 미뢰)·후각(코). 5가지 맛: <b>짠맛·단맛·쓴맛·신맛·감칠맛</b>(우마미, MSG)</td></tr>
+              <tr><td><b>온도수용기</b> (thermoreceptor)</td><td>열에너지 흐름 (차가움·뜨거움)</td><td>피부뿐 아니라 체온 조절 중추인 <b>시상하부</b>에도 위치</td></tr>
+              <tr><td><b>통각수용기</b> (nociceptor)</td><td>조직 손상·유해 화학물질 (통증)</td><td>피부·일부 내부기관, 고추의 <b>캡사이신</b> (강의노트 'nocireceptor'는 오기)</td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li><b>고유수용기(proprioceptor):</b> 별도 유형이 아니라 <b>기계수용기</b> 소속. 중추신경계가 균형·평형 유지와 손발 위치 감지에 사용하며, 일부 동물의 자기수용기(magnetoreceptor)·전기수용기(electroreceptor)와 구별.</li>
+            <li><b>청각수용기:</b> 소리(공기 진동)가 모세포 털을 물리적으로 구부려 신호를 내므로 <b>기계수용기</b>(화학수용기 X).</li>
+            <li><b>감각수용기 오개념 소거:</b> 시냅스를 건너는 화학물질은 신경전달물질이고, 역치는 막전위 값이지 수용기가 만드는 것이 아님.</li>
+          </ul>
+        </div>
+        <div class="layer prof later">
+          <span class="badge">교수님: 몰라도 됨</span>
+          <p>골격계(근육·뼈)는 수업에서 통째로 생략했고 시험 범위 제외로 공지됨.</p>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">감각수용기는 위치가 아니라 자극 종류로 기계·광·화학·온도·통각 5유형으로 나누며, 소리·손발 위치는 기계, 캡사이신은 통각수용기.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>캡사이신·매운맛</dt><dd>통각수용기 (화학수용기·5가지 맛 X)</dd>
+            <dt>청각수용기</dt><dd>기계수용기 (물리적 진동 감지)</dd>
+            <dt>손발 위치·균형</dt><dd>고유수용기 = 기계수용기 (자기·전기수용기 X)</dd>
+            <dt>온도수용기 위치</dt><dd>피부 + 시상하부 (피부만 X)</dd>
+            <dt>감각수용기 정의</dt><dd>환경 자극 감지 기관 · 동물 공통 5유형 (신경전달물질 X)</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-13">청각과 귀의 경로</a> · <a href="#sec-14">시각과 망막 배선</a> · <a href="#sec-07">신경전달물질·제거·약물</a></p>
+        </div>
+      </article>
+
+      <!-- 청각과 귀의 경로 출처: 1117 정리노트 L1051–L1195, 1117 복습문제 P5·P6·P32·P33, 강의노트 12장 p6, 웹과제 12장 Q2, note-feedback q02 -->
+      <article class="topic" id="sec-13" data-label="청각과 귀의 경로">
+        <h3>청각과 귀의 경로</h3>
+        <div class="tags">
+          <span class="tag">단서: 고막·타원창·달팽이관·기저막</span>
+          <span class="tag">교수님 강조</span>
+        </div>
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 웹과제 12장 Q2 보기 A·B·D·E 진단, 1117 복습문제 P5·P6, 강의노트 12장 p6 -->
+              <tr><td>음파 전달 순서의 시작·경로</td><td><del>유스타키오관·타원창·코르티기관 먼저</del></td><td><b>귓바퀴→고막→세 뼈→타원창→달팽이관</b> (유스타키오관은 압력 조절 통로)</td></tr>
+              <!-- 출처: 1117 정리노트 L1132–L1135, 1117 복습문제 P33 -->
+              <tr><td>같은 높이에서 소리를 키울 때</td><td><del>활동전위 크기 증가·기저막 위치 이동</del></td><td><b>진폭</b> 증가 → 같은 크기 활동전위의 <b>빈도</b>만 증가</td></tr>
+              <!-- 출처: 1117 정리노트 L1136·L1141, 1117 복습문제 P32, 강의노트 12장 p6 -->
+              <tr><td>높은 음이 흔드는 기저막 부위</td><td><del>달팽이관 바깥 끝부분(넓은 쪽)</del></td><td><b>타원창 쪽 앞·안쪽 좁은 부위</b> (노화 시 여기부터 손상)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+          <ol class="chain">
+            <li><strong>귓바퀴</strong>(음파 집음)</li>
+            <li><strong>고막</strong>(공기 진동)</li>
+            <li><strong>망치뼈→모루뼈→등자뼈</strong>(지렛대 증폭)</li>
+            <li><strong>타원창</strong>(난원창, 입구 막)</li>
+            <li><strong>달팽이관</strong>(액체 진동)</li>
+            <li><strong>기저막·모세포·덮개막</strong>(코르티 기관)</li>
+            <li><strong>기계적 개폐성 채널</strong> 열림 → 모세포 신경전달물질 분비</li>
+            <li><strong>청각 신경</strong>(구심성 뉴런) 활동전위 → 뇌</li>
+          </ol>
+          <p class="define"><strong>코르티 기관</strong>: 달팽이관 안의 기저막·모세포·덮개막(피개막). 진동을 감지하는 <b>모세포</b>(털 모, 毛)는 고막·타원창이 아니라 여기에 있으며, 털이 구부러지면 신경전달물질 분비가 자극되고 활동전위는 청각 신경에서 생긴다.</p>
+          <p class="define"><strong>유스타키오관</strong>: 중이에서 목구멍으로 이어진 관. 주변 대기압 변화에 의한 고막 손상을 막는 통로이며, <b>음파 전달 경로·모세포 위치가 아니다</b>.</p>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>구분</th><th>소리의 크기 (크다·작다)</th><th>소리의 높이 (높다·낮다)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>결정 물리량</strong></td><td><b>진폭</b>(amplitude)</td><td><b>진동수</b>(주파수, frequency) · 파장 짧을수록 고음</td></tr>
+              <tr><td><strong>귀·뇌 구분</strong></td><td><b>활동전위 빈도</b> (개별 크기는 실무율로 일정)</td><td><b>기저막 반응 위치</b></td></tr>
+              <tr><td><strong>위치·변화</strong></td><td>같은 높이에서 크기만 키우면 위치 불변</td><td><b>고음</b>=안쪽·앞부분(타원창 쪽, 좁고 단단) / <b>저음</b>=바깥 끝부분(넓고 유연) · 노화성 난청은 앞부분부터 손상돼 고음부터 소실</td></tr>
+            </tbody>
+          </table></div>
+          <figure class="figure">
+            <svg viewBox="0 0 540 132" role="img" aria-label="펴 놓은 기저막에서 타원창 쪽 앞·안쪽 좁은 부위는 고음, 바깥 끝부분 넓은 쪽은 저음에 반응함을 나타낸 도식">
+              <defs>
+                <marker id="m13-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="fig-ink"/>
+                </marker>
+              </defs>
+              <text x="48" y="48" text-anchor="middle" class="fig-muted" font-size="11">타원창</text>
+              <line x1="16" y1="60" x2="82" y2="60" class="fig-ink" stroke-width="1.8" marker-end="url(#m13-arrow)"/>
+              <polygon points="92,52 508,38 508,82 92,68" class="fig-ink" fill="none" stroke-width="1.8"/>
+              <circle cx="126" cy="60" r="6" class="fig-dot"/>
+              <circle cx="468" cy="60" r="6" class="fig-dot"/>
+              <text x="126" y="22" text-anchor="middle" class="fig-text" style="fill: var(--accent)" font-size="12" font-weight="700">고음 (큰 진동수)</text>
+              <text x="468" y="22" text-anchor="middle" class="fig-text" font-size="12" font-weight="700">저음 (작은 진동수)</text>
+              <text x="126" y="104" text-anchor="middle" class="fig-text" font-size="11">앞·안쪽 (좁고 단단)</text>
+              <text x="126" y="120" text-anchor="middle" class="fig-muted" font-size="10.5">노화 시 먼저 손상</text>
+              <text x="468" y="104" text-anchor="middle" class="fig-text" font-size="11">바깥 끝부분 (넓고 유연)</text>
+              <text x="468" y="120" text-anchor="middle" class="fig-muted" font-size="10.5">파장이 길수록 끝쪽</text>
+            </svg>
+            <figcaption>펴 놓은 기저막: 강의노트의 '안쪽 좁은 부위'는 타원창에 가까운 앞부분(고음)이다.</figcaption>
+          </figure>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">음파는 귓바퀴→고막→망치·모루·등자뼈→타원창→달팽이관(코르티 기관) 순, 크기는 진폭·활동전위 빈도, 높이는 진동수·기저막 위치로 판별.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>음파 전달 순서</dt><dd>귓바퀴→고막→망치·모루·등자뼈→타원창→달팽이관</dd>
+            <dt>유스타키오관</dt><dd>중이 압력 조절 통로 (음파 경로·모세포 위치 X)</dd>
+            <dt>모세포 위치</dt><dd>달팽이관 안 코르티 기관 (고막·타원창 X)</dd>
+            <dt>진폭 (소리 크기)</dt><dd>활동전위 빈도 증가 (개별 크기·기저막 위치 불변)</dd>
+            <dt>진동수 (음높이)</dt><dd>고음=타원창 쪽 좁은 앞·안쪽 / 저음=바깥 끝쪽</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-05">활동전위·실무율·전도</a> · <a href="#sec-12">감각수용기 5유형</a> · <a href="#sec-14">시각과 망막 배선</a></p>
+        </div>
+      </article>
+
+      <!-- 시각과 망막 배선 출처: 1117 정리노트 L1200–L1466, 1117 복습문제 P15·P17·P20·P22·P31·P34, 강의노트 12장 p6, 웹과제 12장 Q12 -->
+      <article class="topic" id="sec-14" data-label="시각과 망막 배선">
+        <h3>시각과 망막 배선</h3>
+        <div class="tags">
+          <span class="tag">단서: 간상·원추·로돕신·포톱신·중심오목·맹점·신경절세포</span>
+        </div>
+        <div class="layer warn">
+          <span class="layer-title">함정</span>
+          <div class="table-wrap"><table class="pairs">
+            <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
+            <tbody>
+              <!-- 출처: 1117 정리노트 L1335–L1338, 1117 복습문제 P15·P20, 웹과제 12장 Q12 보기 E -->
+              <tr><td>간상세포 vs 원추세포</td><td><del>간상=색·포톱신 / 원추=저조도·로돕신</del></td><td><b>간상=저조도(약한 빛)·흑백·로돕신</b> / <b>원추=강한 빛·색(3종)·포톱신</b></td></tr>
+              <!-- 출처: 1117 정리노트 L1254–L1255·L1266–L1270, 강의노트 12장 p6, 웹과제 12장 Q12 보기 C -->
+              <tr><td>섬모체근(모양체근) 수축 vs 이완</td><td><del>수축하면 수정체가 얇아져 먼 곳 초점</del></td><td><b>수축=구형(두꺼움)·가까운 곳</b> / <b>이완=인대가 당김(납작)·먼 곳</b></td></tr>
+              <!-- 출처: 1117 정리노트 L1420–L1427, 1117 복습문제 P31·P34, 웹과제 12장 Q12 보기 A·D -->
+              <tr><td>중심오목(중심와) vs 맹점</td><td><del>중심오목에 간상세포 밀집 / 맹점에 원추세포</del></td><td><b>중심오목=원추세포 밀집(간상 없음)</b> / <b>맹점=시신경 출구, 광수용기 모두 없음</b></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="layer formal">
+          <span class="layer-title">핵심 판별</span>
+          <ol class="chain">
+            <li><strong>각막</strong>(맨 바깥 막)</li>
+            <li><strong>동공</strong>(홍채가 크기 조절: 강빛 축소·약빛 확대)</li>
+            <li><strong>수정체</strong>(초점 조절 렌즈)</li>
+            <li><strong>망막</strong>(상 맺힘, 광수용기)</li>
+          </ol>
+          <p class="define"><strong>초점·눈 구조</strong> — 수정체는 섬모체(모양체)에 인대로 연결되며, <b>섬모체근(모양체근)</b>이 수축하면 인대 당김이 줄어 구형(두꺼움, <b>가까운 곳</b>), 이완하면 인대가 양쪽으로 당겨 납작·얇아짐(<b>먼 곳</b>). <b>근시</b>=상이 망막 앞, <b>원시</b>=상이 망막 뒤(안경 렌즈로 교정). 사람 눈 구조는 각막·홍채·동공·수정체·망막·맹점이며 <b>반사판 없음</b>.</p>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>구분</th><th>간상세포 (막대세포, rod)</th><th>원추세포 (원뿔세포, cone)</th></tr></thead>
+            <tbody>
+              <tr><td>종류 수</td><td>1종류</td><td>3종류 (빨강·초록·파랑)</td></tr>
+              <tr><td>반응 빛·색</td><td>낮은 광도(약한 빛)에도 민감·색 구분 못 함(흑백)</td><td>강한 빛에만 반응·<b>색 구분</b>(세 종류 포톱신 활성)</td></tr>
+              <tr><td>광색소 (원반 막)</td><td><b>로돕신</b> = 옵신(단백질) + <b>레티날</b>(빛 흡수)</td><td><b>포톱신</b> (세포마다 3종 중 하나)</td></tr>
+              <tr><td>망막 분포</td><td>주변 망막에 많음 (중심오목에 없음)</td><td><b>중심오목(중심와)</b>에 밀집 (포유류·조류)</td></tr>
+            </tbody>
+          </table></div>
+          <p class="define"><strong>빛 흡수 뒤 변화</strong> — 레티날이 빛을 흡수해 <i>trans</i>-레티날(이성질체)로 전환 → 채널 개폐 변화 → 활동전위 발생이 아니라 <b>신경전달물질 분비량 변화</b>(간상세포는 글루탐산 분비 감소).</p>
+          <div class="table-wrap"><table class="compare">
+            <thead><tr><th>망막 구역</th><th>광수용기</th><th>판별 포인트</th></tr></thead>
+            <tbody>
+              <tr><td><b>중심오목(중심와, fovea)</b></td><td>원추세포 밀집, 간상세포 없음</td><td>밝은 물체 가장 선명 / 희미한 빛은 못 봄</td></tr>
+              <tr><td><b>주변 망막</b></td><td>간상세포 많음</td><td>희미한 별을 곁눈질로 볼 때 상이 맺혀 감지</td></tr>
+              <tr><td><b>맹점(blind spot)</b></td><td>간상·원추세포 모두 없음</td><td>시신경 다발이 망막을 뚫고 나가는 곳, 상 인식 불가</td></tr>
+            </tbody>
+          </table></div>
+          <p class="define"><strong>망막 세포층·배선</strong> — 간상·원추세포 바로 아래에 <b>양극세포</b>층이 있고, <b>광수용기세포와 신경절세포(ganglion cell) 사이</b>에 <b>양극세포·수평세포·아마크린세포</b>가 존재(광색소가 아니라 망막 세포). 사람은 신호를 받는 세포가 광수용기 앞(빛 쪽)에 있어 시신경 다발이 망막을 뚫고 나가 <b>맹점 있음</b>; 문어·오징어는 받는 세포가 광수용기 뒤에 있어 <b>맹점 없음</b>(독립 진화 추정).</p>
+        </div>
+        <div class="sum" hidden>
+          <p class="sum-lead">간상은 저조도·로돕신(주변), 원추는 색·포톱신(중심오목), 맹점은 시신경 출구(광수용기 없음); 모양체근 수축=구형·근거리.</p>
+          <p class="panel-label">판별 단서</p>
+          <dl class="terms">
+            <dt>로돕신 vs 포톱신</dt><dd>간상세포(옵신+레티날) / 원추세포(3종, 색 인식)</dd>
+            <dt>중심오목(중심와)</dt><dd>원추세포 밀집, 간상 없음 (희미한 빛은 주변 망막)</dd>
+            <dt>맹점</dt><dd>시신경 출구, 광수용기 없음 (문어·오징어는 없음)</dd>
+            <dt>모양체근 수축 / 이완</dt><dd>수축=구형·가까운 곳 / 이완=인대 당김·먼 곳</dd>
+            <dt>양극·수평·아마크린세포</dt><dd>광수용기와 신경절세포 사이 망막 세포 (광색소 X)</dd>
+          </dl>
+          <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-11">대뇌 4엽·언어·뇌량</a> · <a href="#sec-12">감각수용기 5유형</a></p>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer>기준일 2026-12-09 · 반영 웹과제: 2장, 3장, 4장, 5장, 6장, 7장, 8장, 9장, 12장, 13장</footer>
+    </div>
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 핵심 식과 용어가 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        // 시스템 설정과 같아지면 저장을 지워 다시 시스템을 따른다
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      // 푼 기록은 탭(세션) 단위로만 유지: 뒤로가기·새로고침엔 남고, 창을 닫고 다시 열면 초기화
+      const tabStore = {
+        get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      const PREF = 'od-panels:' + kind;
+      // 팩마다 문제·토픽 id가 p1, s1-…로 겹치므로 진행 기록은 기간별로 나눈다
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      // ---------- 열고 닫기 ----------
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      // ---------- 패널 너비: 기본은 화면 폭에 맞춰 자동, 경계를 끌면 직접 조절 ----------
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      // ---------- 목차의 진행 표시 ----------
+      const progressN = document.getElementById('progress-n');
+      const progressBar = document.getElementById('progress-bar');
+      const progressTotal = document.getElementById('progress-total');
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          const id = decodeURIComponent(a.getAttribute('href').slice(1));
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+        progressN.textContent = String(done.size);
+        progressTotal.textContent = String(total);
+        progressBar.style.transform = 'scaleX(' + (total ? done.size / total : 0) + ')';
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      // ---------- 복습문제: 오른쪽 = 원문 · 힌트 · 풀이 ----------
+      function setupReview() {
+        const KEY = 'od-review-solved:' + RANGE;
+        const cards = Array.from(document.querySelectorAll('main article.card'));
+        const aids = panels.right.querySelector('.aids');
+        const empty = panels.right.querySelector('.panel-empty');
+        const btn = document.getElementById('solved-btn');
+        const groups = {};
+        const solved = new Set(tabStore.get(KEY, []).filter((id) => cards.some((c) => c.id === id)));
+        cards.forEach((card) => {
+          const g = document.createElement('div');
+          g.className = 'aid';
+          g.hidden = true;
+          card.querySelectorAll(':scope > details').forEach((d) => g.appendChild(d));
+          aids.appendChild(g);
+          groups[card.id] = g;
+        });
+        let curId = null;
+        function paintBtn() {
+          const on = solved.has(curId);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.innerHTML = (on ? ICON_DONE : ICON_TODO) + '<span>' + (on ? '푼 문제 · 표시 해제' : '푼 문제로 표시') + '</span>';
+        }
+        btn.addEventListener('click', () => {
+          if (!curId) return;
+          if (solved.has(curId)) solved.delete(curId); else solved.add(curId);
+          tabStore.set(KEY, Array.from(solved));
+          paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          curId = s.matches('article.card') ? s.id : null;
+          Object.keys(groups).forEach((id) => { groups[id].hidden = id !== curId; });
+          empty.hidden = Boolean(curId);
+          btn.hidden = !curId;
+          if (curId) paintBtn();
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(solved, cards.length, '푼 문제');
+          revealCurrent();
+        });
+      }
+
+      // ---------- 정리노트: 오른쪽 = 페이지(토픽)별 요약 ----------
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        // 조각의 <div class="sum" hidden> 을 오른쪽 패널로 옮긴다. 없으면 안내 문구만 보인다.
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'review') setupReview();
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      // 목차: 섹션 링크 아래에 화면(토픽·카드) 목록을 붙인다
+      const tocLinks = [];
+      Array.from(toc.querySelectorAll(':scope > a')).forEach((a) => {
+        const sec = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+        const group = document.createElement('div');
+        group.className = 'toc-group';
+        a.replaceWith(group);
+        group.appendChild(a);
+        if (!sec) return;
+        const list = document.createElement('ol');
+        list.className = 'toc-list';
+        screens.forEach((s, i) => {
+          if (!sec.contains(s)) return;
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '#' + s.id;
+          link.innerHTML = '<span class="toc-title"></span>';
+          link.firstChild.textContent = titleOf(s);
+          li.appendChild(link);
+          list.appendChild(li);
+          tocLinks[i] = link;
+        });
+        group.appendChild(list);
+      });
+
+      function indexFor(hash) {
+        const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) target.scrollIntoView({ block: 'start' });
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      // 좌우로 밀어서 넘기기 (가로로 스크롤되는 영역은 제외)
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.widget, .katex-display, .table-wrap, svg, input, details, .more-toggle, .more-panel'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+</body>
+</html>
