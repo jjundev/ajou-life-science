@@ -38,11 +38,11 @@ class TestRender(unittest.TestCase):
         m_main = re.search(r'<section id="s-main">.*?</section>', html, re.S)
         self.assertIsNotNone(m_check)
         self.assertIsNotNone(m_main)
-        self.assertIn("① 시험장 체크", m_check.group(0))
-        self.assertIn("② 용어 바꿔 부르기", m_check.group(0))
-        self.assertNotIn("③ 미니 구역", m_check.group(0))
-        self.assertIn("③ 미니 구역", m_main.group(0))
-        self.assertNotIn("① 시험장 체크", m_main.group(0))
+        self.assertIn("시험장 체크", m_check.group(0))
+        self.assertIn("용어 바꿔 부르기", m_check.group(0))
+        self.assertNotIn("미니 구역", m_check.group(0))
+        self.assertIn("미니 구역", m_main.group(0))
+        self.assertNotIn("시험장 체크", m_main.group(0))
         m_footer = re.search(r"<footer>(.*?)</footer>", html, re.S)
         self.assertIsNotNone(m_footer)
         self.assertIn("2026-10-07", m_footer.group(1))
@@ -52,10 +52,10 @@ class TestRender(unittest.TestCase):
         only_main_spec = {
             "chapter": 9,
             "title": "9장 본문만",
-            "sections": [{"label": "① 본문", "traps": True}],
+            "sections": [{"label": "본문", "traps": True}],
             "basis": {"built": "2026-10-07", "webquiz": []},
         }
-        html_main = build.render(self.tpl, only_main_spec, [frag(1, "① 본문")])
+        html_main = build.render(self.tpl, only_main_spec, [frag(1, "본문")])
         self.assertNotIn('id="s-check"', html_main)
         self.assertNotIn('href="#s-check"', html_main)
         self.assertIn('id="s-main"', html_main)
@@ -64,10 +64,10 @@ class TestRender(unittest.TestCase):
         only_check_spec = {
             "chapter": 9,
             "title": "9장 준비만",
-            "sections": [{"label": "① 시험장 체크", "traps": False}],
+            "sections": [{"label": "시험장 체크", "traps": False}],
             "basis": {"built": "2026-10-07", "webquiz": []},
         }
-        html_check = build.render(self.tpl, only_check_spec, [frag(1, "① 시험장 체크")])
+        html_check = build.render(self.tpl, only_check_spec, [frag(1, "시험장 체크")])
         self.assertIn('id="s-check"', html_check)
         self.assertIn('href="#s-check"', html_check)
         self.assertNotIn('id="s-main"', html_check)
@@ -77,9 +77,9 @@ class TestRender(unittest.TestCase):
         spec = {
             "chapter": 9,
             "title": "A & B <C>",
-            "sections": [{"label": "① 가"}],
+            "sections": [{"label": "가"}],
         }
-        html = build.render(self.tpl, spec, [frag(1, "① 가")])
+        html = build.render(self.tpl, spec, [frag(1, "가")])
         self.assertIn("<h1>A &amp; B &lt;C&gt;</h1>", html)
         self.assertIn("<title>A &amp; B &lt;C&gt; 커닝페이퍼</title>", html)
         self.assertIsNone(re.search(r"\{\{[A-Z_]+\}\}", html))
@@ -91,7 +91,7 @@ class TestOrder(unittest.TestCase):
         frags = build.load_fragments(spec, MINI / "sections")
         self.assertEqual(
             [build.label_of(f) for f in frags],
-            ["① 시험장 체크", "② 용어 바꿔 부르기", "③ 미니 구역"],
+            ["시험장 체크", "용어 바꿔 부르기", "미니 구역"],
         )
         self.assertTrue(frags[2].startswith("<!-- 출처:"), "앞 출처 주석이 조각과 함께 간다")
 
@@ -100,28 +100,28 @@ class TestOrder(unittest.TestCase):
         try:
             shutil.copytree(MINI / "sections", tmp / "s")
             (tmp / "s" / "03.html").unlink()
-            (tmp / "s" / "09.html").write_text(frag(9, "⑨ 남는 구역"), encoding="utf-8")
+            (tmp / "s" / "09.html").write_text(frag(9, "남는 구역"), encoding="utf-8")
             spec = json.loads((MINI / "spec.json").read_text(encoding="utf-8"))
             with self.assertRaises(build.BuildError) as cm:
                 build.load_fragments(spec, tmp / "s")
-            self.assertIn("③ 미니 구역", str(cm.exception))
-            self.assertIn("⑨ 남는 구역", str(cm.exception))
+            self.assertIn("미니 구역", str(cm.exception))
+            self.assertIn("남는 구역", str(cm.exception))
         finally:
             shutil.rmtree(tmp)
 
     def test_duplicate_label_and_bad_article_count_fail(self):
         tmp = Path(tempfile.mkdtemp())
         try:
-            spec = {"chapter": 9, "title": "t", "sections": [{"label": "① 가"}]}
+            spec = {"chapter": 9, "title": "t", "sections": [{"label": "가"}]}
             sec = tmp / "s"
             sec.mkdir()
-            (sec / "01.html").write_text(frag(1, "① 가"), encoding="utf-8")
-            (sec / "02.html").write_text(frag(2, "① 가"), encoding="utf-8")
+            (sec / "01.html").write_text(frag(1, "가"), encoding="utf-8")
+            (sec / "02.html").write_text(frag(2, "가"), encoding="utf-8")
             with self.assertRaises(build.BuildError):
                 build.load_fragments(spec, sec)
 
             (sec / "02.html").unlink()
-            (sec / "01.html").write_text(frag(1, "① 가") + "\n" + frag(2, "② 나"), encoding="utf-8")
+            (sec / "01.html").write_text(frag(1, "가") + "\n" + frag(2, "나"), encoding="utf-8")
             with self.assertRaises(build.BuildError):
                 build.load_fragments(spec, sec)
         finally:

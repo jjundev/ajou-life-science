@@ -65,7 +65,7 @@ class TestStructure(Base):
 
     def test_broken_internal_router_link(self):
         html = self.good.replace(
-            '<a href="#sec-02">② 용어 바꿔 부르기</a>',
+            '<a href="#sec-02">용어 바꿔 부르기</a>',
             '<a href="#sec-99">없는 구역</a>',
         )
         self.assertFlags(html, "내부 링크")
@@ -102,6 +102,15 @@ class TestStructure(Base):
 class TestContent(Base):
     def test_answer_words(self):
         self.assertFlags(self.good.replace("세부 효소 이름", "정답은 (3)"), "답 번호")
+
+    def test_forbids_circled_index(self):
+        self.assertFlags(self.good.replace("세부 효소 이름", "② 용어 참조"), "원문자 인덱스")
+        bad_label_html = self.good.replace('data-label="시험장 체크"', 'data-label="① 시험장 체크"').replace(
+            "<h3>시험장 체크</h3>", "<h3>① 시험장 체크</h3>"
+        )
+        bad_spec = json.loads(json.dumps(self.spec))
+        bad_spec["sections"][0]["label"] = "① 시험장 체크"
+        self.assertFlags(bad_label_html, "원문자 인덱스", bad_spec)
 
     def test_warn_must_precede_formal(self):
         warn_start = self.good.index('<div class="layer warn">')
@@ -142,8 +151,8 @@ class TestContent(Base):
         self.assertFlags(zero, "함정 0개")
         # traps: false 구역에 .layer.warn 추가
         in_fixed = self.good.replace(
-            "<h3>① 시험장 체크</h3>",
-            '<h3>① 시험장 체크</h3>\n<div class="layer warn"><table class="pairs"><tbody><!-- 출처: x --><tr><td>a</td><td><del>b</del></td><td>c</td></tr></tbody></table></div>',
+            "<h3>시험장 체크</h3>",
+            '<h3>시험장 체크</h3>\n<div class="layer warn"><table class="pairs"><tbody><!-- 출처: x --><tr><td>a</td><td><del>b</del></td><td>c</td></tr></tbody></table></div>',
         )
         self.assertFlags(in_fixed, "함정을 두지 않는")
 

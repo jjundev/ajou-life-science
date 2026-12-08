@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 
 PLACEHOLDERS = ["키워드 A", "구역 제목", "견본", "박스 A", "오답 문장 예시"]
+CIRCLED_INDEX = re.compile(r"[①-⑳]")
 ASCII_FORMULA = re.compile(
     r"(?<![A-Za-z0-9])(CO2|H2O|O2|N2|C6H12O6|FADH2|NADH2)(?![0-9])|(?<![A-Za-z])(NADP?|H|Na|K|Ca|Cl)\+"
 )
@@ -146,6 +147,10 @@ def check_html(html: str, spec: dict) -> list[str]:
     # 2. 구역별 내용
     if "정답" in t_all or re.search(r"\([1-5]\)", t_all):
         probs.append("답 번호·'정답' 표기가 있음 — 보기 번호는 바뀌므로 쓰지 않는다")
+
+    circled_found = sorted(set(CIRCLED_INDEX.findall(t_all)) | {m for lab in got_labels for m in CIRCLED_INDEX.findall(lab)})
+    if circled_found:
+        probs.append(f"원문자 인덱스({''.join(circled_found)}) 사용 금지 — 번호 없이 구역 이름만 사용한다")
 
     for s in spec["sections"]:
         lab = s["label"]

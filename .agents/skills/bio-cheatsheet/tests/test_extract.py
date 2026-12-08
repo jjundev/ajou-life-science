@@ -46,7 +46,7 @@ class TestExtract(unittest.TestCase):
         p = self.tmp / "c.html"
         p.write_text(self.html, encoding="utf-8")
         spec = json.loads(json.dumps(self.spec))
-        spec["sections"][2]["label"] = "③ 딴 구역"
+        spec["sections"][2]["label"] = "딴 구역"
         sp = self.tmp / "spec.json"
         sp.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
         self.assertEqual(extract.main([str(p), str(self.tmp / "s"), "--spec", str(sp)]), 1)
