@@ -1,7 +1,8 @@
+import os
 import re
 import unittest
 
-from _util import SKILL
+from _util import REVIEW_TEMPLATE, SKILL, TEMPLATE
 
 
 class TestSkillFiles(unittest.TestCase):
@@ -31,3 +32,9 @@ class TestSkillFiles(unittest.TestCase):
         link = SKILL.parents[2] / ".claude" / "skills" / "bio-cheatsheet"
         self.assertTrue(link.is_symlink())
         self.assertEqual(link.resolve(), SKILL.resolve())
+
+    def test_note_template_symlink(self):
+        self.assertTrue(TEMPLATE.is_symlink())
+        self.assertEqual(os.readlink(TEMPLATE), "../../bio-review-pack/assets/note-template.html")
+        self.assertEqual(TEMPLATE.resolve(), REVIEW_TEMPLATE.resolve())
+        self.assertFalse((SKILL / "assets" / "cheatsheet-template.html").exists())
