@@ -5,69 +5,94 @@ import shutil
 import tempfile
 import unittest
 
-from _util import HAS_CHROME, MINI, TEMPLATE
+from _util import MINI, TEMPLATE
 
 import build
 
 
-def frag(label: str, filler: int = 0) -> str:
-    body = "".join(f"<li>줄 {i}</li>" for i in range(filler))
-    return f'<section class="sec">\n  <span class="sec-label">{label}</span>\n  <ul class="pts">{body}</ul>\n</section>'
+def frag(idx: int, label: str, body: str = "<p>내용</p>") -> str:
+    return (
+        f'<article class="topic" id="sec-{idx:02d}" data-label="{label}">\n'
+        f"  <h3>{label}</h3>\n"
+        f'  <div class="layer formal">{body}</div>\n'
+        f'  <div class="sum" hidden><p class="sum-lead">{label} 요약</p></div>\n'
+        f"</article>"
+    )
 
 
 class TestRender(unittest.TestCase):
     def setUp(self):
         self.tpl = build.load_template(TEMPLATE)
+        self.spec = json.loads((MINI / "spec.json").read_text(encoding="utf-8"))
+        self.frags = build.load_fragments(self.spec, MINI / "sections")
 
-    def test_template_parts(self):
-        self.assertIn("<body>", self.tpl.head)
-        self.assertIn('id="theme-light"', self.tpl.head)
-        self.assertNotIn('<section class="page"', self.tpl.head.split("<body", 1)[1])
-        self.assertTrue(self.tpl.tail.startswith("<!-- 넘침 경고: 각 쪽"))
-        self.assertIn('class="theme-btn"', self.tpl.theme_btn)
+    def test_render_slots_and_groups(self):
+        html = build.render(self.tpl, self.spec, self.frags)
+        self.assertIsNone(re.search(r"\{\{[A-Z_]+\}\}", html))
+        self.assertIn('<strong class="brand">커닝페이퍼</strong>', html)
+        self.assertIn('data-range="cheatsheet-9장"', html)
+        self.assertIn("<title>9장 미니 시험 커닝페이퍼</title>", html)
+        self.assertIn("<h1>9장 미니 시험</h1>", html)
+        self.assertIn('<a href="#s-check">시험 준비</a><a href="#s-main">9장 미니 시험</a>', html)
+        m_check = re.search(r'<section id="s-check">.*?</section>', html, re.S)
+        m_main = re.search(r'<section id="s-main">.*?</section>', html, re.S)
+        self.assertIsNotNone(m_check)
+        self.assertIsNotNone(m_main)
+        self.assertIn("① 시험장 체크", m_check.group(0))
+        self.assertIn("② 용어 바꿔 부르기", m_check.group(0))
+        self.assertNotIn("③ 미니 구역", m_check.group(0))
+        self.assertIn("③ 미니 구역", m_main.group(0))
+        self.assertNotIn("① 시험장 체크", m_main.group(0))
+        m_footer = re.search(r"<footer>(.*?)</footer>", html, re.S)
+        self.assertIsNotNone(m_footer)
+        self.assertIn("2026-10-07", m_footer.group(1))
+        self.assertIn("1장", m_footer.group(1))
 
-    def test_template_comment_is_for_skill(self):
-        head = TEMPLATE.read_text(encoding="utf-8").split("<html", 1)[0]
-        self.assertNotIn("최대 2쪽", head)
-        self.assertIn("build.py", head)
-        self.assertIn(".later", TEMPLATE.read_text(encoding="utf-8"))
+    def test_render_omits_empty_group(self):
+        only_main_spec = {
+            "chapter": 9,
+            "title": "9장 본문만",
+            "sections": [{"label": "① 본문", "traps": True}],
+            "basis": {"built": "2026-10-07", "webquiz": []},
+        }
+        html_main = build.render(self.tpl, only_main_spec, [frag(1, "① 본문")])
+        self.assertNotIn('id="s-check"', html_main)
+        self.assertNotIn('href="#s-check"', html_main)
+        self.assertIn('id="s-main"', html_main)
+        self.assertIn('href="#s-main"', html_main)
 
-    def test_render_pages(self):
-        html = build.render(self.tpl, "9장 미니", "cheatsheet_9장",
-                            [[frag("① 가"), frag("② 나")], [frag("③ 다")]])
-        pages = html.split("<body", 1)[1].split('<section class="page"')[1:]
-        self.assertEqual(len(pages), 2)
-        self.assertIn('<span class="page-no">1 / 2</span>', pages[0])
-        self.assertIn('<span class="page-no">2 / 2</span>', pages[1])
-        self.assertIn('<p class="page-toc">① 가 · ② 나</p>', pages[0])
-        self.assertIn('<p class="page-toc">③ 다</p>', pages[1])
-        self.assertIn('class="theme-btn"', pages[0])
-        self.assertNotIn('class="theme-btn"', pages[1])
-        self.assertEqual(html.count('<h1 class="page-title">9장 미니</h1>'), 2)
-        self.assertIn("<title>9장 미니 커닝페이퍼</title>", html)
+        only_check_spec = {
+            "chapter": 9,
+            "title": "9장 준비만",
+            "sections": [{"label": "① 시험장 체크", "traps": False}],
+            "basis": {"built": "2026-10-07", "webquiz": []},
+        }
+        html_check = build.render(self.tpl, only_check_spec, [frag(1, "① 시험장 체크")])
+        self.assertIn('id="s-check"', html_check)
+        self.assertIn('href="#s-check"', html_check)
+        self.assertNotIn('id="s-main"', html_check)
+        self.assertNotIn('href="#s-main"', html_check)
 
-    def test_head_comment_names_output_and_has_no_nested_comment(self):
-        html = build.render(self.tpl, "9장 미니", "cheatsheet_9장", [[frag("① 가")]])
-        head = html.split("<html", 1)[0]
-        self.assertIn("cheatsheet_9장.pdf", head)
-        self.assertIn("cheatsheet_9장.html", head)
-        self.assertNotIn("cheatsheet-template", head)
-        inner = head.split("<!--", 2)[2] if head.count("<!--") > 1 else ""
-        self.assertEqual(inner, "", "head 주석 안에 <!-- 가 있으면 주석이 일찍 닫힌다")
-
-    def test_no_template_samples(self):
-        html = build.render(self.tpl, "9장 미니", "cheatsheet_9장", [[frag("① 가")]])
-        body = re.sub(r"<!--.*?-->", "", html.split("<body", 1)[1], flags=re.S)
-        for word in ("키워드 A", "견본", "쪽 제목"):
-            self.assertNotIn(word, body)
+    def test_render_escapes_special_chars_and_missing_basis(self):
+        spec = {
+            "chapter": 9,
+            "title": "A & B <C>",
+            "sections": [{"label": "① 가"}],
+        }
+        html = build.render(self.tpl, spec, [frag(1, "① 가")])
+        self.assertIn("<h1>A &amp; B &lt;C&gt;</h1>", html)
+        self.assertIn("<title>A &amp; B &lt;C&gt; 커닝페이퍼</title>", html)
+        self.assertIsNone(re.search(r"\{\{[A-Z_]+\}\}", html))
 
 
 class TestOrder(unittest.TestCase):
     def test_order_by_spec(self):
         spec = json.loads((MINI / "spec.json").read_text(encoding="utf-8"))
         frags = build.load_fragments(spec, MINI / "sections")
-        self.assertEqual([build.label_of(f) for f in frags],
-                         ["① 시험장 체크", "② 용어 바꿔 부르기", "③ 미니 구역"])
+        self.assertEqual(
+            [build.label_of(f) for f in frags],
+            ["① 시험장 체크", "② 용어 바꿔 부르기", "③ 미니 구역"],
+        )
         self.assertTrue(frags[2].startswith("<!-- 출처:"), "앞 출처 주석이 조각과 함께 간다")
 
     def test_missing_and_extra_fragments_fail(self):
@@ -75,7 +100,7 @@ class TestOrder(unittest.TestCase):
         try:
             shutil.copytree(MINI / "sections", tmp / "s")
             (tmp / "s" / "03.html").unlink()
-            (tmp / "s" / "09.html").write_text(frag("⑨ 남는 구역"), encoding="utf-8")
+            (tmp / "s" / "09.html").write_text(frag(9, "⑨ 남는 구역"), encoding="utf-8")
             spec = json.loads((MINI / "spec.json").read_text(encoding="utf-8"))
             with self.assertRaises(build.BuildError) as cm:
                 build.load_fragments(spec, tmp / "s")
@@ -84,58 +109,33 @@ class TestOrder(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
-
-class TestPaginate(unittest.TestCase):
-    """probe는 (쪽 번호, 라벨) 목록을 돌려준다. 쪽당 구역 3개까지만 들어간다고 흉내 낸다."""
-
-    @staticmethod
-    def fake_probe(pages):
-        out = []
-        for i, page in enumerate(pages, 1):
-            out += [(i, build.label_of(f)) for f in page[3:]]
-        return out
-
-    def test_moves_tail_until_fit(self):
-        frags = [frag(f"{c} 구역") for c in "①②③④⑤⑥⑦"]
-        pages = build.paginate(frags, self.fake_probe)
-        self.assertEqual([len(p) for p in pages], [3, 3, 1])
-
-    def test_single_section_too_big_fails(self):
-        def probe(pages):
-            return [(1, build.label_of(pages[0][0]))]
-        with self.assertRaises(build.BuildError) as cm:
-            build.paginate([frag("① 큰 구역")], probe)
-        self.assertIn("① 큰 구역", str(cm.exception))
-
-    def test_page_cap(self):
-        def one_per_page(pages):
-            return [(i, build.label_of(p[1])) for i, p in enumerate(pages, 1) if len(p) > 1]
-        frags = [frag(f"구역{i}") for i in range(10)]
-        with self.assertRaises(build.BuildError):
-            build.paginate(frags, one_per_page, max_pages=3)
-
-    def test_parse_overflow(self):
-        self.assertEqual(build.parse_overflow('<div data-overflow="1쪽 ③ 가 나, 2쪽 ⑤ 다"></div>'),
-                         [(1, "③ 가 나"), (2, "⑤ 다")])
-        self.assertEqual(build.parse_overflow("<div></div>"), [])
-
-
-@unittest.skipUnless(HAS_CHROME, "Chrome 없음")
-class TestChromeBuild(unittest.TestCase):
-    def test_real_overflow_paginates(self):
+    def test_duplicate_label_and_bad_article_count_fail(self):
         tmp = Path(tempfile.mkdtemp())
         try:
-            sec = tmp / "sections"
+            spec = {"chapter": 9, "title": "t", "sections": [{"label": "① 가"}]}
+            sec = tmp / "s"
             sec.mkdir()
-            labels = [f"구역{i:02d}" for i in range(12)]
-            for i, lab in enumerate(labels):
-                (sec / f"{i:02d}.html").write_text(frag(lab, filler=18), encoding="utf-8")
-            spec = {"chapter": 9, "title": "9장 넘침", "sections": [{"label": l} for l in labels]}
-            (tmp / "spec.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
-            out = build.build(tmp / "spec.json", sec, tmp / "out", pdf=False)
-            html = out.read_text(encoding="utf-8")
-            self.assertGreater(html.split("<body", 1)[1].count('<section class="page"'), 1)
-            self.assertEqual(build.chrome_overflow(out), [])
+            (sec / "01.html").write_text(frag(1, "① 가"), encoding="utf-8")
+            (sec / "02.html").write_text(frag(2, "① 가"), encoding="utf-8")
+            with self.assertRaises(build.BuildError):
+                build.load_fragments(spec, sec)
+
+            (sec / "02.html").unlink()
+            (sec / "01.html").write_text(frag(1, "① 가") + "\n" + frag(2, "② 나"), encoding="utf-8")
+            with self.assertRaises(build.BuildError):
+                build.load_fragments(spec, sec)
+        finally:
+            shutil.rmtree(tmp)
+
+
+class TestBuild(unittest.TestCase):
+    def test_build_writes_html_only(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            out = build.build(MINI / "spec.json", MINI / "sections", tmp / "out")
+            self.assertEqual(out.name, "cheatsheet_9장.html")
+            self.assertTrue(out.exists())
+            self.assertFalse(out.with_suffix(".pdf").exists())
         finally:
             shutil.rmtree(tmp)
 
