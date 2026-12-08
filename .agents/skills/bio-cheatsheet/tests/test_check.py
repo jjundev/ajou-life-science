@@ -70,6 +70,27 @@ class TestStructure(Base):
         )
         self.assertFlags(html, "내부 링크")
 
+    def test_topic_id_sequential(self):
+        wrong_id = self.good.replace('id="sec-01"', 'id="wrong-id"', 1)
+        self.assertFlags(wrong_id, "sec-01")
+        no_id = self.good.replace(' id="sec-01"', "", 1)
+        self.assertFlags(no_id, "sec-01")
+
+    def test_nested_sum_rejected(self):
+        # .sum이 .layer.formal 안에 중첩되면 직계 자식이 아니므로 위반이어야 함
+        import re
+        nested = re.sub(
+            r'</div>\s*<div class="sum" hidden>(.*?)</div>\s*</article>',
+            r'<div class="sum" hidden>\1</div></div></article>',
+            self.good,
+            count=1,
+            flags=re.S,
+        )
+        self.assertNotEqual(nested, self.good)
+        self.assertFlags(nested, "요약")
+        hyphen = self.good.replace('<div class="sum" hidden>', '<div class="sum-note" hidden>', 1)
+        self.assertFlags(hyphen, "요약")
+
     def test_basis_required(self):
         spec = json.loads(json.dumps(self.spec))
         del spec["basis"]
@@ -90,6 +111,17 @@ class TestContent(Base):
         formal_block = self.good[formal_start:later_start]
         swapped = self.good[:warn_start] + formal_block + warn_block + self.good[later_start:]
         self.assertFlags(swapped, "함정")
+
+    def test_source_comment_allows_arrow(self):
+        html = self.good.replace(
+            "<!-- 출처: 복습노트/0922 정리노트 L122 -->",
+            "<!-- 출처: 복습노트/0922 정리노트 ATP -> ADP (pH > 7) -->",
+        )
+        self.assertEqual(self.problems(html), [])
+
+    def test_layer_title_required(self):
+        html = self.good.replace('<span class="layer-title">함정</span>', "<h4>함정</h4>")
+        self.assertFlags(html, "layer-title")
 
     def test_trap_without_source(self):
         html = self.good.replace("<!-- 출처: 복습노트/0922 정리노트 L122 -->", "")

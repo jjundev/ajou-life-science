@@ -17,7 +17,7 @@
     <span class="tag">교수님 강조</span>
   </div>
   <div class="layer warn">
-    <h4>함정</h4>
+    <span class="layer-title">함정</span>
     <div class="table-wrap"><table class="pairs">
       <thead><tr><th>묻는 것</th><th>틀리기 쉬운 답</th><th>맞는 답</th></tr></thead>
       <tbody>
@@ -27,7 +27,7 @@
     </table></div>
   </div>
   <div class="layer formal">
-    <h4>핵심 판별</h4>
+    <span class="layer-title">핵심 판별</span>
     …스캔용 부품 1~3개 (`table.compare`, `ol.chain`, `ol.steps`, `p.define`, `ul`, `figure.figure`)…
   </div>
   <div class="layer prof later">
@@ -36,6 +36,7 @@
   </div>
   <div class="sum" hidden>
     <p class="sum-lead">동원체로 붙은 두 가닥은 자매염색분체, 부모에게서 하나씩 받은 짝이 상동염색체.</p>
+    <p class="panel-label">판별 단서</p>
     <dl class="terms">
       <dt>동원체 두 가닥</dt><dd>자매염색분체 (상동염색체 X)</dd>
       <dt>감수 1분열 분리</dt><dd>상동염색체 분리</dd>
@@ -48,7 +49,8 @@
 - ⚙ `id`는 `spec.json` 순번대로 `sec-01`, `sec-02`, …, `data-label`은 `spec.json`의 `label`과 글자 하나까지 같다. 목차·제목·바닥글은 `build.py`가 만든다. 조각에 넣지 않는다.
 - ⚙ **본문 구역(`traps: true`, ③~)**: 반드시 **1) `.layer.warn` 먼저** → **2) `.layer.formal` 다음** → **3) `.layer.prof.later`**(선택, `.sum` 직전) 순서를 따른다.
 - ⚙ **고정 구역(`traps: false`, ①②)**: `.layer.formal`만 둔다(`.layer.warn`·`table.pairs` 금지).
-- ⚙ **우측 라우터(`.sum`)**: 모든 구역 맨 끝에 `<div class="sum" hidden>`을 둔다. 안에는 비어 있지 않은 `<p class="sum-lead">`(10초 판별 결론 한 줄) + `<dl class="terms">`(문제 속 트리거 단어 → 즉시 판정)를 두고, 헷갈리는 인접 구역이 있으면 `<p class="define"><strong>혼동 주의 →</strong> <a href="#sec-NN">…</a></p>`로 바로 점프할 수 있게 연결한다(1화면 1구역 페이저에서 `⌘F`가 숨긴 구역을 못 찾는 한계를 보완). ⚙ 링크 대상 `#sec-NN`은 반드시 문서에 존재하는 `id`여야 한다.
+- ⚙ **우측 라우터(`.sum`)**: 모든 구역 맨 끝(직계 자식)에 `<div class="sum" hidden>`을 둔다. 안에는 비어 있지 않은 `<p class="sum-lead">`(10초 판별 결론 한 줄) + `<p class="panel-label">판별 단서</p>` + `<dl class="terms">`(문제 속 트리거 단어 → 즉시 판정)를 두고, 헷갈리는 인접 구역이 있으면 `<p class="define"><strong>혼동 주의 →</strong> <a href="#sec-NN">…</a></p>`로 바로 점프할 수 있게 연결한다(1화면 1구역 페이저에서 `⌘F`가 숨긴 구역을 못 찾는 한계를 보완). ⚙ 링크 대상 `#sec-NN`은 반드시 문서에 존재하는 `id`여야 한다.
+- ⚙ 각 `.layer.warn` / `.layer.formal`의 소제목은 `<h4>`가 아니라 `<span class="layer-title">…</span>`를 쓴다(`note-template.html`의 경고 색·타이포 규칙 적용).
 - 부품은 템플릿(`assets/note-template.html`)에 정의된 클래스만 쓴다: `table.pairs`, `table.compare`, `ol.chain`, `ol.steps`, `p.define`, `ul`, `figure.figure`. 새 CSS 클래스를 만들지 않는다.
 
 ## 문구는 원천에서만

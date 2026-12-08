@@ -19,8 +19,11 @@ PLACEHOLDERS = ["키워드 A", "구역 제목", "견본", "박스 A", "오답 �
 ASCII_FORMULA = re.compile(
     r"(?<![A-Za-z0-9])(CO2|H2O|O2|N2|C6H12O6|FADH2|NADH2)(?![0-9])|(?<![A-Za-z])(NADP?|H|Na|K|Ca|Cl)\+"
 )
-TOPIC_RE = re.compile(r'<article\b[^>]*\bclass="[^"]*\btopic\b[^"]*"[^>]*>(.*?)</article>', re.S)
+TOPIC_RE = re.compile(r'<article\b([^>]*\bclass="[^"]*\btopic\b[^"]*"[^>]*)>(.*?)</article>', re.S)
 SLOT_RE = re.compile(r"\{\{[A-Z_]+\}\}")
+DIV_TAG_RE = re.compile(r"<(/?)div\b([^>]*)>", re.S)
+CLASS_ATTR_RE = re.compile(r'\bclass="([^"]*)"')
+ID_ATTR_RE = re.compile(r'\bid="([^"]*)"')
 
 
 def strip_comments(s: str) -> str:
@@ -41,31 +44,43 @@ def body_of(html: str) -> str:
     return html.split("<body", 1)[1] if "<body" in html else html
 
 
-def topics_of(fragment: str) -> list[tuple[str, str]]:
-    out: list[tuple[str, str]] = []
+def topics_of(fragment: str) -> list[tuple[str, str | None, str]]:
+    out: list[tuple[str, str | None, str]] = []
     for m in TOPIC_RE.finditer(fragment):
-        out.append((build.label_of(m.group(0)), m.group(1)))
+        attrs = m.group(1)
+        m_id = ID_ATTR_RE.search(attrs)
+        tid = m_id.group(1) if m_id else None
+        out.append((build.label_of(m.group(0)), tid, m.group(2)))
     return out
 
 
-def _close_of(s: str, tag: str, start: int) -> int | None:
-    """start에서 열린 <tag>의 짝 닫는 태그 끝 위치."""
+def _direct_child_divs(s: str) -> list[tuple[set[str], int, int, str]]:
+    """<article> 내부에서 깊이 0→1로 열리는 직계 자식 <div> 목록 (class_set, start, end, html)."""
+    divs: list[tuple[set[str], int, int, str]] = []
     depth = 0
-    for m in re.finditer(rf"<(/?){tag}\b[^>]*>", s[start:]):
-        depth += -1 if m.group(1) else 1
-        if depth == 0:
-            return start + m.end()
+    cur_start: int | None = None
+    cur_classes: set[str] = set()
+    for m in DIV_TAG_RE.finditer(s):
+        is_close = bool(m.group(1))
+        if not is_close:
+            if depth == 0:
+                cur_start = m.start()
+                mc = CLASS_ATTR_RE.search(m.group(2))
+                cur_classes = set(mc.group(1).split()) if mc else set()
+            depth += 1
+        else:
+            depth -= 1
+            if depth == 0 and cur_start is not None:
+                divs.append((cur_classes, cur_start, m.end(), s[cur_start:m.end()]))
+                cur_start = None
+    return divs
+
+
+def _find_div(divs: list[tuple[set[str], int, int, str]], required: set[str]) -> tuple[int, int, str] | None:
+    for classes, start, end, html in divs:
+        if required <= classes:
+            return (start, end, html)
     return None
-
-
-def _extract_div_by_class(s: str, class_pat: str) -> tuple[int, int, str] | None:
-    m = re.search(rf'<div\b[^>]*\bclass="[^"]*{class_pat}[^"]*"[^>]*>', s)
-    if not m:
-        return None
-    end = _close_of(s, "div", m.start())
-    if end is None:
-        return None
-    return (m.start(), end, s[m.start():end])
 
 
 def check_html(html: str, spec: dict) -> list[str]:
@@ -108,15 +123,20 @@ def check_html(html: str, spec: dict) -> list[str]:
         if target not in all_ids:
             probs.append(f"깨진 내부 링크: href=\"#{target}\" — 문서에 해당 id가 없음")
 
-    # 토픽 라벨 순서
+    # 토픽 라벨 순서 및 순번 id(sec-01, sec-02, …)
     raw_topics = topics_of(body_nocode)
     clean_topics = topics_of(clean)
-    raw_map = dict(raw_topics)
-    clean_map = dict(clean_topics)
+    raw_map = {lab: inner for lab, _, inner in raw_topics}
+    clean_map = {lab: inner for lab, _, inner in clean_topics}
     want = [s["label"] for s in spec["sections"]]
-    got_labels = [l for l, _ in clean_topics]
+    got_labels = [lab for lab, _, _ in clean_topics]
     if got_labels != want:
         probs.append(f"라벨 순서가 spec과 다름: {got_labels} ≠ {want}")
+
+    want_ids = [f"sec-{i:02d}" for i in range(1, len(spec["sections"]) + 1)]
+    got_ids = [tid for _, tid, _ in clean_topics]
+    if got_ids != want_ids:
+        probs.append(f"토픽 id가 순번({want_ids})과 다름: {got_ids}")
 
     t_all = text(clean)
     for ph in PLACEHOLDERS:
@@ -133,29 +153,39 @@ def check_html(html: str, spec: dict) -> list[str]:
             continue
         inner_clean = clean_map[lab]
         inner_raw = raw_map[lab]
+        divs_clean = _direct_child_divs(inner_clean)
+        divs_raw = _direct_child_divs(inner_raw)
 
-        # 우측 요약(.sum + .sum-lead) 필수
-        sum_blk = _extract_div_by_class(inner_clean, r"\bsum\b")
+        # 우측 요약(.sum + .sum-lead) 직계 자식 필수
+        sum_blk = _find_div(divs_clean, {"sum"})
         if not sum_blk:
-            probs.append(f"{lab}: 우측 요약(.sum)이 없음")
+            probs.append(f"{lab}: 우측 요약(.sum)이 <article> 직계 자식으로 없음")
         else:
             m_lead = re.search(r'<p\b[^>]*\bclass="[^"]*\bsum-lead\b[^"]*"[^>]*>(.*?)</p>', sum_blk[2], re.S)
             if not m_lead or not text(m_lead.group(1)):
                 probs.append(f"{lab}: 우측 요약(.sum) 안에 비어 있지 않은 .sum-lead가 없음")
 
-        warn_blk = _extract_div_by_class(inner_clean, r"\blayer\b[^\"']*\bwarn\b|\bwarn\b[^\"']*\blayer\b")
-        formal_blk = _extract_div_by_class(inner_clean, r"\blayer\b[^\"']*\bformal\b|\bformal\b[^\"']*\blayer\b")
+        warn_blk = _find_div(divs_clean, {"layer", "warn"})
+        formal_blk = _find_div(divs_clean, {"layer", "formal"})
+
+        if formal_blk and not re.search(r'<span\b[^>]*\bclass="[^"]*\blayer-title\b[^"]*"[^>]*>', formal_blk[2]):
+            probs.append(f"{lab}: .layer.formal에 <span class=\"layer-title\"> 소제목이 없음")
 
         if s.get("traps", True):
             if not warn_blk:
                 probs.append(f"{lab}: 함정(.layer.warn) 블록이 없음 — 본문 구역은 함정 1~3개 필수")
             else:
+                if not re.search(r'<span\b[^>]*\bclass="[^"]*\blayer-title\b[^"]*"[^>]*>', warn_blk[2]):
+                    probs.append(f"{lab}: .layer.warn에 <span class=\"layer-title\"> 소제목이 없음")
                 if formal_blk and warn_blk[0] > formal_blk[0]:
                     probs.append(f"{lab}: 함정(.layer.warn)이 핵심 판별(.layer.formal)보다 앞에 있어야 함")
-                # 원문에서 warn 블록의 table.pairs tbody 추출
-                warn_raw = _extract_div_by_class(inner_raw, r"\blayer\b[^\"']*\bwarn\b|\bwarn\b[^\"']*\blayer\b")
+                warn_raw = _find_div(divs_raw, {"layer", "warn"})
                 warn_src = warn_raw[2] if warn_raw else ""
-                m_pairs = re.search(r'<table\b[^>]*\bclass="[^"]*\bpairs\b[^"]*"[^>]*>.*?<tbody\b[^>]*>(.*?)</tbody>', warn_src, re.S)
+                m_pairs = re.search(
+                    r'<table\b[^>]*\bclass="[^"]*\bpairs\b[^"]*"[^>]*>.*?<tbody\b[^>]*>(.*?)</tbody>',
+                    warn_src,
+                    re.S,
+                )
                 if not m_pairs:
                     probs.append(f"{lab}: 함정 0개 — .layer.warn 안에 <table class=\"pairs\"><tbody>가 필요")
                 else:
@@ -164,7 +194,7 @@ def check_html(html: str, spec: dict) -> list[str]:
                     tr_count = len(re.findall(r"<tr\b", tbody_clean))
                     if not 1 <= tr_count <= 3:
                         probs.append(f"{lab}: 함정 {tr_count}개 — 1~3개")
-                    sourced = len(re.findall(r"<!--\s*출처:[^>]*?-->\s*<tr\b", tbody_raw))
+                    sourced = len(re.findall(r"<!--\s*출처:(?:(?!-->).)*?-->\s*<tr\b", tbody_raw, re.S))
                     if sourced != tr_count:
                         probs.append(f"{lab}: 출처 주석 없는 함정 {tr_count - sourced}개 — <tr> 바로 앞에 <!-- 출처: … -->")
         else:
@@ -172,7 +202,7 @@ def check_html(html: str, spec: dict) -> list[str]:
                 probs.append(f"{lab}: 함정을 두지 않는 고정 구역인데 함정(.layer.warn/table.pairs)이 있음")
 
         # .layer.prof.later 검사
-        later_blk = _extract_div_by_class(inner_clean, r"\blater\b")
+        later_blk = _find_div(divs_clean, {"later"})
         if later_blk:
             l_start, l_end, l_html = later_blk
             open_end = l_html.index(">") + 1
