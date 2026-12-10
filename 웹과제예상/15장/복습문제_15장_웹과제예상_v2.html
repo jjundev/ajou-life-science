@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>생명과학 복습문제 15장 · 연습형</title>
+  <meta name="description" content="15장 웹과제 예상 v2">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-body: 17px; --fs-lead: 20px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      /* 예전 조각이 참조할 수 있는 이름 */
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: clamp(28px, 6vw, 36px); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: clamp(24px, 5vw, 28px); line-height: 1.35; letter-spacing: -0.01em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 레이어: 배경 없이 라벨과 구분선으로 나눈다 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); margin-bottom: var(--s2); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; margin: 0 0 var(--s3); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); }
+    .layer.supp .badge.supp { margin-bottom: var(--s2); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    blockquote { margin: var(--s2) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+    ol.steps > li.lesson-connection { list-style: none; margin-inline-start: -1.4em; }
+    #panel-right .solution ol { list-style: none; padding-inline-start: 0; }
+    #panel-right .solution ol.steps > li.lesson-connection { margin-inline-start: 0; }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 560px; color: var(--ink); }
+    .figure img { max-width: 100%; height: auto; }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 6em; }
+
+    /* 위젯 */
+    .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
+    .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-body); }
+    .widget-help { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 var(--s3); }
+    .controls { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: var(--s2); font-size: var(--fs-small); }
+    .controls label { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+    .controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+    .widget svg { width: 100%; height: auto; background: var(--bg); border-radius: var(--radius); }
+    .readout { font-size: var(--fs-small); margin-top: var(--s2); }
+    .legend { font-size: var(--fs-label); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: var(--s3); }
+    .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: var(--s1); border-radius: 2px; }
+    .sw.truth { background: var(--ink-2); } .sw.fit { background: var(--accent); } .sw.train { background: var(--accent); height: 10px; width: 10px; border-radius: 50%; }
+    .sw.test { background: var(--warn); height: 10px; width: 10px; border-radius: 50%; } .sw.like { background: var(--accent); } .sw.prior { background: var(--prof); } .sw.post { background: var(--supp); }
+    .axis { stroke: var(--line); stroke-width: 1.5; }
+    .tick { fill: var(--ink-2); font-size: 11px; }
+    .plot-truth { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .plot-fit { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .pt-train { fill: var(--accent); }
+    .pt-test { fill: var(--warn); }
+    .plot-like { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .plot-prior { fill: none; stroke: var(--prof); stroke-width: 2; stroke-dasharray: 6 4; }
+    .plot-post { fill: none; stroke: var(--supp); stroke-width: 3; }
+    .mark-ml { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .mark-map { stroke: var(--supp); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .fig-ink { stroke: currentColor; fill: none; stroke-width: 2; }
+    .fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+    .fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.5; }
+    .fig-dot { fill: var(--accent); }
+    .fig-text { fill: currentColor; font-size: 13px; font-family: inherit; }
+    .fig-muted { fill: var(--ink-2); font-size: var(--fs-fig); font-family: inherit; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 문제 카드 ---------- */
+    .card { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .card h3 { margin: 0 0 var(--s4); font-size: clamp(22px, 5vw, 26px); line-height: 1.4; letter-spacing: -0.01em; }
+    .problem { margin: 0 0 var(--s5); }
+    .problem ol { padding-left: 1.4em; }
+    details { border-top: 1px solid var(--line); }
+    .card details:last-of-type { border-bottom: 1px solid var(--line); }
+    details[open] { padding-bottom: var(--s4); }
+    details > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+      min-height: var(--tap); cursor: pointer; font-weight: 600; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: var(--s1);
+      border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); transition: transform 150ms ease-out; }
+    details[open] > summary::after { transform: rotate(-135deg); }
+    details.original { color: var(--ink-2); font-size: var(--fs-small); }
+    details.original > summary { color: var(--ink); font-size: var(--fs-body); }
+    .answer { font-weight: 700; background: var(--surface); border-radius: var(--radius); padding: var(--s3) var(--s4); }
+    .link-back { font-size: var(--fs-small); color: var(--ink-2); margin: var(--s5) 0 var(--s4); }
+    .top-link { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s2);
+      font-size: var(--fs-small); font-weight: 600; text-decoration: none; }
+    .js .card { padding: 0; border-top: 0; }
+    @media (prefers-reduced-motion: reduce) { details > summary::after { transition: none; } }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 시트 ---------- */
+    .sheet { width: min(100%, var(--measure)); max-width: 100%; max-height: 80dvh; margin: auto auto 0; padding: 0; border: 0;
+      border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); }
+    .sheet::backdrop { background: rgba(0, 0, 0, .4); }
+    .sheet-inner { padding: var(--s4) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+    .sheet-head h2 { margin: 0; font-size: var(--fs-lead); }
+    .toc { display: flex; flex-direction: column; }
+    .toc > a, .toc-group > a { display: block; padding: var(--s3) 0 var(--s1); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); text-decoration: none; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+
+    /* ---------- 한 화면에 하나씩 (JS가 켤 때만) ---------- */
+    html:not(.js) .pager, html:not(.js) #toc-open { display: none; }
+    html:not(.js) .sheet { display: block; position: static; width: 100%; max-height: none; margin: 0 auto; border-radius: 0; border-bottom: 1px solid var(--line); }
+    html:not(.js) .sheet-close { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-label); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 12vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager, .sheet { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-sub { margin: 0 0 var(--s4); font-weight: 700; line-height: 1.45; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+    .panel-label { display: block; margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+
+    /* 진행 상태 */
+    .panel-meta { margin: 0 0 var(--s2); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .panel-meta b { color: var(--ink); }
+    .progress { height: 4px; margin-bottom: var(--s3); border-radius: 2px; background: var(--line); overflow: hidden; }
+    .progress > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+    .toc-mark[data-result="incorrect"] { color: var(--danger); }
+
+    /* 복습문제: 원문 · 힌트 · 풀이 */
+    .aid details:last-of-type { border-bottom: 1px solid var(--line); }
+    .aid details.original > summary { font-size: var(--fs-panel); }
+    .solved-btn { display: flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s5); padding: 0 var(--s4);
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 700 var(--fs-panel)/1.2 var(--font); cursor: pointer; }
+    .solved-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .solved-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* 정리노트: 섹션 요약 */
+    .eq-list { list-style: none; margin: 0; padding: 0; }
+    .eq-list li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .eq-list li:first-child { padding-top: 0; }
+    .eq-name { display: block; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
+    .eq-list .katex-display { margin: var(--s1) 0 0; text-align: left; }
+    .eq-list .katex-display > .katex { text-align: left; }
+    .terms { margin: 0; }
+    .terms dt { font-weight: 700; margin-top: var(--s3); }
+    .terms dt:first-child { margin-top: 0; }
+    .terms dd { margin: var(--s1) 0 0; }
+    .flow { margin: 0; padding-left: 1.4em; }
+    .flow li { margin: var(--s2) 0; }
+
+    @media (hover: hover) { .solved-btn:hover { background: var(--surface); } }
+
+    /* 넓은 화면: 본문 옆에 붙는 패널 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      /* 기본값: 왼쪽 패널과 본문 폭을 뺀 나머지를 오른쪽 패널이 차지 → 본문 옆 빈 여백이 생기지 않는다 */
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면: 가장자리에서 밀려 나오는 drawer */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .progress > span, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+<script type="application/json" id="presentation-meta">{"mode": "practice", "documentId": "복습문제_15장_웹과제예상_v2.html", "questionSetHash": "372d7d9afe74eb19fe74fb5d74cf61531dba59d620f46374c6d3ea0f63f29089", "partner": "복습문제_15장_웹과제예상_시험형_v2.html", "explanation": "문제해설_15장_웹과제예상_v2.html"}</script>
+<style>.topbar .brand{overflow:hidden;text-overflow:ellipsis}.presentation-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;font-size:var(--fs-small);}.presentation-links button{min-height:44px;display:inline-flex;align-items:center;}.presentation-links[hidden],#open-explanation[hidden]{display:none!important}.check-answer{min-height:44px;margin:8px 0}</style></head>
+<body data-screens="article.card" data-panels="review" data-range="15장-v2"><script>(()=>{try{sessionStorage.removeItem('od-review-solved:'+document.body.dataset.range);}catch{}if(location.hash==='#exam-results')history.replaceState(null,'',location.pathname+location.search+'#p1');})();</script>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">복습문제</strong>
+      <a class="top-link" href="../../복습노트/1201/정리노트_1201_Animal_Nutrition.html">정리노트</a>
+      <button class="text-btn" type="button" id="open-explanation">상세 해설</button><button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>풀이</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">문제 목록</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-meta">푼 문제 <b id="progress-n">0</b> / <span id="progress-total">0</span></p>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <nav class="toc" aria-label="목차"><a href="#partA">예상 개요</a><a href="#partB">기출 5</a><a href="#partC">새 문제 10</a></nav>
+      </div>
+    </aside>
+    <div class="content">
+  <main>
+    <div class="hero">
+      <h1>15장 웹과제 예상 v2 · 연습형</h1>
+      <p>실제 15장 웹과제 원본(14문항, 공식 답·응시 완료 미확인)과 1201·1203 정리노트, 15강 기출 41문항을 바탕으로 만든 기말고사 대비 예상 세트 v2예요. v1과 실제 웹과제에 쓰이지 않은 기출 5문항(그대로 2·쌍둥이 2·조건 변형 1)과 새 문제 10문항으로 구성했고, 독립 풀이 기준 기본(수준 1~2) 13문항·심화(수준 3) 2문항이에요(목표 기본 13·심화 2와 같아요).</p>
+    </div>
+    <section id="partA"><h2>A. 예상 개요</h2>
+<article class="card" id="o1" data-source="예상 15장 개요">
+  <h3>형식과 주제 예상</h3>
+  <div class="problem">
+    <p>실제 15장 웹과제 원본(14문항, 공식 답·응시 완료 미확인)을 참고해 만든 기말고사 대비 예상 세트예요. 실제 웹과제·v1과 발문이 겹치지 않도록 새 문항과 아직 쓰지 않은 기출을 배치했어요.</p>
+    <ul>
+      <li><b>근거 구분:</b> 1~3장 확정 집계(46문항: 새 문항 70%, 부정형 39%, 그림 17%, 기출 재사용 약 30%)와 15장 정본 원본 관찰(14문항, 공식 답·제출 완료 미확인, 1~3장 집계에 합산하지 않음)을 분리해 참고했어요.</li>
+      <li><b>15장 원본 관찰:</b> 14문항(68보기: q09·q10 각 4보기, 외 5보기), 부정형 8/14, 그림 수록 2/14(필수 판독 1/14: 네프론 q03; 갑상샘 정방향 도식 q09), 수치 계산·표·합답형 각 0/14, 단원별 분포는 15.1 영양·소화 9문항, 15.2 배설·체온 3문항, 15.3 내분비 2문항이에요.</li>
+      <li><b>이번 세트 생성 목표·구성:</b> 개요 2장 + 기출 5문항(그대로 2·쌍둥이 2·조건 변형 1) + 새 문제 10문항(정답 A~E 각 3개는 생성 정책이에요). 유형은 부정형 6 · 계산 0(15장 근거상 정량 계산 거리 없음) · 필수 그림 판독 2(원본 관찰 2/14 반영) · 표 1 · ㄱㄴㄷ 0 · 장섞기 0으로 설계했어요. v1에서 덜 다룬 삼키기 반사, 소장 효소, 담즙 유화, 혈당 호르몬, 대장, 네프론 네 과정, 알도스테론, 열 교환, 렙틴 실험, 전엽 결함 되먹임을 새 문제로 채웠어요.</li>
+      <li><b>난이도 검증 결과:</b> 독립 풀이 기준 기본(수준 1~2) 13문항 · 심화(수준 3) 2문항(p14·p15)이에요. 설계 목표(기본 13·심화 2)와 같아요. 목표는 실제 15장 원본에서 여러 단계를 이어야 하는 문항이 적었던 점과 v1 독립 풀이 결과(13·2)를 근거로 정했어요.</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>가능성</th><th>주제</th><th>예상 질문</th><th>주의할 함정</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>★★★</td><td>위의 소화와 위벽 보호</td><td>주세포·벽세포·점액세포 역할, 펩신 최적 pH, 가스트린</td><td>점액이 펩시노겐을 활성화하거나 위 내용물 전체를 중화한다고 오인</td></tr>
+          <tr><td>★★★</td><td>췌장(이자)과 소장 소화효소</td><td>췌장 외분비(효소·중탄산염) vs 내분비(인슐린·글루카곤)</td><td>펩신을 췌장 효소로 묶거나, 중탄산염 작용 장소를 위로 혼동</td></tr>
+          <tr><td>★★★</td><td>간·담낭과 담즙 작용</td><td>담즙 생산(간) vs 저장(담낭), 유화 vs 가수분해, 담낭 절제</td><td>담낭이 담즙을 만든다고 오인, 담즙산이 지방을 직접 가수분해한다고 오인</td></tr>
+          <tr><td>★★★</td><td>소장 융모와 두 흡수 경로</td><td>포도당·아미노산(모세혈관→간문맥→간) vs 유미입자(림프관)</td><td>교질입자(흡수 보조)와 유미입자·최종 흡수 단위를 혼동</td></tr>
+          <tr><td>★★★</td><td>세크레틴과 CCK 조절</td><td>산성 자극(세크레틴→중탄산염) vs 지방 자극(CCK→소화효소)</td><td>두 호르몬이 위 활동을 촉진한다고 오인(실제는 위 배출 지연)</td></tr>
+          <tr><td>★★★</td><td>네프론 구조와 여과·재흡수·분비</td><td>사구체→보먼주머니 여과, 근위세뇨관 재흡수, 소변 배출 경로</td><td>여과된 포도당이 소변으로 나간다고 오인, 수뇨관·요도 방향 뒤바꿈</td></tr>
+          <tr><td>★★★</td><td>헨레고리 하행지·상행지</td><td>하행지 물 유출(농축) vs 상행지 염류 유출(희석), 속질 기울기</td><td>상행지에서 물이 들어와 묽어진다고 오인, 하행지·상행지 방향 반전</td></tr>
+          <tr><td>★★★</td><td>ADH와 알도스테론</td><td>탈수/음수 시 ADH·아쿠아포린·소변 농도 변화, 알코올 억제</td><td>ADH가 혈액에서 집합관으로 물을 보낸다고 오인</td></tr>
+          <tr><td>★★★</td><td>시상하부 체온 조절</td><td>고온(피부혈관 확장·땀) vs 저온(혈관 수축·떨림·비떨림성 열발생)</td><td>체온 중추를 연수로 혼동, 저온과 고온의 피부 혈류 방향 반전</td></tr>
+          <tr><td>★★★</td><td>호르몬 수용체와 작용 기작</td><td>펩타이드(원형질막 수용체→신호전달) vs 스테로이드(세포 내 전사인자)</td><td>원형질막 수용체가 직접 전사인자로 작용한다고 오인</td></tr>
+          <tr><td>★★★</td><td>갑상샘호르몬 음성 되먹임</td><td>시상하부 TRH → 전엽 TSH → 갑상샘호르몬, 결핍·요오드 부족</td><td>정방향 도식만 보고 되먹임 해제를 놓치거나, TRH가 갑상샘을 직접 자극한다고 오인</td></tr>
+          <tr><td>★★☆</td><td>필수 영양소·비타민·가짜 유전자</td><td>필수 지방산(오메가-6/3), 지용성·수용성, 비타민 C 가짜 유전자</td><td>필수 영양소를 체내 합성 가능으로 오인, 가짜 유전자를 서열 소실로 오인</td></tr>
+          <tr><td>★★☆</td><td>질소 노폐물 3종 비교</td><td>암모니아·요소·요산의 독성·합성 에너지·물 절약과 대표 동물</td><td>물을 아끼는 요산이 합성 에너지도 적게 든다고 오인</td></tr>
+          <tr><td>★★☆</td><td>뇌하수체 전엽·후엽과 렙틴</td><td>전엽(TSH·ACTH·FSH·LH·PRL·GH·엔도르핀) vs 후엽(ADH·옥시토신), 렙틴 수용체</td><td>ADH·옥시토신을 전엽 분비로 혼동, 렙틴이 많으면 수용체와 무관하게 식욕이 준다고 오인</td></tr>
+          <tr><td>★★☆</td><td>혈당 호르몬과 간문맥</td><td>식후 인슐린(글리코겐 저장) vs 공복 글루카곤(글리코겐 분해)</td><td>분비 기관을 간으로 오인, 식후·공복 방향 반전</td></tr>
+          <tr><td>★★☆</td><td>열 교환 네 방식과 열원</td><td>전도·대류·복사·증발 장면 판별, 외온·내온 구분 기준</td><td>외온동물의 체온이 항상 바깥 온도와 같다고 오인</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</article>
+<article class="card" id="o2" data-source="예상 15장 개요">
+  <h3>막판 체크</h3>
+  <div class="problem">
+    <ol>
+      <li><b>정량 계산 대신 방향·환경 판별:</b> 15장은 수치 계산보다 <b>pH 변화</b>(위 pH 2 이하 강산성 → 십이지장 중탄산염 중화), <b>삼투 농도 기울기</b>(300 → 1,200 → 150 mOsm/L), <b>호르몬 증감 방향</b>(ADH·TRH·TSH)을 단계별로 따라가는 문제가 핵심이에요.</li>
+      <li><b>헷갈리는 짝 7가지:</b> (1) 담즙 <b>생산(간)</b> vs <b>저장·농축(담낭)</b>, (2) 지방 <b>유화(담즙산)</b> vs <b>가수분해(라이페이스)</b>, (3) <b>교질입자</b>(흡수 보조) vs <b>유미입자</b>(세포 내 재조립 → 림프관), (4) <b>세크레틴</b>(산성 → 중탄산염) vs <b>CCK</b>(지방 → 췌장 효소), (5) <b>원형질막 수용체</b>(펩타이드 → 신호전달) vs <b>세포 내 수용체</b>(스테로이드 → 전사인자), (6) <b>알도스테론</b>(나트륨 재흡수 → 물이 삼투로 따라감) vs <b>ADH</b>(아쿠아포린 증가 → 물 투과성 증가), (7) <b>여과</b>(사구체, 압력으로 함께 밀려 나옴) vs <b>분비</b>(세뇨관, 물질을 골라 보냄).</li>
+      <li><b>그림 판별 포인트 3가지:</b> (1) <b>소장 융모</b>는 바깥 모세혈관망(포도당·아미노산 → 간문맥)과 중앙 림프관(유미입자)을 위치로 나눠요. (2) <b>네프론·헨레고리</b>는 겉질→속질로 내려가는 하행지(물만 유출 → 농축)와 올라가는 상행지(Na⁺·Cl⁻ 유출 → 희석)를 구별해요. (3) <b>갑상샘 조절 도식</b>은 되먹임 화살표가 빠져 있어도 최종 호르몬 감소 → 억제 해제 → TRH·TSH 증가를 스스로 적용해요.</li>
+    </ol>
+    <p><b>재출제 유력 기출 10</b></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>기출 번호</th><th>핵심 한 줄</th><th>정답 보기 문장</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>기출 15강 18</td><td>위가 강한 산성 환경에서 스스로 분해되지 않는 보호 기작</td><td>점액세포가 알칼리성 점액을 분비, 코팅하여 위 점막층과 위액 간의 접촉을 제한한다</td></tr>
+          <tr><td>기출 15강 30</td><td>알코올 섭취 뒤 오줌 생산량이 늘어나는 이유</td><td>ADH의 방출이 억제되어서</td></tr>
+          <tr><td>기출 15강 11</td><td>소화·식욕 조절 호르몬의 분비 조건과 표적</td><td>렙틴은 지방이 축적되면 분비되고 시상하부에서 식욕을 억제한다</td></tr>
+          <tr><td>기출 15강 15</td><td>사구체에서 보먼주머니로 액체가 이동하는 원리</td><td>주로 사구체 모세혈관과 보먼주머니의 혈압 차이로 이루어진다</td></tr>
+          <tr><td>기출 15강 33</td><td>세뇨관에서 주위 모세혈관으로 돌아가는 이동의 이름</td><td>재흡수</td></tr>
+          <tr><td>기출 15강 36</td><td>췌장 외분비세포 중탄산염 이온(HCO₃⁻)의 기능</td><td>소장에서 일어나는 효소들의 작용에 최적화된 환경을 제공한다.</td></tr>
+          <tr><td>기출 15강 35</td><td>소장 흡수 포도당·아미노산이 간문맥으로 처음 가는 기관</td><td>소장, 간</td></tr>
+          <tr><td>기출 15강 41</td><td>침아밀레이스가 십이지장에서 작용하지 못하는 이유</td><td>위의 산성 pH는 침의 아밀라아제를 변성시키고, 펩신이 효소를 분해한다</td></tr>
+          <tr><td>기출 15강 1</td><td>신장 여과액의 삼투농도가 급격히 떨어지는 헨레고리 구간</td><td>헨리고리 상행지</td></tr>
+          <tr><td>기출 15강 32</td><td>척추동물 오줌이 네프론 이후 몸 밖으로 나가는 경로</td><td>집합관 - 신우 - 수뇨관 - 방광 - 요도</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</article>
+    </section>
+    <section id="partB"><h2>B. 기출 재출제 예상</h2>
+<article class="card" id="p1" data-source="기출 15강 18 예상" data-types="">
+  <h3>P1. [기출 예상] 강한 산 속에서 위벽이 스스로 분해되지 않는 까닭</h3>
+  <div class="problem"><p>위가 강한 산성물질에서 스스로 분해되는 것을 막는 기작은 무엇인가?</p>
+    <ul class="choices">
+      <li>A. 헬리코박터 파이로리 균을 자라게 하여 위벽을 보호한다</li>
+      <li>B. 점액세포가 알칼리성 점액을 분비, 코팅하여 위 점막층과 위액 간의 접촉을 제한한다</li>
+      <li>C. 벽세포에서 중탄산이온을 분비하여 산성도를 낮춘다</li>
+      <li>D. 펩신을 바로 분비하여 음식물이 위에 오래 머물지 않도록 한다</li>
+      <li>E. 보기 중에서 정답이 없다</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>기출 15강 합본 18번을 보기 순서만 바꿔 실은 예상 문제예요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>위샘의 주세포·벽세포·점액세포는 저마다 다른 것을 내보내요. 산 환경을 만드는 세포와 그 산에서 위벽을 지키는 세포를 나눠 생각해 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 틀려요. 헬리코박터 파이로리는 점액층에서 살면서 점액 보호벽을 손상시켜 위궤양의 원인이 될 수 있는 균이라 위벽을 지켜 주지 않아요.</li>
+      <li>B. 맞아요. 점액세포가 내보낸 알칼리성 점액이 두꺼운 층을 이뤄 위 점막이 염산과 펩신에 직접 닿는 것을 막아요.</li>
+      <li>C. 틀려요. 벽세포는 수소 이온(H⁺)과 염화 이온(Cl⁻)을 내보내 염산 환경을 만드는 세포이고, 위벽 보호는 위 내용물 전체를 중화하는 방식이 아니라 위벽과 위액 사이에 보호층을 만드는 방식이에요.</li>
+      <li>D. 틀려요. 주세포는 활성 펩신이 아니라 비활성 펩시노겐을 내보내고, 펩시노겐은 위 내강의 산성 환경에서야 펩신으로 바뀌어 분비세포가 손상될 위험을 줄여요.</li>
+      <li>E. 틀려요. B가 위벽 보호 기작을 바르게 설명하므로 정답이 없다고 할 수 없어요.</li>
+      <li>수업과의 연결: 1201 수업에서 위샘의 주세포(펩시노겐)·벽세포(H⁺와 Cl⁻)·점액세포(알칼리성 점액)의 분비물을 비교하고, 위벽 보호는 내용물 중화가 아니라 보호층 형성이라는 점을 짚었어요(<a href="../../복습노트/1201/정리노트_1201_Animal_Nutrition.html#s1-stomach">정리노트 "위의 소화와 위벽 보호"</a>).</li>
+    </ol>
+    <p class="answer">정답: B</p>
+  </details>
+</article>
+<article class="card" id="p2" data-source="기출 15강 30 예상" data-types="">
+  <h3>P2. [기출 예상] 알코올을 마신 뒤 오줌 생산량이 늘어나는 까닭</h3>
+  <div class="problem"><p>알코올을 섭취했을 때, 오줌 생산량이 늘어나는 이유는?</p>
+    <ul class="choices">
+      <li>A. 혈압이 증가해서</li>
+      <li>B. 알도스테론 생성이 증가해서</li>
+      <li>C. 근위세뇨관에서 물의 재흡수가 증가해서</li>
+      <li>D. ADH의 방출이 억제되어서</li>
+      <li>E. 뇌세포의 삼투조절자의 활성이 증가해서</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>기출 15강 합본 30번을 보기 순서만 바꿔 실은 예상 문제예요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>오줌이 늘었다는 것은 콩팥 관에서 몸으로 되돌아온 물이 줄었다는 뜻이에요. 각 보기가 물 재흡수를 늘리는 쪽인지 줄이는 쪽인지 따져 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 틀려요. 수업에서 알코올이 오줌을 늘리는 경로로 다룬 것은 혈압 변화가 아니라 집합관의 물 재흡수를 조절하는 호르몬의 변화예요.</li>
+      <li>B. 틀려요. 알도스테론이 늘면 원위세뇨관 등에서 나트륨 재흡수가 늘고 물이 삼투로 따라 돌아가므로 오줌은 늘지 않고 줄어드는 쪽이에요.</li>
+      <li>C. 틀려요. 근위세뇨관에서 물을 더 많이 회수하면 관에 남는 물이 줄어 오줌 생산량은 감소하는 쪽이에요.</li>
+      <li>D. 맞아요. 알코올이 뇌하수체 후엽의 ADH 방출을 억제하면 집합관의 아쿠아포린이 줄어 물 재흡수가 감소하고, 그만큼 묽은 오줌이 많이 나와요.</li>
+      <li>E. 틀려요. 시상하부가 체액의 삼투 농도 상승을 감지하는 쪽으로 활성이 커지면 ADH 방출이 늘어 물을 아끼게 되므로 오줌은 오히려 줄어요.</li>
+      <li>수업과의 연결: 1203 수업에서 알코올로 ADH 방출이 줄면 물을 보존하지 못하고 물 재흡수가 줄어 소변량이 늘어난다는 점을 "꼭 기억해요" 항목으로 정리했어요(<a href="../../복습노트/1203/정리노트_1203_Animal_Excretion_and_Endocrine_System.html#s1-adh">정리노트 "알도스테론과 항이뇨호르몬"</a>).</li>
+    </ol>
+    <p class="answer">정답: D</p>
+  </details>
+</article>
+<article class="card" id="p3" data-source="기출 15강 11 예상" data-types="">
+  <h3>P3. [기출 변형] 소화를 조절하는 신호의 출발지와 도착지</h3>
+  <div class="problem"><p>다음 중에서 소화조절을 가장 잘 기술한 것은?</p>
+    <ul class="choices">
+      <li>A. 가스트린은 음식물이 들어온 위에서 분비되어 혈액을 타고 다시 위에 작용해 염산과 펩시노겐의 분비를 늘린다.</li>
+      <li>B. 콜레시스토키닌(CCK)은 지방이 든 유미죽에 반응해 위의 활동을 촉진하여 새 내용물이 소장으로 더 빨리 넘어오게 한다.</li>
+      <li>C. 가스트린은 위 안의 음식물에 섞여 십이지장으로 내려간 뒤 췌장의 소화효소 분비를 촉진한다.</li>
+      <li>D. 렙틴은 시상하부에서 분비되어 지방세포에 작용하고 지방 축적을 늘린다.</li>
+      <li>E. 세크레틴은 유미죽 속 지방에 반응해 십이지장에서 분비되고 췌장의 소화효소 분비를 촉진한다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>기출 15강 합본 11번 발문에 보기를 새로 써서 정답을 바꾼 기출 쌍둥이 예상 문제예요. 다루는 혼동: 가스트린의 이동 방식·표적 기관, 세크레틴·CCK가 위에 주는 신호 방향과 서로의 분비 자극, 렙틴을 만드는 곳과 받는 곳.</details>
+  <details class="hint" open><summary>힌트 보기</summary>각 호르몬마다 어디에서 분비되는지, 무엇을 타고 이동하는지, 어느 기관에 어떤 방향(촉진 또는 억제)으로 작용하는지 세 가지를 짝지어 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 맞아요. 음식물로 위벽이 늘어나면 위의 G세포가 가스트린을 분비하고, 가스트린은 혈액을 거쳐 표적인 위에 작용해 주세포의 펩시노겐과 벽세포의 염산 형성용 이온 분비를 늘려요.</li>
+      <li>B. 틀려요. CCK는 세크레틴과 함께 위의 활동과 새 내용물 유입을 늦춰 십이지장이 먼저 들어온 유미죽을 처리할 시간을 벌어 줘요.</li>
+      <li>C. 틀려요. 가스트린은 음식물에 섞여 이동하는 소화 효소가 아니라 혈액을 거치는 호르몬이고, 표적은 췌장이 아니라 위예요.</li>
+      <li>D. 틀려요. 렙틴은 지방을 축적한 지방세포에서 분비되고, 시상하부의 렙틴 수용체에 결합해 식욕을 억제해요.</li>
+      <li>E. 틀려요. 지방 등 영양소에 반응해 췌장의 소화효소 분비를 늘리는 것은 CCK이고, 세크레틴은 낮은 pH의 유미죽에 반응해 췌장의 중탄산염 분비를 늘려요.</li>
+      <li>원문 정답과 달라진 점: 원문 기출 15강 11번은 렙틴의 분비 조건과 식욕 억제를 설명한 문장이 정답이었지만, 이 변형에서는 렙틴의 분비 장소와 표적을 뒤바꾼 오답을 두고 가스트린의 위 분비 → 혈액 → 위 작용 문장을 정답으로 바꿨어요.</li>
+      <li>수업과의 연결: 1201 수업에서 가스트린이 위에서 나와 혈액을 돌아 다시 위에 작용한다는 점과, 세크레틴·CCK는 위를 늦추고 소장을 돕는다는 점을 비교했어요(<a href="../../복습노트/1201/정리노트_1201_Animal_Nutrition.html#s3-gastrin">정리노트 "가스트린의 위 조절"</a>, <a href="../../복습노트/1201/정리노트_1201_Animal_Nutrition.html#s3-duodenum">정리노트 "세크레틴과 CCK"</a>). 렙틴의 분비 장소와 표적은 1203 수업에서 다뤘어요(<a href="../../복습노트/1203/정리노트_1203_Animal_Excretion_and_Endocrine_System.html#s0-appetite">정리노트 "렙틴과 식욕을 조절하는 신호"</a>).</li>
+    </ol>
+    <p class="answer">정답: A</p>
+  </details>
+</article>
+<article class="card" id="p4" data-source="기출 15강 15 예상" data-types="">
+  <h3>P4. [기출 변형] 사구체에서 보먼주머니로 가는 액체의 이동</h3>
+  <div class="problem"><p>사구체에서 보먼주머니로의 액체의 이동은?</p>
+    <ul class="choices">
+      <li>A. 세포가 에너지를 써서 필요한 물질만 골라 보먼주머니로 옮기는 능동수송이다.</li>
+      <li>B. 포도당과 아미노산은 걸러지지 않고 혈관에 남으므로 처음 걸러진 액체에는 들어 있지 않다.</li>
+      <li>C. 적혈구와 큰 혈장 단백질도 물과 함께 보먼주머니로 넘어간다.</li>
+      <li>D. 여분의 이온과 독성 물질만 골라 내보내는 과정으로, 세뇨관에서 일어나는 분비와 원리가 같다.</li>
+      <li>E. 혈구와 큰 혈장 단백질 대부분은 혈관에 남고, 물·포도당·요소 같은 작은 물질이 함께 밀려 나온다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>기출 15강 합본 15번 발문에 보기를 새로 써서 정답을 바꾼 기출 쌍둥이 예상 문제예요. 다루는 혼동: 여과를 능동수송·선택적 수송으로 보는 오인, 혈구·큰 단백질도 통과한다는 오인, 여과(압력·비선별)와 분비(선별)의 원리 혼동.</details>
+  <details class="hint" open><summary>힌트 보기</summary>이 이동을 일으키는 힘이 무엇인지, 그 힘이 물질의 종류를 하나하나 고를 수 있는지 생각해 보세요. 그다음 크기에 따라 무엇이 걸리고 무엇이 지나가는지 떠올려 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 틀려요. 사구체 여과는 세포가 물질을 골라 옮기는 능동수송이 아니라 사구체 혈압과 보먼주머니 쪽 압력의 차이로 액체가 밀려 나오는 과정이에요.</li>
+      <li>B. 틀려요. 포도당과 아미노산은 크기가 작아 물과 함께 여과되고, 정상적으로는 그 뒤 근위세뇨관에서 거의 모두 재흡수돼요.</li>
+      <li>C. 틀려요. 혈구와 큰 혈장 단백질 대부분은 크기 때문에 걸러지지 못하고 사구체 혈관에 남아요.</li>
+      <li>D. 틀려요. 여분의 이온이나 독성 물질을 선택적으로 보내는 것은 세뇨관의 분비이고, 사구체 여과는 압력으로 작은 물질을 가리지 않고 함께 내보내요.</li>
+      <li>E. 맞아요. 여과에서는 혈구와 큰 혈장 단백질 대부분이 혈관에 남고, 물·요소·작은 이온·포도당·아미노산이 압력 차로 함께 보먼주머니로 나와요.</li>
+      <li>원문 정답과 달라진 점: 원문 기출 15강 15번은 여과의 구동력이 혈압 차라는 문장이 정답이었지만, 이 변형에서는 여과에서 걸러져 나오는 물질과 혈관에 남는 물질을 구분한 문장을 정답으로 바꿨어요.</li>
+      <li>수업과의 연결: 1203 수업에서 여과를 수챗구멍에서 큰 것이 걸리는 모습에 빗대고, 사구체 여과는 압력 구동·세뇨관 분비는 물질 선별이라는 차이를 정리했어요(<a href="../../복습노트/1203/정리노트_1203_Animal_Excretion_and_Endocrine_System.html#s1-nephron">정리노트 "네프론 구조와 여과·재흡수·분비·배출"</a>).</li>
+    </ol>
+    <p class="answer">정답: E</p>
+  </details>
+</article>
+<article class="card" id="p5" data-source="기출 15강 33 예상" data-types="">
+  <h3>P5. [기출 변형] 모세혈관 혈액에서 세뇨관 안으로 옮겨지는 수소 이온</h3>
+  <div class="problem"><p>수소 이온(H⁺)이 세뇨관을 싸고 있는 모세혈관의 혈액에서 빠져나와 배설 세뇨관 안으로 이동한다고 가정한다면 이것은 다음 보기 중 무엇의 예인가?</p>
+    <ul class="choices">
+      <li>A. 재흡수</li>
+      <li>B. 여과</li>
+      <li>C. 분비</li>
+      <li>D. 배설</li>
+      <li>E. 배출</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>기출 15강 합본 33번의 "당이 세뇨관에서 빠져나와 모세혈관의 혈액으로 돌아가는" 조건을 수소 이온이 모세혈관 혈액에서 세뇨관 안으로 이동하는 상황으로 바꾼 기출 변형 예상 문제예요. 원문 정답은 재흡수였어요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>물질이 어느 쪽에서 어느 쪽으로 움직이는지와, 그 이동이 사구체에서 일어나는지 세뇨관에서 일어나는지를 함께 따져 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 틀려요. 재흡수는 세뇨관 안의 물질이 수송상피와 체액을 거쳐 주위 모세혈관으로 돌아가는 것으로, 이 문제와 방향이 반대예요.</li>
+      <li>B. 틀려요. 여과도 혈액에서 관 쪽으로 가는 방향이지만 사구체에서 보먼주머니로 압력 차에 의해 일어나는 과정이고, 세뇨관 주위 모세혈관에서 세뇨관으로 가는 이동이 아니에요.</li>
+      <li>C. 맞아요. 세뇨관 주위 모세혈관의 혈액·체액에서 세뇨관 안으로 물질을 선택적으로 보내는 것이 분비이고, H⁺ 분비는 체액의 pH 조절에 쓰여요.</li>
+      <li>D. 틀려요. 배설은 질소 노폐물 등을 몸 밖으로 내보내는 일 전체를 가리키는 말이라, 혈액에서 세뇨관으로 옮기는 한 단계의 이름이 아니에요.</li>
+      <li>E. 틀려요. 배출은 관에 최종적으로 남은 물과 노폐물이 오줌으로 몸 밖에 나가는 단계예요.</li>
+      <li>수업과의 연결: 1203 수업에서 여과·재흡수·분비·배출을 방향과 위치로 구분하고, 혈액 쪽에서 관 쪽으로 가더라도 사구체 여과는 압력 구동, 세뇨관 분비는 물질 선별이라는 점을 짚었어요(<a href="../../복습노트/1203/정리노트_1203_Animal_Excretion_and_Endocrine_System.html#s1-nephron">정리노트 "네프론 구조와 여과·재흡수·분비·배출"</a>).</li>
+    </ol>
+    <p class="answer">정답: C</p>
+  </details>
+</article>
+    </section>
+    <section id="partC"><h2>C. 새 문제 예상</h2>
+<article class="card" id="p6" data-source="예상 15장 6" data-types="부정형">
+  <h3>P6. [예상] 한 입 음식이 입에서 위 입구까지 가는 길</h3>
+  <div class="problem">
+    <p>음식 한 입을 씹어 삼킨 뒤 위에 도착하기까지 입·인두·식도에서 일어나는 일에 대한 설명으로 옳지 않은 것은?</p>
+    <ul class="choices">
+      <li>A. 침아밀레이스는 녹말을 엿당 등으로 가수분해하기 시작한다.</li>
+      <li>B. 침 속 라이소자임은 세균의 세포벽을 무너뜨리는 선천 면역 작용을 한다.</li>
+      <li>C. 삼키기 반사가 일어나면 후두덮개가 식도 입구를 덮어 음식 덩어리가 기도로 들어가게 한다.</li>
+      <li>D. 식도에 들어온 음식 덩어리는 식도의 연동운동에 의해 위까지 밀려 내려간다.</li>
+      <li>E. 위 입구의 괄약근이 제대로 닫히지 않으면 산성 위 내용물이 식도로 역류할 수 있다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>원문 기출이 아닌 15장 예상 새 문제예요. 침의 두 효소, 삼키기 반사, 연동운동, 괄약근의 역할을 다뤄요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>각 보기에서 작용하는 구조나 물질이 무엇을 대상으로 어떤 결과를 내는지 정리노트의 짝과 하나씩 대조해 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 맞아요. 침아밀레이스는 식물이 포도당을 저장하는 중합체인 녹말을 엿당 등으로 가수분해해요.</li>
+      <li>B. 맞아요. 라이소자임은 침 속에서 세균의 세포벽을 무너뜨리는 선천 면역 효소예요.</li>
+      <li>C. 틀려요. 삼키기 반사 때 후두덮개가 덮는 곳은 식도 입구가 아니라 기도(숨길) 입구이고, 그래서 음식 덩어리는 기도가 아닌 식도로 들어가요.</li>
+      <li>D. 맞아요. 인두에서 식도로 들어온 음식 덩어리는 식도의 연동운동으로 위까지 이동해요.</li>
+      <li>E. 맞아요. 괄약근의 수축과 이완은 다음 구획으로 넘어가는 양을 조절하며, 위 입구가 제대로 닫히지 않으면 산성 내용물이 식도로 역류할 수 있어요.</li>
+      <li>수업과의 연결: 1201 수업에서 침아밀레이스와 라이소자임의 작용 대상, 삼키기 반사와 후두덮개, 연동운동과 괄약근을 차례로 배웠어요(<a href="../../복습노트/1201/정리노트_1201_Animal_Nutrition.html#s1-mouth">정리노트 "입·인두·식도"</a>).</li>
+    </ol>
+    <p class="answer">정답: C</p>
+  </details>
+</article>
+<article class="card" id="p7" data-source="예상 15장 7" data-types="표">
+  <h3>P7. [예상] 세 영양소의 소화 시작 장소와 최종 산물 표</h3>
+  <div class="problem">
+    <p>표는 사람이 먹은 세 가지 영양소 (가)~(다)의 소화가 시작되는 곳과 소장에서 소화가 끝난 뒤의 산물을 나타낸 것이다. (가)~(다)의 소화에 대한 설명으로 옳은 것은?</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>영양소</th>
+            <th>소화가 시작되는 곳</th>
+            <th>소화가 끝난 뒤의 산물</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>(가)</td>
+            <td>입</td>
+            <td>단당류</td>
+          </tr>
+          <tr>
+            <td>(나)</td>
+            <td>위</td>
+            <td>아미노산</td>
+          </tr>
+          <tr>
+            <td>(다)</td>
+            <td>소장에서 본격적으로 시작</td>
+            <td>모노글리세라이드와 지방산</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="choices">
+      <li>A. (나)를 소장에서 분해하는 트립신은 위샘에서 비활성 형태로 분비된 뒤 활성화된다.</li>
+      <li>B. (가)의 소화를 마무리하는 말테이스와 수크레이스는 췌장에서 분비되어 관을 거쳐 십이지장으로 들어온다.</li>
+      <li>C. (다)가 소장 내강에서 분해되기 전의 형태는 글리세롤에 지방산 한 개가 결합한 분자이다.</li>
+      <li>D. (나)의 소화를 위에서 시작하는 펩신은 췌장에서 분비되어 위로 보내진다.</li>
+      <li>E. (다)를 소장 내강에서 분해하는 라이페이스는 췌장에서 유래한다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>원문 기출이 아닌 15장 예상 새 문제예요. 영양소별 소화 시작 장소·산물로 영양소를 판별한 뒤 위 효소, 췌장 효소, 소장 표면 효소를 구분하는 연습이에요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>표의 소화 시작 장소와 산물로 (가)~(다)가 어떤 영양소인지 먼저 정해 보세요. 그다음 보기에 나온 효소가 위, 췌장, 소장 표면 중 어디에서 오는지 확인해요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 틀려요. 위에서 시작해 아미노산이 되는 (나)는 단백질이에요. 트립신은 췌장이 비활성 전구체인 트립시노겐으로 분비하고 소장에서 다른 효소가 잘라 활성화해요. 위샘의 비활성 형태는 펩시노겐이에요.</li>
+      <li>B. 틀려요. 입에서 시작해 단당류가 되는 (가)는 탄수화물(녹말)이에요. 말테이스·수크레이스 같은 이당류 분해효소는 소장 표면에서 소화를 마무리하는 효소이고, 췌장에서 오는 탄수화물 효소는 아밀레이스예요.</li>
+      <li>C. 틀려요. 소장에서 본격적으로 소화가 시작되어 모노글리세라이드와 지방산이 되는 (다)는 지질이에요. 분해되기 전의 중성지방은 글리세롤에 지방산 세 개가 결합한 형태이고, 글리세롤에 지방산 한 개가 남은 모노글리세라이드는 분해 산물이에요.</li>
+      <li>D. 틀려요. 펩신은 위샘의 주세포가 펩시노겐으로 분비한 뒤 위 내강의 산성 환경에서 활성화돼요. 췌장은 펩신을 분비하지 않아요.</li>
+      <li>E. 맞아요. 지질인 (다)는 췌장 유래 라이페이스가 소장 내강에서 모노글리세라이드와 지방산으로 잘라요.</li>
+      <li>수업과의 연결: 1201 수업에서 영양소별 소화 시작 장소, 췌장 유래 효소, 소장 표면 효소, 소화 결과를 한 표로 정리했어요(<a href="../../복습노트/1201/정리노트_1201_Animal_Nutrition.html#s1-enzymes">정리노트 "소장에서 끝내는 소화"</a>).</li>
+    </ol>
+    <p class="answer">정답: E</p>
+  </details>
+</article>
+<article class="card" id="p8" data-source="예상 15장 8" data-types="그림 부정형">
+  <h3>P8. [예상] 십이지장의 기름 방울이 거치는 두 과정</h3>
+  <div class="problem">
+    <p>그림은 사람의 십이지장에서 기름 방울이 처리되는 두 과정 Ⅰ, Ⅱ를 나타낸 것이다. 과정 Ⅰ에는 물질 (가)가, 과정 Ⅱ에는 물질 (나)가 작용한다. 이에 대한 설명으로 옳지 않은 것은?</p>
+    <figure class="figure">
+      <svg viewBox="0 0 340 170" role="img" aria-label="왼쪽에 큰 방울 하나가 있다. 물질 (가)가 작용하는 과정 Ⅰ 화살표를 지나면 작은 방울 여러 개가 된다. 작은 방울은 물질 (나)가 작용하는 과정 Ⅱ 화살표를 지나 방울 모양이 없는 더 작은 분자 조각들로 나뉜다.">
+        <defs>
+          <marker id="p8-arr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" class="fig-dot"/>
+          </marker>
+        </defs>
+        <!-- 큰 방울 -->
+        <circle cx="48" cy="82" r="30" class="fig-ink"/>
+        <!-- 과정 Ⅰ 화살표 -->
+        <text x="108" y="62" text-anchor="middle" class="fig-text">과정 Ⅰ</text>
+        <line x1="86" y1="82" x2="130" y2="82" class="fig-accent" marker-end="url(#p8-arr)"/>
+        <text x="108" y="104" text-anchor="middle" class="fig-text">(가)</text>
+        <!-- 작은 방울 여러 개 -->
+        <circle cx="152" cy="68" r="9" class="fig-ink"/>
+        <circle cx="174" cy="62" r="9" class="fig-ink"/>
+        <circle cx="160" cy="90" r="9" class="fig-ink"/>
+        <circle cx="183" cy="84" r="9" class="fig-ink"/>
+        <circle cx="149" cy="110" r="9" class="fig-ink"/>
+        <circle cx="173" cy="108" r="9" class="fig-ink"/>
+        <!-- 과정 Ⅱ 화살표 -->
+        <text x="225" y="62" text-anchor="middle" class="fig-text">과정 Ⅱ</text>
+        <line x1="203" y1="82" x2="247" y2="82" class="fig-accent" marker-end="url(#p8-arr)"/>
+        <text x="225" y="104" text-anchor="middle" class="fig-text">(나)</text>
+        <!-- 작은 분자 조각들 -->
+        <circle cx="266" cy="60" r="3" class="fig-dot"/>
+        <line x1="269" y1="60" x2="287" y2="60" class="fig-ink"/>
+        <circle cx="300" cy="72" r="3" class="fig-dot"/>
+        <line x1="303" y1="72" x2="321" y2="72" class="fig-ink"/>
+        <circle cx="270" cy="88" r="3" class="fig-dot"/>
+        <line x1="273" y1="88" x2="291" y2="88" class="fig-ink"/>
+        <circle cx="306" cy="100" r="3" class="fig-dot"/>
+        <line x1="309" y1="100" x2="327" y2="100" class="fig-ink"/>
+        <circle cx="268" cy="114" r="3" class="fig-dot"/>
+        <line x1="271" y1="114" x2="289" y2="114" class="fig-ink"/>
+        <!-- 하단 설명 -->
+        <text x="48" y="140" text-anchor="middle" class="fig-muted">큰 방울</text>
+        <text x="166" y="140" text-anchor="middle" class="fig-muted">작은 방울</text>
+        <text x="294" y="140" text-anchor="middle" class="fig-muted">작은 분자들</text>
+      </svg>
+    </figure>
+    <ul class="choices">
+      <li>A. 과정 Ⅰ에서 (가)는 기름 분자 안의 화학 결합을 끊어 큰 방울을 작은 방울로 나눈다.</li>
+      <li>B. (가)는 간에서 만들어져 담낭에 농축·저장되었다가 십이지장으로 공급되는 액에 들어 있다.</li>
+      <li>C. 과정 Ⅰ로 방울이 작게 나뉘면 같은 양의 기름에서 (나)가 닿을 수 있는 표면적이 커진다.</li>
+      <li>D. (나)는 췌장에서 유래하며, 과정 Ⅱ에서 모노글리세라이드와 지방산을 만든다.</li>
+      <li>E. 담낭을 절제한 사람에서도 (가)를 포함한 액은 간에서 계속 만들어져 소장으로 흐른다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>원문 기출이 아닌 15장 예상 새 문제예요. 방울을 작게 나누는 과정과 분자를 자르는 과정을 그림으로 구분하고, 각 과정을 맡는 물질과 그 물질이 오는 기관을 다뤄요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>과정 Ⅰ의 앞뒤와 과정 Ⅱ의 앞뒤에서 무엇이 달라졌는지 비교해 보세요. 방울의 크기만 달라졌는지, 방울을 이루던 분자 자체가 달라졌는지가 판단 기준이에요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 틀려요. 과정 Ⅰ은 분자는 그대로 두고 방울 크기만 작아지는 유화이며, (가) 담즙산은 친수성 표면으로 작은 방울을 유지할 뿐 결합을 끊지 않아요. 결합을 끊는 가수분해는 과정 Ⅱ예요.</li>
+      <li>B. 맞아요. (가) 담즙산이 들어 있는 담즙은 간에서 만들어지고 담낭에 농축·저장되었다가 담관을 통해 십이지장으로 공급돼요.</li>
+      <li>C. 맞아요. 유화로 지방의 노출 면적이 커지면 (나) 라이페이스가 더 넓게 접촉해 작용할 수 있어요.</li>
+      <li>D. 맞아요. 과정 Ⅱ는 방울을 이루던 분자가 더 작은 분자로 나뉘는 가수분해이고, (나)는 췌장 유래 라이페이스로 중성지방을 모노글리세라이드와 지방산으로 잘라요.</li>
+      <li>E. 맞아요. 담낭을 절제하면 저장·농축 기능만 사라지고, 간은 담즙을 계속 만들어 담관을 통해 소장으로 보내요.</li>
+      <li>수업과의 연결: 1201 수업에서 담즙의 생성·저장 장소와, 담즙산의 유화와 라이페이스의 가수분해를 비교했어요(<a href="../../복습노트/1201/정리노트_1201_Animal_Nutrition.html#s2-bile">정리노트 "담즙으로 잘게 나누는 지방"</a>).</li>
+    </ol>
+    <p class="answer">정답: A</p>
+  </details>
+</article>
+<article class="card" id="p9" data-source="예상 15장 9" data-types="부정형">
+  <h3>P9. [예상] 식사 뒤 혈당이 오르는 동안의 흡수 경로와 호르몬</h3>
+  <div class="problem">
+    <p>밥을 먹은 뒤 소장에서 포도당이 흡수되어 혈당이 오르고 있다. 이때 사람의 몸에서 일어나는 일에 대한 설명으로 옳지 않은 것은?</p>
+    <ul class="choices">
+      <li>A. 소장 모세혈관으로 들어간 포도당은 간문맥을 거쳐 간에 먼저 도착한다.</li>
+      <li>B. 혈당 상승에 반응해 췌장에서 인슐린 분비가 늘어난다.</li>
+      <li>C. 간은 쓰고 남는 포도당을 동물의 저장 다당류인 글리코겐으로 저장한다.</li>
+      <li>D. 췌장에서 글루카곤 분비가 늘어 간에 저장된 글리코겐의 분해가 촉진된다.</li>
+      <li>E. 간을 거친 혈액은 그 뒤 심장을 거쳐 온몸으로 순환한다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>원문 기출이 아닌 15장 예상 새 문제예요. 식사 뒤 혈당이 오르는 상황에 간문맥 경로와 인슐린·글루카곤의 분비 조건을 적용해요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>발문의 조건은 "혈당이 오르고 있다"예요. 각 호르몬이 어떤 혈당 변화에서 분비되는지, 흡수된 포도당이 어느 기관을 먼저 거치는지 확인해 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 맞아요. 소장에서 흡수된 포도당은 소장 모세혈관과 간문맥을 거쳐 심장보다 간에 먼저 도착해요.</li>
+      <li>B. 맞아요. 인슐린은 혈당이 오를 때 췌장에서 분비돼요.</li>
+      <li>C. 맞아요. 인슐린의 작용으로 간은 잉여 포도당을 동물의 포도당 저장형인 글리코겐으로 저장해요. 녹말은 식물의 저장형이에요.</li>
+      <li>D. 틀려요. 글루카곤은 혈당이 내려갈 때 분비되어 간의 글리코겐 분해를 돕는 호르몬이에요. 혈당이 오르는 식사 뒤에는 인슐린 쪽이 늘어나요.</li>
+      <li>E. 맞아요. 간문맥을 지나 간에서 처리된 혈액은 그 뒤 심장을 거쳐 온몸으로 순환해요.</li>
+      <li>수업과의 연결: 1201 수업에서 소장 → 간문맥 → 간 → 심장의 순서와, 혈당 상승·하락에 따른 인슐린·글루카곤의 간 작용을 배웠어요(<a href="../../복습노트/1201/정리노트_1201_Animal_Nutrition.html#s2-portal">정리노트 "간문맥과 간의 역할"</a>).</li>
+    </ol>
+    <p class="answer">정답: D</p>
+  </details>
+</article>
+<article class="card" id="p10" data-source="예상 15장 10" data-types="부정형">
+  <h3>P10. [예상] 소장을 지난 내용물이 몸 밖으로 나가기까지</h3>
+  <div class="problem">
+    <p>소장을 지난 내용물이 대장을 거쳐 몸 밖으로 나가는 과정에 대한 설명으로 옳지 않은 것은?</p>
+    <ul class="choices">
+      <li>A. 대장은 내용물에서 주로 물과 무기질 이온을 흡수한다.</li>
+      <li>B. 배변을 의식적으로 잠시 참을 수 있는 것은 안쪽 항문 괄약근이 수의근이기 때문이다.</li>
+      <li>C. 대장에서 물이 충분히 흡수되지 않으면 변이 묽어질 수 있다.</li>
+      <li>D. 대장에 사는 일부 장내 세균은 비타민 K를 만든다.</li>
+      <li>E. 단당류와 아미노산 같은 대부분의 영양소는 대장에 도착하기 전에 소장에서 흡수된다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>원문 기출이 아닌 15장 예상 새 문제예요. 대장의 흡수 물질, 장내 세균, 두 항문 괄약근의 근육 종류를 다뤄요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>대장이 주로 흡수하는 물질과, 항문 괄약근 두 개가 각각 어떤 근육으로 되어 있는지 정리노트의 비교표와 대조해 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 맞아요. 대장은 소장을 지난 내용물에서 주로 물과 무기질 이온을 흡수해요.</li>
+      <li>B. 틀려요. 안쪽 항문 괄약근은 자율적으로 조절되는 불수의근이고, 의식적으로 조여 배변을 잠시 미루게 하는 것은 바깥쪽 수의근이에요.</li>
+      <li>C. 맞아요. 대장에서 물이 충분히 흡수되지 않으면 묽은 변이 될 수 있어요.</li>
+      <li>D. 맞아요. 대장에 사는 일부 장내 세균은 비타민 K를 만들어요.</li>
+      <li>E. 맞아요. 대부분의 영양소는 소장에서 흡수되고, 대장은 물과 무기질 이온을 주로 흡수해요.</li>
+      <li>수업과의 연결: 1201 수업에서 대장의 흡수 기능과 장내 세균, 안쪽 불수의근·바깥쪽 수의근 괄약근의 차이를 배웠어요(<a href="../../복습노트/1201/정리노트_1201_Animal_Nutrition.html#s2-colon">정리노트 "대장의 흡수와 배출"</a>).</li>
+    </ol>
+    <p class="answer">정답: B</p>
+  </details>
+</article>
+<article class="card" id="p11" data-source="예상 15장 11" data-types="그림">
+  <h3>P11. [예상] 네프론 모식도의 화살표 (가)~(라)</h3>
+  <div class="problem">
+    <p>그림은 사구체와 보먼주머니, 세뇨관, 세뇨관 주위 모세혈관을 단순하게 나타낸 것이다. 화살표 (가)~(라)는 물질이나 액체가 이동하는 방향을 나타낸다. 이에 대한 설명으로 옳은 것은?</p>
+    <figure class="figure">
+      <svg viewBox="0 0 340 230" role="img" aria-label="사구체와 이를 감싼 보먼주머니, 보먼주머니에 이어진 세뇨관, 사구체에서 나온 혈관이 세뇨관 아래로 이어진 세뇨관 주위 모세혈관 모식도. 화살표 (가)는 사구체에서 보먼주머니 안쪽 공간으로, (나)는 세뇨관 안에서 세뇨관 주위 모세혈관으로, (다)는 세뇨관 주위 모세혈관에서 세뇨관 안으로, (라)는 세뇨관 끝에서 아래쪽 바깥으로 향한다.">
+        <defs>
+          <marker id="p11-arr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" class="fig-dot"/>
+          </marker>
+        </defs>
+        <!-- 보먼주머니 바깥벽과 세뇨관 -->
+        <path d="M314,190 L314,70 L75,70 A38,38 0 1 0 92,84 L300,84 L300,190" class="fig-ink"/>
+        <!-- 사구체(모세혈관 덩어리) -->
+        <circle cx="54" cy="100" r="7" class="fig-ink"/>
+        <circle cx="67" cy="97" r="7" class="fig-ink"/>
+        <circle cx="57" cy="112" r="7" class="fig-ink"/>
+        <circle cx="70" cy="110" r="7" class="fig-ink"/>
+        <!-- 사구체로 들어오는 혈관 -->
+        <path d="M8,190 L48,118" class="fig-ink"/>
+        <text x="6" y="210" font-size="9" class="fig-muted">구심성 소동맥</text>
+        <!-- 사구체에서 나와 세뇨관 주위로 이어지는 혈관 -->
+        <path d="M74,118 L96,160 L290,160" class="fig-ink"/>
+        <text x="190" y="180" text-anchor="middle" font-size="10" class="fig-muted">세뇨관 주위 모세혈관</text>
+        <!-- 구조 이름 -->
+        <text x="40" y="60" text-anchor="middle" font-size="10" class="fig-muted">보먼주머니</text>
+        <text x="60" y="136" text-anchor="middle" font-size="10" class="fig-muted">사구체</text>
+        <text x="200" y="62" text-anchor="middle" font-size="10" class="fig-muted">세뇨관</text>
+        <!-- 화살표 (가)~(라) -->
+        <line x1="68" y1="97" x2="86" y2="79" class="fig-accent" marker-end="url(#p11-arr)"/>
+        <text x="102" y="110" font-size="12" class="fig-text">(가)</text>
+        <line x1="170" y1="78" x2="170" y2="154" class="fig-accent" marker-end="url(#p11-arr)"/>
+        <text x="176" y="124" font-size="12" class="fig-text">(나)</text>
+        <line x1="235" y1="156" x2="235" y2="76" class="fig-accent" marker-end="url(#p11-arr)"/>
+        <text x="241" y="124" font-size="12" class="fig-text">(다)</text>
+        <line x1="307" y1="160" x2="307" y2="218" class="fig-accent" marker-end="url(#p11-arr)"/>
+        <text x="296" y="214" text-anchor="end" font-size="12" class="fig-text">(라)</text>
+      </svg>
+    </figure>
+    <ul class="choices">
+      <li>A. (가)에서는 관 쪽 세포가 특정 물질만 골라 옮기므로, 물·요소·포도당 가운데 요소만 이동한다.</li>
+      <li>B. (나)는 혈액 쪽에서 관 쪽으로 물질을 보내는 이동이며, 체액 pH 조절에 쓰이는 H⁺의 이동이 대표적인 예이다.</li>
+      <li>C. 정상인에서 (가)로 이동한 포도당은 대부분 관에 그대로 남아 (라)를 통해 몸 밖으로 나간다.</li>
+      <li>D. (가)와 (다)는 모두 혈액 쪽에서 관 쪽으로 향하지만, (가)는 압력 차로 작은 물질이 함께 밀려 나오고 (다)는 여분의 이온이나 독성 물질이 선택적으로 옮겨진다.</li>
+      <li>E. (나)로 회수된 물과 이온은 구심성 소동맥을 거쳐 사구체로 곧바로 다시 들어간다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>원문 기출이 아닌 15장 예상 새 문제예요. 실제 웹과제 q03의 네프론 그림이 구조 이름을 물었다면, 이 문제는 화살표의 출발·도착 구조로 네 과정을 대응하고 각 과정의 성질을 적용하게 바꿨어요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>각 화살표가 어느 구조에서 출발해 어느 구조로 가는지 먼저 읽고, 네 과정 가운데 어느 것인지 대응해 보세요. 그다음 각 과정이 무엇의 힘으로, 어떤 물질을 옮기는지 떠올려요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 틀려요. 사구체에서 보먼주머니로 가는 (가)는 여과이고, 여과는 사구체와 보먼주머니 사이의 압력 차로 물·요소·이온·포도당·아미노산이 함께 밀려 나오는 과정이라 요소만 골라 옮기지 않아요.</li>
+      <li>B. 틀려요. (나)는 세뇨관에서 세뇨관 주위 모세혈관으로 가는 재흡수예요. 혈액 쪽에서 관 쪽으로 H⁺를 보내는 것은 (다) 분비예요.</li>
+      <li>C. 틀려요. (라)는 관에 남은 액체가 나가는 배출이에요. 처음 걸러진 포도당은 정상적으로 근위세뇨관에서 거의 모두 (나) 재흡수로 회수되므로 소변으로 나가지 않아요.</li>
+      <li>D. 맞아요. (가)는 사구체 → 보먼주머니인 여과, (다)는 세뇨관 주위 모세혈관 → 세뇨관인 분비예요. 여과와 분비는 큰 방향(혈액 → 관)이 같지만, 여과는 사구체에서 압력 차로 작은 물질이 함께 나오고 분비는 세뇨관에서 여분의 이온이나 독성 물질을 선택적으로 보내요.</li>
+      <li>E. 틀려요. 구심성 소동맥은 사구체로 들어오는 혈관이고, 재흡수된 물질은 원심성 소동맥에서 이어진 세뇨관 주위 모세혈관으로 들어가요.</li>
+      <li>수업과의 연결: 1203 수업에서 여과·재흡수·분비·배출의 방향과 위치, 그리고 "여과는 압력 구동, 분비는 물질을 선별"이라는 구별을 배웠어요(<a href="../../복습노트/1203/정리노트_1203_Animal_Excretion_and_Endocrine_System.html#s1-nephron">정리노트 "네프론 구조와 여과·재흡수·분비·배출"</a>).</li>
+    </ol>
+    <p class="answer">정답: D</p>
+  </details>
+</article>
+<article class="card" id="p12" data-source="예상 15장 12" data-types="부정형">
+  <h3>P12. [예상] 콩팥의 물·나트륨 회수를 조절하는 두 호르몬</h3>
+  <div class="problem">
+    <p>콩팥에서 물과 나트륨의 회수를 조절하는 알도스테론과 항이뇨호르몬(ADH)에 대한 설명으로 옳지 않은 것은?</p>
+    <ul class="choices">
+      <li>A. 알도스테론은 집합관 막의 아쿠아포린 수를 늘려 물을 직접 회수하고, ADH는 원위세뇨관에서 나트륨 재흡수를 촉진한다.</li>
+      <li>B. 시상하부가 체액 삼투 농도의 상승을 감지하면 뇌하수체 후엽에서 혈액으로 방출되는 ADH가 늘어난다.</li>
+      <li>C. 알도스테론의 작용으로 관 밖의 나트륨이 늘면, 물이 통과할 수 있는 부위에서는 물도 삼투로 따라 이동할 수 있다.</li>
+      <li>D. ADH가 작용하면 물은 집합관 안에서 더 진한 관 밖 속질 쪽으로 이동해 체액·혈액 쪽으로 회수된다.</li>
+      <li>E. 물을 충분히 마셔 체액이 묽어지면 ADH 방출이 줄어 묽은 소변을 더 많이 내보낸다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>원문 기출이 아닌 15장 예상 새 문제예요. 1203 정리노트의 알도스테론·ADH 비교표(직접 작용, 물이 돌아오는 까닭)와 ADH 방출 조건을 바탕으로 만들었어요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>두 호르몬이 각각 직접 늘리는 것이 무엇인지(이온인지 물 통로인지), 그리고 물이 어느 방향으로 돌아오는지를 나눠서 따져 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 틀려요. 직접 작용이 뒤바뀌었어요. 알도스테론은 원위세뇨관 등에서 나트륨 재흡수를 촉진하고, ADH가 후기 원위세뇨관·집합관 막의 아쿠아포린을 늘려요.</li>
+      <li>B. 맞아요. 체액이 진해지면 시상하부가 변화를 감지하고, ADH는 뇌하수체 후엽에서 혈액으로 방출돼요.</li>
+      <li>C. 맞아요. 알도스테론으로 관 밖 나트륨이 늘면 물이 통과할 수 있는 부위에서 물이 삼투로 따라가요.</li>
+      <li>D. 맞아요. ADH는 물을 혈액에서 집합관으로 더하는 것이 아니라, 막의 물 투과성을 높여 집합관의 물을 진한 관 밖 속질 쪽으로 회수하게 해요.</li>
+      <li>E. 맞아요. 체액 삼투 농도가 낮아지면 ADH 방출이 줄고 집합관에서 물을 덜 회수해 묽은 소변을 더 많이 내보내요.</li>
+      <li>수업과의 연결: 1203 수업에서 알도스테론은 나트륨을, ADH는 아쿠아포린 물 통로를 늘려 물을 되돌린다고 구별했어요(<a href="../../복습노트/1203/정리노트_1203_Animal_Excretion_and_Endocrine_System.html#s1-adh">정리노트 "알도스테론과 항이뇨호르몬"</a>).</li>
+    </ol>
+    <p class="answer">정답: A</p>
+  </details>
+</article>
+<article class="card" id="p13" data-source="예상 15장 13" data-types="부정형">
+  <h3>P13. [예상] 생활 속 열 교환 장면과 동물의 체온</h3>
+  <div class="problem">
+    <p>다음은 생활 속에서 몸과 환경이 열을 주고받는 장면과 동물의 체온에 대한 설명이다. 옳지 않은 것은?</p>
+    <ul class="choices">
+      <li>A. 차가운 금속 의자에 앉았을 때 맞닿은 피부에서 의자로 열이 직접 옮겨 가는 것은 전도이다.</li>
+      <li>B. 선풍기 바람이 피부 옆의 따뜻해진 공기를 밀어내 몸이 식는 것은 대류이다.</li>
+      <li>C. 그늘 없는 곳에서 햇볕을 쬘 때 전자기파로 에너지를 받아 몸이 따뜻해지는 것은 복사이다.</li>
+      <li>D. 운동 뒤 피부의 땀이 기체로 바뀌면서 피부의 열을 가져가 몸이 식는 것은 증발이다.</li>
+      <li>E. 외온동물과 내온동물은 체온이 바깥 온도를 따라가는지로 나누므로, 외온동물의 체온은 항상 바깥 온도와 같다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>원문 기출이 아닌 15장 예상 새 문제예요. 1203 정리노트의 열 교환 네 방식 표와 주된 열원에 따른 외온·내온 분류를 새 생활 장면에 적용했어요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>열이 무엇을 통해 옮겨 가는지(접촉, 흐르는 공기, 빛, 액체가 기체로 바뀜)를 장면마다 확인하고, 외온·내온을 나누는 기준이 무엇이었는지 떠올려 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 맞아요. 닿은 곳에서 열이 직접 전달되므로 전도예요(수업 예: 도마뱀과 바위).</li>
+      <li>B. 맞아요. 움직이는 공기가 열을 실어 나르므로 대류예요.</li>
+      <li>C. 맞아요. 햇빛처럼 전자기파로 에너지를 받는 것은 복사예요.</li>
+      <li>D. 맞아요. 액체인 땀이 기체가 될 때 피부의 열을 흡수하므로 증발이에요.</li>
+      <li>E. 틀려요. 분류 기준은 주된 열원(외부 환경인지 체내 대사인지)이에요. 외온동물도 햇빛이나 그늘을 찾아 체온을 바꿀 수 있으므로 체온이 항상 바깥 온도와 같지는 않아요.</li>
+      <li>수업과의 연결: 1203 수업에서 전도·대류·복사·증발을 장면으로 구별하고, 외온·내온은 주된 열원으로 나눈다고 배웠어요(<a href="../../복습노트/1203/정리노트_1203_Animal_Excretion_and_Endocrine_System.html#s2-heat">정리노트 "열을 주고받는 네 방법과 열원"</a>).</li>
+    </ol>
+    <p class="answer">정답: E</p>
+  </details>
+</article>
+<article class="card" id="p14" data-source="예상 15장 14" data-types="">
+  <h3>P14. [예상] 렙틴을 주사한 두 생쥐 X와 Y</h3>
+  <div class="problem">
+    <p>생쥐 X는 렙틴을 만들지 못하고, 생쥐 Y는 렙틴은 정상적으로 만들지만 시상하부의 렙틴 수용체가 기능하지 않는다. 두 생쥐는 모두 정상 생쥐보다 많이 먹는다. 두 생쥐에게 정상 렙틴을 일정 기간 주사했을 때 예상되는 결과로 옳은 것은? (단, 제시한 결함 외의 조건은 정상이다.)</p>
+    <ul class="choices">
+      <li>A. X와 Y 모두 혈중 렙틴이 늘어나므로 둘 다 먹는 양이 정상 쪽으로 줄어든다.</li>
+      <li>B. X와 Y 모두 타고난 결함을 가졌으므로 렙틴을 주사해도 둘 다 먹는 양이 변하지 않는다.</li>
+      <li>C. X는 주사한 렙틴이 시상하부의 렙틴 수용체에 결합해 먹는 양이 줄지만, Y는 혈중 렙틴이 높아져도 먹는 양이 거의 줄지 않는다.</li>
+      <li>D. Y에서는 시상하부 대신 지방세포가 렙틴을 받아 식욕을 조절하므로, 렙틴을 주사하면 Y의 먹는 양이 줄어든다.</li>
+      <li>E. X에서 렙틴을 만들지 못하는 곳은 시상하부이므로, 렙틴을 주사해도 X의 시상하부는 신호를 받지 못해 먹는 양이 줄지 않는다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>원문 기출이 아닌 15장 예상 새 문제예요. v1 P10 ㄷ 진술(렙틴 수용체 조건)을 두 생쥐 비교 상황으로 바꿔, 신호가 부족한 경우와 신호에 대한 반응이 떨어진 경우를 구별하게 했어요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>두 생쥐의 결함이 신호를 만드는 쪽에 있는지, 신호를 받는 쪽에 있는지 먼저 나눠 보세요. 그다음 렙틴을 밖에서 넣어 주면 어느 쪽 결함이 메워지는지 따져요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 틀려요. Y는 시상하부의 렙틴 수용체가 기능하지 않으므로 혈중 렙틴이 늘어도 식욕 억제 신호가 전달되지 않아요.</li>
+      <li>B. 틀려요. X의 결함은 신호(렙틴) 부족이고 시상하부 수용체는 정상이므로, 렙틴을 공급하면 식욕 억제가 일어나 먹는 양이 줄어요.</li>
+      <li>C. 맞아요. X는 신호가 부족한 경우라 주사한 렙틴이 정상 수용체에 결합해 식욕이 억제되고, Y는 신호에 대한 반응이 떨어진 경우라 렙틴이 많아도 먹는 양이 거의 줄지 않아요.</li>
+      <li>D. 틀려요. 지방세포는 렙틴을 보내는 쪽이고 신호를 받아 식욕을 조절하는 곳은 시상하부예요. Y의 시상하부 수용체가 기능하지 않으므로 먹는 양은 거의 줄지 않아요.</li>
+      <li>E. 틀려요. 렙틴은 지방을 축적한 지방세포가 분비하고 시상하부는 받는 쪽이에요. X의 시상하부 수용체는 정상이라 주사한 렙틴에 반응해 먹는 양이 줄어요.</li>
+      <li>수업과의 연결: 1203 수업에서 렙틴은 지방세포 → 혈액 → 시상하부 수용체로 전달되며, 렙틴이 많아도 수용체나 신호 반응이 떨어지면 식욕 억제가 약해질 수 있다고 배웠어요. "열쇠가 있으면 자물쇠가 있다"는 말처럼 신호 부족과 반응 저하를 구별해요(<a href="../../복습노트/1203/정리노트_1203_Animal_Excretion_and_Endocrine_System.html#s0-appetite">정리노트 "렙틴과 식욕을 조절하는 신호"</a>).</li>
+    </ol>
+    <p class="answer">정답: C</p>
+  </details>
+</article>
+<article class="card" id="p15" data-source="예상 15장 15" data-types="">
+  <h3>P15. [예상] 뇌하수체 전엽이 TSH를 만들지 못하는 사람의 호르몬 농도</h3>
+  <div class="problem">
+    <p>시상하부의 TRH는 뇌하수체 전엽의 TSH 분비를, TSH는 갑상샘의 갑상샘호르몬 분비를 촉진한다. 어떤 사람은 뇌하수체 전엽이 TSH를 만들지 못하게 되었으며, 시상하부와 갑상샘 자체는 정상이다. 이 사람의 혈중 호르몬 농도를 정상인과 비교한 설명으로 옳은 것은?</p>
+    <ul class="choices">
+      <li>A. TSH와 갑상샘호르몬이 줄고, 위에서 아래로 가는 자극이 함께 약해지므로 TRH도 줄어든다.</li>
+      <li>B. TSH와 갑상샘호르몬은 줄고, 갑상샘호르몬에 의한 억제가 약해져 TRH는 늘어난다.</li>
+      <li>C. 갑상샘호르몬이 줄어 되먹임 억제가 약해지므로 TRH와 TSH가 모두 늘어나고, 계속된 TSH 자극으로 갑상샘이 커진다.</li>
+      <li>D. 갑상샘 자체는 정상이므로 TSH가 줄어도 갑상샘호르몬은 정상으로 유지되고, TRH도 변하지 않는다.</li>
+      <li>E. 늘어난 TRH가 갑상샘을 직접 자극해 TSH 대신 분비를 유지하므로 갑상샘호르몬은 정상 수준이다.</li>
+    </ul>
+  </div>
+  <details class="original"><summary>원문 정보 보기</summary>원문 기출이 아닌 15장 예상 새 문제예요. 실제 웹과제 q09(갑상샘 쪽 결함)와 v1 P13(요오드 결핍)에서 결함 위치 하나를 뇌하수체 전엽으로 옮겼어요. "최종 호르몬이 줄면 위 단계가 모두 늘어난다"를 외웠는지, 축의 어느 단계가 끊겼는지 따지는지 구별하려는 문제예요.</details>
+  <details class="hint" open><summary>힌트 보기</summary>끊긴 단계가 어디인지 먼저 표시하고, 그 아래로 내려가는 자극과 최종 호르몬이 위로 보내는 억제를 차례로 따라가 보세요.</details>
+  <details class="solution"><summary>풀이 보기</summary>
+    <ol class="steps">
+      <li>A. 틀려요. TRH는 갑상샘호르몬의 억제를 받는 쪽이에요. 갑상샘호르몬이 줄면 시상하부에 대한 억제가 약해지므로 TRH는 줄지 않고 늘어나요.</li>
+      <li>B. 맞아요. 전엽이 TSH를 만들지 못하면 TSH가 줄고, 갑상샘을 직접 자극하는 TSH가 없어 갑상샘호르몬도 줄어요. 갑상샘호르몬이 적으면 시상하부에 대한 음성 되먹임 억제가 약해져 TRH가 늘어나요.</li>
+      <li>C. 틀려요. 되먹임 억제가 약해져도 결함이 있는 전엽은 TSH를 만들 수 없으므로 TSH는 늘지 않아요. 갑상샘이 커지는 것은 TSH 자극이 지속될 때인데 이 사람은 그 자극이 없어요.</li>
+      <li>D. 틀려요. 갑상샘호르몬 분비는 전엽의 TSH가 촉진하므로, 갑상샘 자체가 정상이어도 TSH가 줄면 갑상샘호르몬도 줄어요.</li>
+      <li>E. 틀려요. 갑상샘을 직접 자극하는 호르몬은 TRH가 아니라 뇌하수체 전엽의 TSH예요. TRH는 전엽의 TSH 분비를 촉진할 뿐이에요.</li>
+      <li>수업과의 연결: 1203 수업에서 TRH → TSH → 갑상샘호르몬의 순서와, 갑상샘호르몬이 TRH·TSH를 억제하는 음성 되먹임을 배웠어요(<a href="../../복습노트/1203/정리노트_1203_Animal_Excretion_and_Endocrine_System.html#s3-feedback">정리노트 "갑상샘호르몬의 음성 되먹임"</a>, <a href="../../복습노트/1203/정리노트_1203_Animal_Excretion_and_Endocrine_System.html#s3-pituitary">정리노트 "시상하부와 뇌하수체 전엽"</a>).</li>
+    </ol>
+    <p class="answer">정답: B</p>
+  </details>
+</article>
+    </section>
+  </main>
+  <footer>근거: 1201·1203 정리노트 · 장마감 15장 · 15강 기출 합본 · 15장 웹과제 정본 문제은행(공식 답·응시 완료 미확인) · 1~3장 확정 집계</footer>
+    </div>
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">풀이 도움</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty">문제로 넘어가면 그 문제의 교과서 원문, 힌트, 풀이가 여기에 나옵니다. 먼저 스스로 풀어 본 뒤 여세요.</p>
+        <div class="aids"></div>
+        <button class="solved-btn" id="solved-btn" type="button" aria-pressed="false" hidden><span>푼 문제로 표시</span></button>
+      </div>
+    </aside>
+  </div>
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        // 시스템 설정과 같아지면 저장을 지워 다시 시스템을 따른다
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      // 푼 기록은 탭(세션) 단위로만 유지: 뒤로가기·새로고침엔 남고, 창을 닫고 다시 열면 초기화
+      const tabStore = {
+        get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      const PREF = 'od-panels:' + kind;
+      // 팩마다 문제·토픽 id가 p1, s1-…로 겹치므로 진행 기록은 기간별로 나눈다
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      const ICON_WRONG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6m0-6-6 6"/></svg>';
+      const ICON_PENDING = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.88 2.08C12.5 12.15 12 12.75 12 14m0 2.25h.01"/></svg>';
+      const tocResults = {
+        correct: {icon: ICON_DONE, label: '정답'},
+        incorrect: {icon: ICON_WRONG, label: '오답'},
+        pending: {icon: ICON_PENDING, label: '자기채점 대기'},
+        ambiguous: {icon: ICON_PENDING, label: '판정 보류'}
+      };
+      let overlay = null;
+
+      // ---------- 열고 닫기 ----------
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      // ---------- 패널 너비: 기본은 화면 폭에 맞춰 자동, 경계를 끌면 직접 조절 ----------
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      // ---------- 목차의 진행 표시 ----------
+      const progressN = document.getElementById('progress-n');
+      const progressBar = document.getElementById('progress-bar');
+      const progressTotal = document.getElementById('progress-total');
+      const answerResults = new Map();
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          const id = decodeURIComponent(a.getAttribute('href').slice(1));
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          const result = isDone ? answerResults.get(id) : null;
+          const grade = tocResults[result];
+          mark.classList.toggle('is-done', isDone && (!grade || result === 'correct'));
+          mark.dataset.result = grade ? result : '';
+          mark.innerHTML = grade?.icon ?? (isDone ? ICON_DONE : ICON_TODO);
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + (grade?.label ?? doneLabel) + ')' : '';
+        });
+        progressN.textContent = String(done.size);
+        progressTotal.textContent = String(total);
+        progressBar.style.transform = 'scaleX(' + (total ? done.size / total : 0) + ')';
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      // ---------- 복습문제: 오른쪽 = 원문 · 힌트 · 풀이 ----------
+      function setupReview() {
+        const KEY = 'od-review-solved:' + RANGE;
+        const cards = Array.from(document.querySelectorAll('main article.card'));
+        const aids = panels.right.querySelector('.aids');
+        const empty = panels.right.querySelector('.panel-empty');
+        const btn = document.getElementById('solved-btn');
+        const groups = {};
+        const solved = new Set(tabStore.get(KEY, []).filter((id) => cards.some((c) => c.id === id)));
+        cards.forEach((card) => {
+          const g = document.createElement('div');
+          g.className = 'aid';
+          g.dataset.cardId = card.id;
+          g.hidden = true;
+          card.querySelectorAll(':scope > details').forEach((d) => g.appendChild(d));
+          aids.appendChild(g);
+          groups[card.id] = g;
+        });
+        // Record the grade before the progress handler repaints the list.
+        document.addEventListener('od:answer', ({detail}) => {
+          if (!cards.some(card => card.id === detail.id)) return;
+          if (detail.selected === null) answerResults.delete(detail.id);
+          else answerResults.set(detail.id, detail.result);
+          // The progress handler preserves the saved completion state on restore.
+          if (detail.restored && detail.selected !== null) markToc(solved, cards.length, '푼 문제');
+        });
+        let curId = null;
+        function paintBtn() {
+          const on = solved.has(curId);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.innerHTML = (on ? ICON_DONE : ICON_TODO) + '<span>' + (on ? '푼 문제 · 표시 해제' : '푼 문제로 표시') + '</span>';
+        }
+        btn.addEventListener('click', () => {
+          if (!curId) return;
+          if (solved.has(curId)) solved.delete(curId); else solved.add(curId);
+          tabStore.set(KEY, Array.from(solved));
+          paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:answer', ({detail}) => {
+          if (!cards.some(c => c.id === detail.id)) return;
+          if (detail.restored && detail.selected !== null) return;
+          if (detail.selected === null) solved.delete(detail.id);
+          else solved.add(detail.id);
+          tabStore.set(KEY, Array.from(solved));
+          if (curId) paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          curId = s.matches('article.card') ? s.id : null;
+          Object.keys(groups).forEach((id) => { groups[id].hidden = id !== curId; });
+          empty.hidden = Boolean(curId);
+          btn.hidden = !curId;
+          if (curId) paintBtn();
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(solved, cards.length, '푼 문제');
+          revealCurrent();
+        });
+      }
+
+      // ---------- 정리노트: 오른쪽 = 페이지(토픽)별 요약 ----------
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        // 조각의 <div class="sum" hidden> 을 오른쪽 패널로 옮긴다. 없으면 안내 문구만 보인다.
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'review') setupReview();
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      // 목차: 섹션 링크 아래에 화면(토픽·카드) 목록을 붙인다
+      const tocLinks = [];
+      Array.from(toc.querySelectorAll(':scope > a')).forEach((a) => {
+        const sec = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+        const group = document.createElement('div');
+        group.className = 'toc-group';
+        a.replaceWith(group);
+        group.appendChild(a);
+        if (!sec) return;
+        const list = document.createElement('ol');
+        list.className = 'toc-list';
+        screens.forEach((s, i) => {
+          if (!sec.contains(s)) return;
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '#' + s.id;
+          link.innerHTML = '<span class="toc-title"></span>';
+          link.firstChild.textContent = titleOf(s);
+          li.appendChild(link);
+          list.appendChild(li);
+          tocLinks[i] = link;
+        });
+        group.appendChild(list);
+      });
+
+      function indexFor(hash) {
+        const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) document.dispatchEvent(new CustomEvent('od:leave', { detail: { index: cur, screen: screens[cur] } }));
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) target.scrollIntoView({ block: 'start' });
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      // 좌우로 밀어서 넘기기 (가로로 스크롤되는 영역은 제외)
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.widget, .katex-display, .table-wrap, svg, input, details'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+<!-- review-interaction:start -->
+<style>
+/* Progressive enhancement: original source remains readable without scripts. */
+.review-ready .choices { list-style:none; padding:0; }
+.review-ready .choices > li { margin:0 0 var(--s3); }
+.review-choice {
+  display:block; width:100%; min-height:44px; text-align:left; font:inherit;
+  color:var(--ink); background:var(--surface); border:1px solid var(--line);
+  border-radius:8px; padding:12px 16px; cursor:pointer; overflow-wrap:anywhere;
+}
+.review-choice:hover { border-color:var(--accent); }
+.review-choice:focus-visible, .review-reset:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.review-choice[aria-expanded] { position:relative; padding-right:44px; }
+.review-choice[aria-expanded]::after { content:""; position:absolute; right:18px; top:20px; width:8px; height:8px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); }
+.review-choice[aria-expanded="true"]::after { transform:rotate(225deg); top:24px; }
+.review-choice[data-result="correct"], .review-choice[data-result="intended"] { border:3px solid var(--accent); }
+.review-choice[data-result="selected"] { border:3px solid var(--danger); }
+.review-choice[data-result="uncertain"] { border:3px solid var(--ink-2); }
+.review-choice-label { display:block; margin-top:6px; font-size:var(--fs-small); font-weight:700; color:var(--ink); }
+.review-choice-label[hidden], .review-diagnostic[hidden], .review-extra[hidden],
+.review-reset[hidden], .review-diagnostics[hidden] { display:none; }
+.review-diagnostics { list-style:none; padding:0; margin:0; }
+.review-diagnostic { padding:12px 16px 8px; color:var(--ink-2); overflow-wrap:anywhere; }
+.review-status { margin:var(--s3) 0; font-weight:650; }
+.review-status:empty { display:none; }
+.review-reset { min-height:44px; margin:var(--s2) 0 var(--s4); }
+.review-choice-content { padding:var(--s2) 0; }
+/* Look comes from the template's .solved-btn; only visibility and focus live here. */
+.review-unsure[hidden] { display:none; }
+.review-unsure.solved-btn[aria-pressed="true"] { border-color:#ffa030; color:#ffa030; }
+.review-unsure:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.review-feedback {
+  position:fixed; top:calc(env(safe-area-inset-top) + 72px); left:50%; z-index:100;
+  transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px);
+  display:flex; align-items:center; gap:12px; padding:10px 16px;
+  border:2px solid var(--line); border-radius:12px; background:var(--bg);
+  color:var(--ink); font-weight:700; pointer-events:none;
+  animation:review-feedback-in 180ms ease-out both;
+}
+.review-feedback[data-result="correct"] { border-color:var(--accent); }
+.review-feedback[data-result="incorrect"] { border-color:var(--danger); }
+.review-feedback[data-result="copied"], .review-feedback[data-result="manual"] { border-color:var(--accent); }
+.review-feedback[data-result="copied"] .review-feedback-icon { border-radius:50%; background:var(--accent); }
+.review-feedback[data-result="copied"] .review-feedback-icon::after {
+  content:""; position:absolute; left:7px; top:3px; width:5px; height:10px;
+  border:solid var(--on-btn); border-width:0 2px 2px 0; rotate:45deg;
+}
+.review-feedback[data-result="unsure"] .review-feedback-icon { display:none; }
+.review-feedback[data-result="manual"] .review-feedback-icon { display:none; }
+.review-feedback-icon { position:relative; flex:none; width:20px; height:20px; }
+.review-feedback[data-result="correct"] .review-feedback-icon {
+  border-radius:50%; background:var(--accent); transform:scale(.45);
+  animation:review-pop 350ms ease-out both;
+}
+.review-feedback[data-result="correct"] .review-feedback-icon::before,
+.review-feedback[data-result="correct"] .review-feedback-icon::after {
+  content:""; position:absolute; left:8px; top:8px; width:4px; height:4px;
+  border-radius:50%; background:var(--accent);
+  box-shadow:0 -16px var(--accent), 16px 0 var(--accent), 0 16px var(--accent), -16px 0 var(--accent);
+  animation:review-burst 650ms ease-out both;
+}
+.review-feedback[data-result="correct"] .review-feedback-icon::after {
+  rotate:45deg; animation-delay:80ms;
+}
+.review-feedback[data-result="incorrect"] .review-feedback-icon {
+  animation:review-shake 320ms ease-in-out;
+}
+.review-feedback[data-result="incorrect"] .review-feedback-icon::before,
+.review-feedback[data-result="incorrect"] .review-feedback-icon::after {
+  content:""; position:absolute; left:9px; top:0; width:3px; height:20px;
+  border-radius:2px; background:var(--danger); rotate:45deg;
+}
+.review-feedback[data-result="incorrect"] .review-feedback-icon::after { rotate:-45deg; }
+@keyframes review-feedback-in {
+  from { opacity:0; translate:0 -8px; } to { opacity:1; translate:0 0; }
+}
+@keyframes review-pop {
+  from { transform:scale(.35); opacity:.5; } to { transform:scale(.65); opacity:1; }
+}
+@keyframes review-shake {
+  0%,100% { translate:0; } 25%,75% { translate:-5px; } 50% { translate:5px; }
+}
+@keyframes review-burst {
+  from { opacity:1; scale:.45; } to { opacity:0; scale:1.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-feedback, .review-feedback-icon, .review-feedback-icon::before,
+  .review-feedback-icon::after { animation:none !important; }
+  .review-feedback[data-result="correct"] .review-feedback-icon::before,
+  .review-feedback[data-result="correct"] .review-feedback-icon::after { display:none; }
+}
+.review-export-bar {
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px;
+  max-width:var(--measure); margin:0 auto; padding:12px 16px 0;
+}
+body:not(.at-end) .review-export-bar { display:none; }
+.review-export-note { margin:0; font-size:var(--fs-small); color:var(--ink-2); }
+.review-export-note:empty { display:none; }
+@media print {
+  .review-export-bar { display:none !important; }
+  .review-feedback { display:none !important; }
+  .review-reset, .review-status, .review-choice-label, .review-unsure { display:none !important; }
+  .review-diagnostic[hidden] { display:list-item !important; }
+  .review-diagnostics[hidden] { display:block !important; }
+  .review-choice::after { display:none; }
+  .review-extra[hidden] { display:block !important; }
+  .review-choice { border:0 !important; box-shadow:none !important; padding:0; }
+}
+
+</style>
+<script id="review-interaction-model" type="application/json">{"cards": {"p1": {"answer": "B", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "28bb4fe06d6a9bc0d943f6a4db2289a9ba916af34f7d6c25cbb4fd99fe216f00"}, "p10": {"answer": "B", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "c93a35bb997e3ab6fbb9d9914fce91c76a1eaf0a7a754587fee1dd16f51f2d11"}, "p11": {"answer": "D", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "23f9b6f3219e6307640d7247f4789489976ccc3edaf368acd691718188b49681"}, "p12": {"answer": "A", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "916b44700ead00c0c9b6727722b7eb11cd8bf047b84409d56c0d4bdddb123586"}, "p13": {"answer": "E", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "1b67d3afb974ae14d361168c12bdac12c9a6788f5a74710bbbcc6ab5a99b7510"}, "p14": {"answer": "C", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "c1582021fda0372f201734ffb7272c721ca9eb1baeb8c0e32796267c0ee188cd"}, "p15": {"answer": "B", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "41e60a5babb69c1d6a9f6b204ba70e7aa733c44259d4ac4c9d93b50703378783"}, "p2": {"answer": "D", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "ca861a6fa07a92022b7c4da89135e672c38c982fdddeeae94b8a7a97ecf62121"}, "p3": {"answer": "A", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "04d81e5dc4c572d14ce71542ca5d37ffe3dccd8380b34ab534fa352031c030bd"}, "p4": {"answer": "E", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "0cdede85ab1736e2d4cc1b3a0aad6c44a39709456195d3c969046e173f6a2b37"}, "p5": {"answer": "C", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "df2ec34a0e06a9e8f9f35c04d6d2817b0dd3191d7f6fcebfeca6b996de0f248a"}, "p6": {"answer": "C", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "0ede723de98bc51112267c91220db6f0656cf3dd046a751ea1d2435ab4d0f335"}, "p7": {"answer": "E", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "c1395ed4930bd1e852c8ab1c80d94a67962e47719f0c49d326521e6d2e44a670"}, "p8": {"answer": "A", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "3916665249c94f469019f2b853bfc72b835da673e4759d61dee06ccbc388eb62"}, "p9": {"answer": "D", "mode": "single", "notice": "", "options": [{"diagnostic": 0, "id": "A", "index": 0}, {"diagnostic": 1, "id": "B", "index": 1}, {"diagnostic": 2, "id": "C", "index": 2}, {"diagnostic": 3, "id": "D", "index": 3}, {"diagnostic": 4, "id": "E", "index": 4}], "version": "5e9e5989d5c74d66f7b38098e75d59e672a3939b017c87048cca82403aa31683"}}, "documentId": "복습문제_15장_웹과제예상_v2.html", "errors": [], "schema": 1, "skipped": ["o1", "o2"]}</script>
+<script>
+(function (scope) {
+  'use strict';
+  const GROUPS = [
+    ['incorrect', '오답'],
+    ['unsure', '애매함 표시(맞혔지만 확신 없음)'],
+    ['pending', '자기채점 대기'],
+    ['unanswered', '미응답'],
+    ['ambiguous', '출제 모호'],
+  ];
+  const KIND = {review:'복습문제', exam:'시험 예상문제'};
+  const GROUP_RULE = '2. 다시 볼 문항을 개념별로 묶고, 반복되거나 선행 개념인 묶음부터 다뤄.';
+  const DEEP_RULE = '2. 오답·애매함·미응답 문항이 없어. 아래 맞힌 문항이 다룬 개념을 조건을 바꾼 변형 질문으로 하나씩 확인해서, 실제로 이해했는지 찍었는지 가려 줘.';
+
+  function countBy(items) {
+    const counts = {correct:0, unsure:0, incorrect:0, unanswered:0, ambiguous:0, pending:0};
+    items.forEach(item => {counts[item.status] = (counts[item.status] || 0) + 1;});
+    return counts;
+  }
+  function summaryLine(items) {
+    const c = countBy(items);
+    let line = `- 문항 ${items.length}개 · 응답 ${items.length - c.unanswered} · 정답 ${c.correct + c.unsure}(그중 애매함 ${c.unsure})` +
+      ` · 오답 ${c.incorrect} · 미응답 ${c.unanswered}`;
+    if (c.pending) line += ` · 자기채점 대기 ${c.pending}`;
+    if (c.ambiguous) line += ` · 출제 모호 ${c.ambiguous}`;
+    return line;
+  }
+  function answerLine(item) {
+    if (item.format === 'short') {
+      const mine = item.selected == null ? '없음' : `"${item.selected}"`;
+      const accepted = item.accepted && item.accepted.length ? ` (허용: ${item.accepted.join(', ')})` : '';
+      return `내 답: ${mine} / 정답: ${item.answer}${accepted}`;
+    }
+    const mine = item.selected == null ? '없음' : `[${item.selected}]`;
+    return `내 답: ${mine} / 정답: [${item.answer}]`;
+  }
+  function itemBlock(item) {
+    const lines = [`#### ${item.id}. ${item.title}`, `문제: ${item.stem}`];
+    if (item.format !== 'short' && item.options && item.options.length) {
+      lines.push('보기:');
+      item.options.forEach(opt => lines.push(`- [${opt.id}] ${opt.text}`));
+    }
+    lines.push(answerLine(item));
+    if (item.explanations && item.explanations.length) {
+      lines.push('해설:');
+      item.explanations.forEach(e => lines.push(e.label ? `- ${e.label}: ${e.text}` : `- ${e.text}`));
+    }
+    return lines.join('\n');
+  }
+  function buildReviewPrompt(record) {
+    const items = record.items || [];
+    const range = record.range;
+    const review = items.filter(item => item.status !== 'correct');
+    const correct = items.filter(item => item.status === 'correct');
+    const out = [
+      '# 생명과학 복기 요청',
+      '',
+      `너는 내 생명과학 튜터야. 아래는 내가 방금 푼 ${KIND[record.kind] || KIND.review}(${range})의 풀이 기록이야. 이 기록을 출발점으로 내 약한 개념을 찾아 대화로 보완 학습을 진행해 줘.`,
+      '',
+      '## 진행 규칙',
+      '1. 먼저 기록에서 보이는 핵심 진단을 짧게 공유해. 확인된 사실(내 선택, 정답)과 네 가설을 구분하고, 정답률만으로 이해도를 단정하지 마.',
+      review.length ? GROUP_RULE : DEEP_RULE,
+      '3. 한 번에 한 개념만 겨냥한 질문을 하나씩 내. 보기는 숫자로 달고, "모르겠다"와 "답은 골랐지만 찍었거나 확신이 없다"를 별도 숫자 보기로 넣어. 나는 숫자만 답해도 돼.',
+      '4. 원래 문항을 그대로 다시 묻지 말고, 조건이나 비교 대상을 한 가지만 바꾼 새 질문으로 확인해.',
+      '5. 내가 틀리거나 확신이 없으면 맞는 부분과 잘못 연결한 부분을 짚고, 표현을 바꾼 재확인 질문을 한 번 더 내. 설명을 본 뒤 맞힌 것은 "코칭 후 이해"로 기록하고 원래 알던 것으로 치지 마.',
+      `6. "출제 모호" 문항은 내 오개념의 증거로 쓰지 마. 해설은 진단 근거로만 쓰고, 이 범위(${range}) 수업 밖 내용으로 넓히지 마.`,
+      '7. "자기채점 대기" 단답형은 먼저 내 답이 정답·허용답과 같은 뜻인지 판정해 줘.',
+      '8. 모든 묶음을 다루거나 내가 그만하자고 하면 다음 다섯 항목으로 정리해 줘: 내가 어려웠던 부분 / 코칭한 부분 / 학습한 부분 / 아직 어려운 부분 / 복습해야 할 부분.',
+      '',
+      '## 기록 요약',
+      `- 자료: ${record.documentId}`,
+      summaryLine(items),
+      '',
+    ];
+    if (review.length) {
+      out.push('## 다시 볼 문항', '');
+      GROUPS.forEach(([status, title]) => {
+        const group = review.filter(item => item.status === status);
+        if (!group.length) return;
+        out.push(`### ${title}`, '');
+        group.forEach(item => out.push(itemBlock(item), ''));
+      });
+    }
+    if (correct.length) {
+      out.push('## 확신 있게 맞힌 문항');
+      correct.forEach(item => out.push(`- ${item.id}. ${item.title}`));
+      out.push('');
+    }
+    out.push('준비됐으면 핵심 진단부터 공유하고 첫 질문을 내 줘.');
+    return out.join('\n') + '\n';
+  }
+
+  function problemText(problemEl) {
+    const clone = problemEl.cloneNode(true);
+    clone.querySelectorAll('.choices').forEach(node => node.remove());
+    // KaTeX may already have rendered; restore its TeX source instead of MathML + glyph text.
+    clone.querySelectorAll('.katex').forEach(node => {
+      const tex = node.querySelector('annotation[encoding="application/x-tex"]');
+      if (!tex) return;
+      const fence = node.closest('.katex-display') ? '$$' : '$';
+      node.replaceWith(clone.ownerDocument.createTextNode(fence + tex.textContent.trim() + fence));
+    });
+    clone.querySelectorAll('img').forEach(img => {
+      img.replaceWith(clone.ownerDocument.createTextNode(` [그림: ${img.getAttribute('alt') || ''}] `));
+    });
+    return clone.textContent.replace(/\s+/g, ' ').trim();
+  }
+
+  function execCopy(win, text) {
+    const doc = win.document;
+    const area = doc.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '0';
+    area.style.left = '-9999px';
+    area.style.opacity = '0';
+    doc.body.append(area);
+    try {
+      area.select();
+      return doc.execCommand('copy') === true;
+    } catch (_) {
+      return false;
+    } finally {
+      area.remove();
+    }
+  }
+  async function copyText(win, text) {
+    const clipboard = win.navigator && win.navigator.clipboard;
+    if (clipboard && typeof clipboard.writeText === 'function') {
+      try {
+        await clipboard.writeText(text);
+        return true;
+      } catch (_) {}
+    }
+    return execCopy(win, text);
+  }
+
+  const DIALOG_CSS = `
+.review-prompt-dialog{width:min(44rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);padding:1rem 1.1rem;border:1px solid #c9ccd3;border-radius:10px;background:#fff;color:#1d2330;box-shadow:0 12px 36px rgba(0,0,0,.18)}
+.review-prompt-dialog::backdrop{background:rgba(15,20,30,.45)}
+.review-prompt-dialog h2{margin:0 0 .35rem;font-size:1.05rem}
+.review-prompt-dialog p{margin:0 0 .6rem;font-size:.9rem;color:#4a5263}
+.review-prompt-dialog textarea{display:block;box-sizing:border-box;width:100%;height:min(55vh,28rem);padding:.6rem;border:1px solid #c9ccd3;border-radius:6px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.review-prompt-dialog .review-prompt-actions{display:flex;justify-content:flex-end;margin-top:.7rem}
+.review-prompt-dialog button{padding:.4rem 1rem;border:1px solid #c9ccd3;border-radius:6px;background:#f4f5f7;color:inherit;font:inherit;cursor:pointer}
+@media (prefers-color-scheme:dark){.review-prompt-dialog{background:#1e222b;color:#e6e8ee;border-color:#3a404d}.review-prompt-dialog p{color:#aab1c0}.review-prompt-dialog textarea{background:#14171d;color:#e6e8ee;border-color:#3a404d}.review-prompt-dialog button{background:#2a2f3a;border-color:#3a404d}}
+`;
+  function openPromptDialog(doc, text) {
+    if (!doc.getElementById('review-prompt-style')) {
+      const style = doc.createElement('style');
+      style.id = 'review-prompt-style';
+      style.textContent = DIALOG_CSS;
+      doc.head.append(style);
+    }
+    let dialog = doc.querySelector('dialog.review-prompt-dialog');
+    if (!dialog) {
+      dialog = doc.createElement('dialog');
+      dialog.className = 'review-prompt-dialog';
+      dialog.setAttribute('aria-labelledby', 'review-prompt-title');
+      const title = doc.createElement('h2');
+      title.id = 'review-prompt-title';
+      title.textContent = '복기 프롬프트';
+      const note = doc.createElement('p');
+      note.textContent = 'Ctrl+C(⌘C)로 복사해 AI 채팅에 붙여 넣으세요.';
+      const area = doc.createElement('textarea');
+      area.readOnly = true;
+      area.setAttribute('aria-label', '복기 프롬프트');
+      const actions = doc.createElement('div');
+      actions.className = 'review-prompt-actions';
+      const close = doc.createElement('button');
+      close.type = 'button';
+      close.textContent = '닫기';
+      close.addEventListener('click', () => dialog.close());
+      actions.append(close);
+      dialog.append(title, note, area, actions);
+      doc.body.append(dialog);
+    }
+    const area = dialog.querySelector('textarea');
+    area.value = text;
+    if (!dialog.open) dialog.showModal();
+    area.focus();
+    area.select();
+    return dialog;
+  }
+
+  const api = {buildReviewPrompt, problemText, copyText, openPromptDialog};
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else scope.ReviewPrompt = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+(function (scope) {
+  'use strict';
+  function stripDiagnosticPrefix(text, id) {
+    const match = text.match(/^\s*(?:\((\d+)\)|([A-Z])[.)])\s*/);
+    return match && (match[1] || match[2]) === id ? text.slice(match[0].length) : text;
+  }
+  function scrollAnswerIntoView(scroller, selectedLi, answerLi, selectedButton, answerButton) {
+    if (!scroller || !selectedLi.getClientRects().length) return;
+    const viewport = scroller.getBoundingClientRect();
+    const height = scroller.clientHeight;
+    const margin = 16;
+    const span = (a, b) => {
+      const x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
+      return {top:Math.min(x.top, y.top), bottom:Math.max(x.bottom, y.bottom)};
+    };
+    let target = span(selectedLi, answerLi);
+    if (target.bottom - target.top > height - 2 * margin)
+      target = span(selectedButton, answerButton);
+    if (target.bottom - target.top > height - 2 * margin)
+      target = span(selectedButton, selectedButton);
+    scroller.scrollTop += (target.top + target.bottom - viewport.top - viewport.bottom) / 2;
+  }
+  function grade(card, selected) {
+    if (!card.options.some(o => o.id === selected)) return null;
+    if (card.mode === 'ambiguous') return 'ambiguous';
+    return selected === card.answer ? 'correct' : 'incorrect';
+  }
+  function storageKey(documentId, cardId) {
+    return 'od-review-attempt:v1:' + encodeURIComponent(documentId) + ':' + encodeURIComponent(cardId);
+  }
+  function readAttempt(storage, key, card) {
+    try {
+      const value = JSON.parse(storage.getItem(key));
+      return value && value.version === card.version && grade(card, value.selected) !== null ? value.selected : null;
+    } catch { return null; }
+  }
+  function readUnsure(storage, key, card) {
+    try {
+      const value = JSON.parse(storage.getItem(key));
+      return !!value && value.version === card.version && grade(card, value.selected) === 'correct' && value.unsure === true;
+    } catch { return false; }
+  }
+  function writeAttempt(storage, key, card, selected, unsure) {
+    try {
+      if (selected === null) storage.removeItem(key);
+      else storage.setItem(key, JSON.stringify({version:card.version, selected, unsure:unsure === true}));
+    } catch {}
+  }
+  function promptApi(scope) {
+    if (scope && scope.ReviewPrompt) return scope.ReviewPrompt;
+    if (typeof require === 'function') {
+      try { return require('./review-prompt.js'); } catch {}
+    }
+    return null;
+  }
+  // Capture plain text before enhancement moves nodes or adds badges.
+  function captureCardText(card, choices, diagnostics, options, solution) {
+    const prompt = promptApi(card.ownerDocument && card.ownerDocument.defaultView);
+    const read = el => !el ? '' : prompt ? prompt.problemText(el) : el.textContent.replace(/\s+/g, ' ').trim();
+    const heading = card.querySelector('h3');
+    const problem = card.querySelector('.problem');
+    const list = Array.isArray(options) ? options : [];
+    const used = new Set(list.map(o => o.diagnostic));
+    const texts = {
+      // The prompt already prints the card id, so drop the "P1." label from the heading.
+      title: heading ? heading.textContent.replace(/\s+/g, ' ').trim().replace(/^P\d+\.\s*/i, '') : '',
+      stem: read(problem),
+      options: list.map(o => ({id:o.id, text:stripDiagnosticPrefix(read(choices[o.index]).trim(), o.id)})),
+      diagnostics: {},
+      extras: diagnostics.filter((_, i) => !used.has(i)).map(read).filter(Boolean)
+    };
+    list.forEach(o => { texts.diagnostics[o.id] = stripDiagnosticPrefix(read(diagnostics[o.diagnostic]).trim(), o.id); });
+    return texts;
+  }
+  function buildPromptRecord(model, texts, ids, selectedById, unsureById, range) {
+    const items = ids.map(id => {
+      const data = model.cards[id];
+      const t = texts[id] || {title:'', stem:'', options:[], diagnostics:{}, extras:[]};
+      const raw = selectedById[id];
+      const result = grade(data, raw);
+      const selected = result === null ? null : raw;
+      const status = result === null ? 'unanswered'
+        : result === 'correct' && unsureById && unsureById[id] === true ? 'unsure' : result;
+      const diagnostic = optionId => (t.diagnostics || {})[optionId] || '';
+      const explanations = [];
+      if (selected !== null && selected !== data.answer)
+        explanations.push({label:'내 선택 [' + selected + ']', text:diagnostic(selected)});
+      explanations.push({label:(data.mode === 'ambiguous' ? '출제 의도상 답 [' : '정답 [') + data.answer + ']',
+        text:diagnostic(data.answer)});
+      (t.extras || []).forEach(text => explanations.push({label:'', text}));
+      if (data.notice) explanations.push({label:'출제 주의', text:data.notice});
+      return {id, title:t.title, stem:t.stem, format:'mcq', options:t.options, selected,
+        answer:data.answer, accepted:null, status, explanations};
+    });
+    return {kind:'review', documentId:model.documentId, range:range || '', items};
+  }
+  function mount(root, model, storage) {
+    if (!model || model.schema !== 1 || !model.cards) return;
+    const win = root.defaultView;
+    const emit = (id, selected, result, restored = false) => root.dispatchEvent(
+      new win.CustomEvent('od:answer', {detail:{id, selected, result, restored}}));
+    const element = (tag, cls, text) => {
+      const el = root.createElement(tag);
+      el.className = cls;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    };
+    const selectedById = {};
+    const unsureById = {};
+    const texts = {};
+    let feedback = null;
+    let feedbackTimer = null;
+    let feedbackOwner = null;
+    function clearFeedback(owner = null) {
+      if (owner !== null && owner !== feedbackOwner) return;
+      if (feedbackTimer !== null) win.clearTimeout(feedbackTimer);
+      feedbackTimer = null;
+      if (feedback) feedback.remove();
+      feedback = null;
+      feedbackOwner = null;
+    }
+    function showFeedback(result, id, message, duration) {
+      clearFeedback();
+      if (!message && result !== 'correct' && result !== 'incorrect') return;
+      feedback = element('div', 'review-feedback');
+      feedback.dataset.reviewFeedback = '';
+      feedback.dataset.result = result;
+      feedback.setAttribute('aria-hidden', 'true');
+      feedback.append(
+        element('span', 'review-feedback-icon'),
+        element('span', 'review-feedback-text', message || (result === 'correct' ? '정답이에요' : '다시 확인해요'))
+      );
+      root.body.append(feedback);
+      feedbackOwner = id;
+      feedbackTimer = win.setTimeout(clearFeedback, duration || 1100);
+    }
+    const UNSURE_ICON_OFF = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+    const UNSURE_ICON_ON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+    for (const [id, data] of Object.entries(model.cards)) {
+      const card = root.getElementById(id);
+      if (!card || card.classList.contains('review-ready')) continue;
+      const aid = Array.from(root.querySelectorAll('.aid')).find(n => n.dataset.cardId === id);
+      const solution = (aid || card).querySelector('details.solution');
+      const choices = Array.from(card.querySelectorAll('.choices > li'));
+      const diagnostics = solution ? Array.from(solution.querySelectorAll('ol.steps > li')) : [];
+      const options = data.options;
+      try { texts[id] = captureCardText(card, choices, diagnostics, options, solution); } catch {}
+      // Validate every reference before moving a single original node.
+      if (!solution || !Array.isArray(options) || choices.length !== options.length ||
+          !options.length || !options.some(o => o.id === data.answer) ||
+          new Set(options.map(o => o.index)).size !== options.length ||
+          new Set(options.map(o => o.diagnostic)).size !== options.length ||
+          options.some(o => !choices[o.index] || !diagnostics[o.diagnostic])) continue;
+      const positions = diagnostics.map(n => ({node:n, parent:n.parentNode, next:n.nextSibling}));
+      const diagnosticTexts = [];
+      const choiceNodes = choices.map(n => Array.from(n.childNodes));
+      const summary = solution.querySelector('summary');
+      const summaryText = summary ? summary.textContent : '';
+      const originalOpen = solution.open;
+      const originalHidden = solution.hidden;
+      let status, reset, notice, unsureBtn;
+      try {
+        // Some future cards supply the caution only as metadata. Keep its full
+        // explanation in the solution panel, without duplicating existing prose.
+        const compact = text => text.replace(/\s+/g, '');
+        if (data.mode === 'ambiguous' && data.notice &&
+            !compact(solution.textContent).includes(compact(data.notice))) {
+          notice = element('p', 'review-notice', data.notice);
+          solution.append(notice);
+        }
+        const controls = options.map(o => {
+          const li = choices[o.index];
+          const button = element('button', 'review-choice');
+          button.type = 'button';
+          const complex = li.querySelector('a,button,input,select,textarea,table,div,p,figure,ul,ol');
+          if (complex) {
+            button.textContent = o.id + '번 선택';
+            const content = element('div', 'review-choice-content');
+            content.id = id + '-choice-content-' + o.index;
+            content.append(...Array.from(li.childNodes));
+            button.setAttribute('aria-describedby', content.id);
+            li.append(button, content);
+          } else {
+            button.append(...Array.from(li.childNodes));
+            li.append(button);
+          }
+          const badge = element('span', 'review-choice-label');
+          badge.hidden = true;
+          button.append(badge);
+          button.setAttribute('aria-pressed', 'false');
+          const list = element('ol', 'review-diagnostics');
+          list.id = id + '-review-diagnostics-' + o.index;
+          const diagnostic = diagnostics[o.diagnostic];
+          const first = diagnostic.firstChild;
+          if (first && first.nodeType === 3) {
+            diagnosticTexts.push({node:first, text:first.textContent});
+            first.textContent = stripDiagnosticPrefix(first.textContent, o.id);
+          }
+          diagnostic.classList.add('review-diagnostic');
+          diagnostic.hidden = true;
+          list.append(diagnostic);
+          li.append(list);
+          return {id:o.id, button, badge, diagnostic, list};
+        });
+        status = element('p', 'review-status');
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        reset = element('button', 'review-reset text-btn', '다시 풀기');
+        reset.type = 'button';
+        card.querySelector('.choices').before(status);
+        card.querySelector('.choices').after(reset);
+        const key = storageKey(model.documentId, id);
+        let selected = readAttempt(storage, key, data);
+        let unsure = selected !== null && readUnsure(storage, key, data);
+        selectedById[id] = selected;
+        unsureById[id] = unsure;
+        unsureBtn = element('button', 'review-unsure solved-btn');
+        unsureBtn.type = 'button';
+        // Same look and place as the 푼 문제 button: bottom of the aid panel.
+        (aid || solution).append(unsureBtn);
+        const expanded = new Set(selected === null ? [] : [selected, data.answer]);
+        function paintDisclosure(c) {
+          const answered = selected !== null;
+          const open = answered && expanded.has(c.id);
+          c.diagnostic.hidden = !open;
+          c.list.hidden = !open;
+          if (answered) {
+            c.button.setAttribute('aria-expanded', String(open));
+            c.button.setAttribute('aria-controls', c.list.id);
+          } else {
+            c.button.removeAttribute('aria-expanded');
+            c.button.removeAttribute('aria-controls');
+          }
+        }
+        function paint() {
+          const answered = selected !== null;
+          const result = grade(data, selected);
+          reset.hidden = !answered;
+          unsureBtn.hidden = result !== 'correct';
+          unsureBtn.innerHTML = (unsure ? UNSURE_ICON_ON : UNSURE_ICON_OFF) +
+            '<span>' + (unsure ? '애매함 표시 취소' : '애매함으로 표시') + '</span>';
+          unsureBtn.setAttribute('aria-pressed', String(unsure));
+          unsureBtn.dataset.unsure = String(unsure);
+          status.textContent = !answered ? '' : result === 'ambiguous'
+            ? '단일 정답 판정 주의'
+            : result === 'correct' ? '정답이에요.' : '정답이 아니에요. 보기별 이유를 확인해 보세요.';
+          status.dataset.result = result || '';
+          controls.forEach(c => {
+            c.button.dataset.selected = String(c.id === selected);
+            if (answered) c.button.removeAttribute('aria-pressed');
+            else c.button.setAttribute('aria-pressed', 'false');
+            c.button.dataset.result = !answered ? '' : c.id === data.answer
+              ? (data.mode === 'ambiguous' ? 'intended' : 'correct')
+              : c.id === selected ? (data.mode === 'ambiguous' ? 'uncertain' : 'selected') : '';
+            c.badge.hidden = !answered;
+            c.badge.textContent = !answered ? '' : [
+              c.id === selected ? '내 선택' : '',
+              c.id === data.answer ? (data.mode === 'ambiguous' ? '출제 의도상 답' : '정답')
+                : data.mode === 'single' ? '정답 아님' : ''
+            ].filter(Boolean).join(' · ');
+            paintDisclosure(c);
+          });
+          solution.hidden = !answered;
+          solution.open = answered;
+          if (summary) summary.textContent = '추가 해설 · 수업과의 연결';
+        }
+        controls.forEach(c => c.button.addEventListener('click', () => {
+          if (selected !== null) {
+            if (expanded.has(c.id)) expanded.delete(c.id);
+            else expanded.add(c.id);
+            paintDisclosure(c);
+            return;
+          }
+          selected = c.id;
+          selectedById[id] = selected;
+          unsure = false;
+          unsureById[id] = false;
+          expanded.add(selected);
+          expanded.add(data.answer);
+          writeAttempt(storage, key, data, selected);
+          paint();
+          emit(id, selected, grade(data, selected));
+          showFeedback(grade(data, selected), id);
+          const selectedOption = options.find(o => o.id === selected);
+          const answerOption = options.find(o => o.id === data.answer);
+          const selectedControl = controls.find(control => control.id === selected);
+          const answerControl = controls.find(control => control.id === data.answer);
+          win.requestAnimationFrame(() => {
+            if (!card.isConnected || !card.getClientRects().length) return;
+            scrollAnswerIntoView(root.querySelector('.content'),
+              choices[selectedOption.index], choices[answerOption.index],
+              selectedControl.button, answerControl.button);
+          });
+        }));
+        reset.addEventListener('click', () => {
+          clearFeedback(id);
+          selected = null;
+          selectedById[id] = null;
+          unsure = false;
+          unsureById[id] = false;
+          expanded.clear();
+          writeAttempt(storage, key, data, null);
+          paint();
+          emit(id, null, null);
+          controls[0].button.focus();
+        });
+        unsureBtn.addEventListener('click', () => {
+          if (selected === null) return;
+          unsure = !unsure;
+          unsureById[id] = unsure;
+          writeAttempt(storage, key, data, selected, unsure);
+          paint();
+          showFeedback('unsure', id, unsure ? '애매함으로 표시했어요' : '애매함 표시를 취소했어요');
+        });
+        card.classList.add('review-ready');
+        solution.classList.add('review-extra');
+        paint();
+        if (selected !== null) emit(id, selected, grade(data, selected), true);
+        else {
+          try {
+            if (storage.getItem(key) !== null) {
+              writeAttempt(storage, key, data, null);
+              emit(id, null, null, true);
+            }
+          } catch {}
+        }
+      } catch (error) {
+        // Keep a readable static question if enhancement cannot be completed.
+        diagnosticTexts.forEach(p => { p.node.textContent = p.text; });
+        choices.forEach((li, i) => li.replaceChildren(...choiceNodes[i]));
+        positions.slice().reverse().forEach(p => {
+          p.node.hidden = false;
+          p.node.classList.remove('review-diagnostic');
+          p.parent.insertBefore(p.node, p.next);
+        });
+        for (const el of [status, reset, notice, unsureBtn]) if (el) el.remove();
+        solution.hidden = originalHidden;
+        solution.open = originalOpen;
+        if (summary) summary.textContent = summaryText;
+        solution.classList.remove('review-extra');
+        card.classList.remove('review-ready');
+        win.console.warn('문항 상호작용을 적용하지 못했습니다:', id, error);
+      }
+    }
+    const exportCards = Array.from(root.querySelectorAll('main article.card')).filter(el => model.cards[el.id]);
+    const pager = root.querySelector('.pager');
+    const prompt = promptApi(win);
+    if (prompt && exportCards.length && pager && !pager.querySelector('.review-export-bar')) {
+      const ids = exportCards.map(el => el.id);
+      const bar = element('div', 'review-export-bar');
+      const button = element('button', 'btn btn-primary review-export', '복기 프롬프트 복사');
+      button.type = 'button';
+      const note = element('p', 'review-export-note sr-only');
+      note.setAttribute('role', 'status');
+      note.setAttribute('aria-live', 'polite');
+      bar.append(button, note);
+      pager.prepend(bar);
+      root.addEventListener('od:screen', () => { note.textContent = ''; });
+      button.addEventListener('click', async () => {
+        if (button.disabled) return;
+        button.disabled = true;
+        let outcome;
+        try {
+          const record = buildPromptRecord(model, texts, ids, selectedById, unsureById, root.body.dataset.range || '');
+          const text = prompt.buildReviewPrompt(record);
+          outcome = await prompt.copyText(win, text) ? 'copied' : 'manual';
+          if (outcome === 'manual') prompt.openPromptDialog(root, text);
+        }
+        finally { button.disabled = false; }
+        const message = outcome === 'copied' ? '복기 프롬프트를 복사했어요. AI 채팅에 붙여 넣으세요'
+          : '자동 복사가 막혀 있어요. 열린 창에서 직접 복사해 주세요';
+        note.textContent = message + '.';
+        showFeedback(outcome, 'export', message, 2200);
+      });
+    }
+    // Existing page CSS hides side panels when printing. Move original details,
+    // including static questions, into their cards for print, then restore them.
+    if (!root.documentElement.dataset.reviewPrint) {
+      root.documentElement.dataset.reviewPrint = 'ready';
+      let printPositions = [];
+      win.addEventListener('beforeprint', () => {
+        if (printPositions.length) return;
+        root.querySelectorAll('.aid[data-card-id]').forEach(aid => {
+          const card = root.getElementById(aid.dataset.cardId);
+          if (!card) return;
+          Array.from(aid.children).forEach(node => {
+            printPositions.push({node, parent:aid, open:node.open});
+            if (node.tagName === 'DETAILS') node.open = true;
+            card.append(node);
+          });
+        });
+      });
+      win.addEventListener('afterprint', () => {
+        printPositions.forEach(p => {p.parent.append(p.node); p.node.open = p.open;});
+        printPositions = [];
+      });
+    }
+  }
+  const api = {stripDiagnosticPrefix, grade, storageKey, readAttempt, readUnsure, writeAttempt, mount,
+    captureCardText, buildPromptRecord};
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else scope.ReviewInteraction = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>(function () {
+      function start() {
+        try {
+          let storage = null;
+          /* Forecast answers reset on every load. */
+          ReviewInteraction.mount(document, JSON.parse(document.getElementById('review-interaction-model').textContent), storage);
+        } catch (error) { console.warn('복습문제 상호작용 초기화 실패:', error); }
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+      else start();
+    })();</script>
+<!-- review-interaction:end -->
+<script>(()=>{const meta=JSON.parse(document.getElementById('presentation-meta').textContent);document.getElementById('open-explanation').addEventListener('click',()=>{location.href=meta.explanation;});})();</script></body>
+</html>
