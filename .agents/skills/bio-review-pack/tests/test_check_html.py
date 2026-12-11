@@ -192,5 +192,27 @@ class TestSuppBadges(unittest.TestCase):
         self.assertEqual(len(self.note("보충")), 1)
 
 
+class TestTopicHeadingNumber(unittest.TestCase):
+    def check(self, article_html):
+        src = f'<html lang="ko"><body><main><section id="s1"><h2>1. 섹션</h2>{article_html}</section></main></body></html>'
+        return [p for p in check_html.topic_heading_problems(src) if p.code == "topic-heading-number"]
+
+    def test_numbered_topic_h3_rejected(self):
+        for heading in ("0. 지난 수업 연결", "1. 생태계 정의", "2-1. 염색질과 염색체"):
+            with self.subTest(heading=heading):
+                probs = self.check(f'<article class="topic" id="s1-a"><h3>{heading}</h3></article>')
+                self.assertEqual(len(probs), 1)
+                self.assertEqual(probs[0].where, "s1-a")
+
+    def test_unnumbered_and_problem_explain_h3_accepted(self):
+        for article in (
+            '<article class="topic" id="s1-a"><h3>1차 생산성과 제한 영양소</h3></article>',
+            '<article class="topic" id="s1-b"><h3>2배체·반수체</h3></article>',
+            '<article class="topic" id="p1"><h3>P1. 생태계 에너지 유입</h3></article>',
+        ):
+            with self.subTest(article=article):
+                self.assertEqual(self.check(article), [])
+
+
 if __name__ == "__main__":
     unittest.main()

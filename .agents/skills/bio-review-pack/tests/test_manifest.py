@@ -135,6 +135,21 @@ class TestManifest(unittest.TestCase):
                 m["problems"][0]["level"] = value
                 self.assertIn("problems[0].level: int 필요", manifest.validate(m))
 
+    def test_topic_title_rejects_leading_number_prefix(self):
+        for bad in ("0. 지난 수업 복습", "1. 평균", "12. 이어지는 학습", "2-1. 분산"):
+            with self.subTest(bad=bad):
+                m = mini()
+                m["sections"][0]["topics"][0]["title"] = bad
+                errors = manifest.validate(m)
+                self.assertTrue(any("sections[0].topics[0].title: 토픽 제목에 번호를 붙이지 않음" in e for e in errors), errors)
+
+    def test_topic_title_allows_numeric_concepts(self):
+        for good in ("1차 생산성·현존 생물량", "2배체·반수체", "30초 요약", "G1–S–G2–M과 G0"):
+            with self.subTest(good=good):
+                m = mini()
+                m["sections"][0]["topics"][0]["title"] = good
+                self.assertEqual(manifest.validate(m), [])
+
     def test_names(self):
         m = mini()
         self.assertEqual(manifest.note_name(m), "정리노트_0101-0102_Mini_Test.html")

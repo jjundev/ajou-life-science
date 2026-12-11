@@ -40,7 +40,7 @@
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 100% 태양 에너지 오해와 먹이그물의 두 경로. [1. 생태계 정의·에너지 근원과 먹이그물](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s0-energy-input)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 100% 태양 에너지 오해와 먹이그물의 두 경로. [생태계 정의·에너지 근원과 먹이그물](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s0-energy-input)
 
 </details>
 
@@ -112,7 +112,7 @@
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 순 1차 생산성(속도)과 현존 생물량(잔고), 단위 면적당 생산성과 지구 전체 기여도의 차이. [2. 1차 생산성·현존 생물량과 제한 영양소](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s0-productivity)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 순 1차 생산성(속도)과 현존 생물량(잔고), 단위 면적당 생산성과 지구 전체 기여도의 차이. [1차 생산성·현존 생물량과 제한 영양소](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s0-productivity)
 
 </details>
 
@@ -182,7 +182,7 @@
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 총·순 1차 생산성 계산과 제한 영양소의 조건(교재 18장 p.415 참 진술 포함). [2. 1차 생산성·현존 생물량과 제한 영양소](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s0-productivity)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 총·순 1차 생산성 계산과 제한 영양소의 조건(교재 18장 p.415 참 진술 포함). [1차 생산성·현존 생물량과 제한 영양소](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s0-productivity)
 
 </details>
 
@@ -256,7 +256,7 @@ $$
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 생태 효율 계산에 총생산성이나 섭식량 대신 호흡량을 뺀 순생산성을 쓰는 기준. [3. 2차 생산성과 생태 효율](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s1-efficiency)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 생태 효율 계산에 총생산성이나 섭식량 대신 호흡량을 뺀 순생산성을 쓰는 기준. [2차 생산성과 생태 효율](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s1-efficiency)
 
 </details>
 
@@ -336,7 +336,7 @@ $$
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 초식과 육식의 부양 효율 차이 및 먹이사슬 단계 한계. [3. 2차 생산성과 생태 효율](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s1-efficiency)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 초식과 육식의 부양 효율 차이 및 먹이사슬 단계 한계. [2차 생산성과 생태 효율](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s1-efficiency)
 
 </details>
 
@@ -410,7 +410,7 @@ $$
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 역전된 생물량 피라미드의 원인(회전율)과 에너지 피라미드의 역전 불가능성. [4. 생태 피라미드 3종과 역전된 생물량 피라미드](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s1-pyramids)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 역전된 생물량 피라미드의 원인(회전율)과 에너지 피라미드의 역전 불가능성. [생태 피라미드 3종과 역전된 생물량 피라미드](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s1-pyramids)
 
 </details>
 
@@ -480,7 +480,7 @@ $$
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 생태 피라미드 3종 구별과 최상위 포식자의 서식지 조건. [4. 생태 피라미드 3종과 역전된 생물량 피라미드](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s1-pyramids)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 생태 피라미드 3종 구별과 최상위 포식자의 서식지 조건. [생태 피라미드 3종과 역전된 생물량 피라미드](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s1-pyramids)
 
 </details>
 
@@ -544,7 +544,7 @@ $$
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 수용성 물질(배출)과 지용성·비분해성 물질(생물농축)의 차이. [5. 생물농축(DDT)](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s2-biomagnification)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 수용성 물질(배출)과 지용성·비분해성 물질(생물농축)의 차이. [생물농축(DDT)](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s2-biomagnification)
 
 </details>
 
@@ -612,7 +612,7 @@ $$
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 부영양화의 물고기 폐사 이유, 연쇄조절의 증감 방향, 직접 제거와의 경계. [6. 영양단계 연쇄조절과 부영양화](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s2-trophic-cascade)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 부영양화의 물고기 폐사 이유, 연쇄조절의 증감 방향, 직접 제거와의 경계. [영양단계 연쇄조절과 부영양화](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s2-trophic-cascade)
 
 </details>
 
@@ -690,7 +690,7 @@ $$
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 생지화학적 순환의 명칭 회상과 에너지 흐름 대 원소 순환 비교. [7. 생지화학적 원소 순환](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s3-biogeochemical)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 생지화학적 순환의 명칭 회상과 에너지 흐름 대 원소 순환 비교. [생지화학적 원소 순환](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1210_Ecosystems_and_Climate_Change.html#s3-biogeochemical)
 
 </details>
 

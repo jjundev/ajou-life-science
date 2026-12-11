@@ -26,6 +26,7 @@ TOP_LEVEL_TYPES = {
 RANGE_RE = re.compile(r"\d{4}(-\d{4})?")
 SLUG_RE = re.compile(r"[A-Za-z0-9_]+")
 ID_RE = re.compile(r"[A-Za-z][A-Za-z0-9-]*")
+TOPIC_NUMBER_PREFIX_RE = re.compile(r"^\d+(?:-\d+)?\.\s+")
 
 
 class ManifestError(ValueError):
@@ -98,6 +99,8 @@ def validate(m: dict) -> list[str]:
             if not ok:
                 continue
             new_id(t["id"], tw)
+            if TOPIC_NUMBER_PREFIX_RE.match(t["title"].strip()):
+                errors.append(f"{tw}.title: 토픽 제목에 번호를 붙이지 않음: {t['title']}")
             topic_ids.add(t["id"])
             _strings(t["required_terms"], f"{tw}.required_terms", errors)
             if not all(isinstance(x, str) for x in t["layers"]):

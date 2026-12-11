@@ -808,7 +808,7 @@ X는 기본 지위 &gt; 실제 지위(경쟁 축소), Y는 기본 지위 ≈ 실
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 피식자 방어 전략 구분 및 은폐색 명칭 회상. 근거 토픽: [8. 공진화, 포식·초식과 피식자 방어 전략](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s3-predation-defense)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 피식자 방어 전략 구분 및 은폐색 명칭 회상. 근거 토픽: [공진화, 포식·초식과 피식자 방어 전략](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s3-predation-defense)
 
 </details>
 
@@ -889,7 +889,7 @@ X는 기본 지위 &gt; 실제 지위(경쟁 축소), Y는 기본 지위 ≈ 실
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 황로-들소 조건부 공생, 뿌리혹박테리아와 균근 비교, 포식 기생과 일반 기생 구분. 근거 토픽: [10. 공생: 편리공생·상리공생·기생](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s3-symbiosis)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 황로-들소 조건부 공생, 뿌리혹박테리아와 균근 비교, 포식 기생과 일반 기생 구분. 근거 토픽: [공생: 편리공생·상리공생·기생](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s3-symbiosis)
 
 </details>
 
@@ -1050,7 +1050,7 @@ I: 4종(94·2·2·2, 편중) / II: 4종(25·25·25·25, 균등) / III: 2종(50·
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 청소동물과 분해자의 구분, 분해자의 탄소 순환 연결, 잡식성 동물의 영양 단계. 근거 토픽: [11. 종 다양성(종 풍부도·상대 풍부도)과 영양 구조](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s4-diversity-trophic), [0915 광합성은 세포호흡을 거꾸로 돌린 것](../../0915/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0915_Cellular_Respiration_and_Photosynthesis.html#s2-reverse)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 청소동물과 분해자의 구분, 분해자의 탄소 순환 연결, 잡식성 동물의 영양 단계. 근거 토픽: [종 다양성(종 풍부도·상대 풍부도)과 영양 구조](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s4-diversity-trophic), [0915 광합성은 세포호흡을 거꾸로 돌린 것](../../0915/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0915_Cellular_Respiration_and_Photosynthesis.html#s2-reverse)
 
 </details>
 
@@ -1133,7 +1133,7 @@ I: 4종(94·2·2·2, 편중) / II: 4종(25·25·25·25, 균등) / III: 2종(50·
 
 <details><summary>기출 원문 보기</summary>
 
-원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 핵심종 제거 시 인과 방향(불가사리와 홍합), 중간 교란 가설, 생물다양성 감소 원인. 근거 토픽: [12. 핵심종, 중간 교란 가설과 생물다양성 감소 원인](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s4-keystone-conservation)
+원문 기출이 아닌 생성 변형이에요. 다루는 혼동: 핵심종 제거 시 인과 방향(불가사리와 홍합), 중간 교란 가설, 생물다양성 감소 원인. 근거 토픽: [핵심종, 중간 교란 가설과 생물다양성 감소 원인](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_1208_Populations_and_Communities.html#s4-keystone-conservation)
 
 </details>
 

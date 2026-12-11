@@ -90,7 +90,7 @@ G1기(G = Gap, 틈)는 분열이 막 끝나 크기가 절반인 세포가 **자�
 
 그래서 보기의 사건을 "성장 / 복제 / 준비 / 분열" 네 칸 중 어디에 넣을지 정하면 G1기의 특성을 고를 수 있어요.
 
-관련 개념: [3-1. G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
+관련 개념: [G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
 
 #### 종이에 쓰는 첫 줄
 
@@ -187,7 +187,7 @@ X자 염색체의 두 가닥이 동원체로 붙어 있으면 **자매염색분�
 
 응축이 **언제** 일어나는지도 기준이에요. 응축은 M기 **전기(prophase)**에 시작되고, 중기(metaphase)에는 이미 응축된 염색체가 세포 가운데에 늘어서요.
 
-관련 개념: [2-1. 염색질과 염색체](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-chromatin), [2-2. 자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
+관련 개념: [염색질과 염색체](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-chromatin), [자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
 
 #### 종이에 쓰는 첫 줄
 
@@ -285,7 +285,7 @@ A·B·C·E 맞아요. 응축 시기를 중기로 쓴 D가 틀려서 답이에요
 
 그래서 판단 기준은 "같은 자리의 글자가 같은가(A·A → 자매), 다른가(A·a → 상동)"예요. 한 염색체 위의 서로 다른 자리(A, B, C)는 서로 다른 유전자이고, 잘록한 부위는 방추사가 붙는 동원체예요.
 
-관련 개념: [2-2. 자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
+관련 개념: [자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
 
 #### 종이에 쓰는 첫 줄
 
@@ -378,7 +378,7 @@ A·B·D·E 맞아요. 자매염색분체라고 한 C가 틀려서 답이에요.
 
 종양 억제 유전자는 **기능을 잃을 때** 암 위험이 커져요. 그리고 암은 여러 유전자의 변화가 차례로 쌓여야 생기므로, 하나가 고장 났다고 곧바로 암세포가 되지는 않아요.
 
-관련 개념: [5-2. 종양 억제 유전자: p53과 BRCA1](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-suppressor), [5-1. 원발암 유전자와 발암 유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-oncogene)
+관련 개념: [종양 억제 유전자: p53과 BRCA1](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-suppressor), [원발암 유전자와 발암 유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-oncogene)
 
 #### 종이에 쓰는 첫 줄
 
@@ -472,7 +472,7 @@ A·C는 발암 쪽, B는 방향 반대, E는 누적 원리 위반. 답 D.
 
 **접촉 저해(contact inhibition)**는 정상 세포가 이웃 세포와 닿으면 분열을 멈추는 성질이에요. 상처의 새살이 빈 곳을 다 메우면 멈추는 것이 예예요. 암세포는 접촉 저해를 받지 않아 겹겹이 쌓여요. 그래서 "정상 세포의 성질인가, 암세포의 성질인가"가 판단 기준이에요.
 
-관련 개념: [5-3. 양성·악성 종양, 전이, 접촉 저해](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-tumor), [0. 헬라 세포와 이번 장의 질문](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s0-hela)
+관련 개념: [양성·악성 종양, 전이, 접촉 저해](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-tumor), [헬라 세포와 이번 장의 질문](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s0-hela)
 
 #### 종이에 쓰는 첫 줄
 
@@ -569,7 +569,7 @@ G1기는 세포가 자라며 단백질 같은 분자를 합성하는 성장 단�
 
 그래서 "분열을 준비한다"는 말이 나오면 G2기, "분열한다"는 말이 나오면 M기로 짝을 확인해요.
 
-관련 개념: [3-1. G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
+관련 개념: [G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
 
 #### 종이에 쓰는 첫 줄
 
@@ -671,7 +671,7 @@ G1 성장·합성, S DNA 복제(양 2배), G2 분열 준비, M 분열.
 
 교과서 그림 3.2는 원그래프에서 간기가 대부분을 차지하고 M기는 좁은 조각으로 그려요. 그래서 ‘무엇을 하는 시기인가’(성장·복제 = 간기, 나누기 = M기)와 ‘얼마나 긴가’를 함께 기준으로 써요.
 
-관련 정리노트: [3-1. G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
+관련 정리노트: [G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
 
 #### 종이에 쓸 첫 줄
 
@@ -767,7 +767,7 @@ G1 성장·합성, S DNA 복제(양 2배), G2 분열 준비, M 분열.
 
 같은 쪽에 하나가 더 있어요. 방사선이나 화학물질이 DNA를 손상시키면 확인점이 세포주기를 늦춰 DNA를 수선할 시간을 줘요. DNA가 끊어진 것도 이런 손상에 들어가므로 (1)을 판정할 때 이 기준을 함께 써요.
 
-관련 정리노트: [3-2. 확인점](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-checkpoint)
+관련 정리노트: [확인점](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-checkpoint)
 
 #### 종이에 쓸 첫 줄
 
@@ -863,7 +863,7 @@ G1 성장·합성, S DNA 복제(양 2배), G2 분열 준비, M 분열.
 
 규칙은 이래요: 유사분열 = 자매염색분체 분리(2n → 2n), 제1감수분열 = 상동염색체 분리(2n → n), 제2감수분열 = 자매염색분체 분리(n → n). 교과서 3장 p.64는 “제1감수분열은 상동염색체를 분리”한다고 적어요.
 
-관련 정리노트: [2-3. 2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
+관련 정리노트: [2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
 
 #### 종이에 쓸 첫 줄
 
@@ -958,7 +958,7 @@ G1 성장·합성, S DNA 복제(양 2배), G2 분열 준비, M 분열.
 
 감수분열(meiosis)은 상동염색체 쌍을 나눠 수를 반(2n → n, 사람 46 → 23)으로 줄이는 분열이에요. 이 문제는 ‘유사분열’이라고 명시했으므로 수 유지 규칙을 적용해요.
 
-관련 정리노트: [2-3. 2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
+관련 정리노트: [2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
 
 #### 종이에 쓸 첫 줄
 
@@ -1056,7 +1056,7 @@ G1 성장·합성, S DNA 복제(양 2배), G2 분열 준비, M 분열.
 
 판정 기준은 ‘염색체 위의 부위인가, 세포 안의 장소인가’예요. 동원체는 염색체의 한 부분이므로 세포 안의 위치(핵, 중기판)를 가리키는 보기는 맞지 않아요.
 
-관련 정리노트: [2-2. 자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
+관련 정리노트: [자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
 
 #### 종이에 쓸 첫 줄
 
@@ -1155,7 +1155,7 @@ X 염색체를 그리고 가운데·끝·중기판을 따로 표시해요.
 
 또 하나의 기준은 유전적 다양성이에요. 쌍마다 엄마 쪽·아빠 쪽 중 어느 것이 들어갈지는 쌍마다 따로(무작위로) 정해지고, 전기 I의 재조합도 일어나요. 그래서 한 사람이 만든 배우자도 서로 유전적으로 달라요.
 
-관련 정리노트: [2-3. 2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
+관련 정리노트: [2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
 
 #### 종이에 쓸 첫 줄
 
@@ -1252,7 +1252,7 @@ X 염색체를 그리고 가운데·끝·중기판을 따로 표시해요.
 
 유사분열의 딸세포가 같은 이유는 S기에 DNA를 복제해 똑같은 자매염색분체를 만들고, 그 분체를 하나씩 나눠 주기 때문이에요.
 
-관련 정리노트: [1. 세포주기, 유사분열과 감수분열](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s1-cycle-division), [2-3. 2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
+관련 정리노트: [세포주기, 유사분열과 감수분열](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s1-cycle-division), [2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
 
 #### 종이에 쓸 첫 줄
 
@@ -1347,7 +1347,7 @@ CDK는 표적 단백질에 인산기를 붙이는 단백질 인산화효소(prot
 
 그래서 판단 기준은 ‘주기 조절 단백질인가’와 ‘농도가 변하는가’ 두 가지예요. 둘 다 만족하는 것은 사이클린이에요.
 
-관련 정리노트: [4-1. 내적 조절: 사이클린과 CDK](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-cyclin-cdk)
+관련 정리노트: [내적 조절: 사이클린과 CDK](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-cyclin-cdk)
 
 #### 종이에 쓸 첫 줄
 
@@ -1444,7 +1444,7 @@ CDK = 농도 일정한 인산화효소, 사이클린이 붙어야 활성. 사이
 
 그래서 판정 기준은 ‘이 이름이 M기의 하위 단계 목록에 있는가’예요. 목록에 없는 이름이 답이에요.
 
-관련 정리노트: [3-1. G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
+관련 정리노트: [G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
 
 #### 종이에 쓸 첫 줄
 
@@ -2454,7 +2454,7 @@ G1·G2의 이름 뜻과 교재 3장 p.57 그림 3.2, 기출 인쇄 답 ③이 �
 
 그래서 ‘상동염색체 분리’ = 염색체 수가 반으로 줄어드는 단계 = 제1감수분열로 연결해요.
 
-관련 정리노트: [2-3. 2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
+관련 정리노트: [2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
 
 #### 종이에 쓸 첫 줄
 
@@ -2549,7 +2549,7 @@ G1·G2의 이름 뜻과 교재 3장 p.57 그림 3.2, 기출 인쇄 답 ③이 �
 
 헷갈리는 이웃 용어도 함께 정리해요: 자매염색분체는 한 염색체의 복제 사본, 대립유전자(allele)는 같은 자리 유전자의 다른 버전, 배우자(gamete)는 정자·난자, 2배체는 상동염색체를 쌍으로 가진 ‘상태’의 이름이에요.
 
-관련 정리노트: [2-2. 자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
+관련 정리노트: [자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
 
 #### 종이에 쓸 첫 줄
 
@@ -2646,7 +2646,7 @@ S기(S phase)에 DNA가 복제되면 한 염색체는 똑같은 두 가닥이 �
 
 이름 구분: 동원체는 두 가닥이 붙은 ‘부위’, 중심립(centriole)은 세포질의 중심체 안에 있는 다른 구조, 상동염색체는 부모에게서 하나씩 받은 ‘짝’, 대립유전자는 같은 유전자의 다른 ‘버전’이에요.
 
-관련 정리노트: [2-2. 자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
+관련 정리노트: [자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
 
 #### 종이에 쓸 첫 줄
 
@@ -2743,7 +2743,7 @@ X 모양을 그리고 가닥과 부위를 나눠 표시해요.
 
 이 세 기준으로 보기를 하나씩 대조하고, ‘서로 다른 두 염색체’나 ‘서로 다른 유전자’처럼 상동염색체의 특징이 섞여 있으면 지워요.
 
-관련 정리노트: [2-2. 자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
+관련 정리노트: [자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
 
 #### 종이에 쓸 첫 줄
 
@@ -2840,7 +2840,7 @@ X 모양을 그리고 가닥과 부위를 나눠 표시해요.
 
 그래서 ‘DNA를 만드는 효소’ → ‘DNA를 만드는 시기’ = S기로 연결해요.
 
-관련 정리노트: [3-1. G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
+관련 정리노트: [G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
 
 #### 종이에 쓸 첫 줄
 
@@ -2937,7 +2937,7 @@ G1 복제 전, G2 복제 후, M은 나누기만. DNA를 새로 만드는 시기�
 
 C와 c처럼 같은 자리에 있는 같은 유전자의 다른 버전을 대립유전자(allele)라고 해요. 서로 다른 자리에 있는 유전자(예: A와 B)와 구분해요.
 
-관련 정리노트: [2-2. 자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
+관련 정리노트: [자매염색분체·상동염색체·대립유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-sister-homolog)
 
 #### 종이에 쓸 첫 줄
 
@@ -3038,7 +3038,7 @@ Y에 c가 있어 자매일 수 없음. 교과서 p.56·p.63, variants.md 의도 
 
 수로 확인하는 규칙: 상동염색체가 나뉘면 염색체 수가 반이 되고, 자매염색분체가 나뉘면 수가 그대로예요.
 
-관련 정리노트: [2-3. 2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
+관련 정리노트: [2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
 
 #### 종이에 쓸 첫 줄
 
@@ -3139,7 +3139,7 @@ $2n \to 2n$ / $2n \to n$ / $n \to n$을 먼저 적어요.
 
 방향으로 정리하면 원발암·발암 유전자는 분열을 미는 쪽, 종양 억제 유전자는 분열을 막는 쪽이에요.
 
-관련 정리노트: [5-1. 원발암 유전자와 발암 유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-oncogene), [5-2. 종양 억제 유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-suppressor)
+관련 정리노트: [원발암 유전자와 발암 유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-oncogene), [종양 억제 유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-suppressor)
 
 #### 종이에 쓸 첫 줄
 
@@ -3236,7 +3236,7 @@ $2n \to 2n$ / $2n \to n$ / $n \to n$을 먼저 적어요.
 
 ‘양성’, ‘퍼진다’는 표현에서는 종양의 구분을 떠올려요. 양성 종양(benign tumor)은 제자리에 덩어리로 머물고, 악성 종양(malignant tumor)은 주변 조직에 침투하고 떨어져 나와 혈액(혈류·림프)을 타고 다른 곳으로 퍼져요. 이 퍼지는 과정이 전이(metastasis)예요.
 
-관련 정리노트: [5-3. 양성·악성 종양, 전이, 접촉 저해](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-tumor)
+관련 정리노트: [양성·악성 종양, 전이, 접촉 저해](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-tumor)
 
 #### 종이에 쓸 첫 줄
 
@@ -3333,7 +3333,7 @@ G1기는 세포가 자라며 단백질 같은 분자를 만드는 시기이고, 
 
 수업에서는 신경세포를 예로 들어 분열 "능력이 없는 게 아니고 그냥 안 하는" 상태라고 설명했어요. 그래서 이 문제는 ① 멈춘 자리가 복제 전(G1기 쪽)인지, ② 능력 상실이 아니라 멈춤으로 설명하는지 두 가지를 기준으로 판단해요.
 
-관련 개념: [3-1. G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
+관련 개념: [G1–S–G2–M과 G0](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-phases)
 
 #### 종이에 쓰는 첫 줄
 
@@ -3429,7 +3429,7 @@ G1→S→G2→M, G0은 G1에서 갈라짐. 멈춘 자리·이유 두 칸으로 �
 
 사이클린·CDK는 세포 **안**에서 주기를 직접 돌리는 내적 조절자(internal regulator)예요. 그래서 "밖 → 수용체 → 안의 전달 단백질 → 사이클린·CDK" 순서를 기준으로 보기를 판정해요.
 
-관련 개념: [4-2. 외적 조절: 신호 분자와 수용체](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-signal), [4-1. 내적 조절: 사이클린과 CDK](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-cyclin-cdk)
+관련 개념: [외적 조절: 신호 분자와 수용체](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-signal), [내적 조절: 사이클린과 CDK](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-cyclin-cdk)
 
 #### 종이에 쓰는 첫 줄
 
@@ -3525,7 +3525,7 @@ G1→S→G2→M, G0은 G1에서 갈라짐. 멈춘 자리·이유 두 칸으로 �
 
 그래서 "유전적으로 같은가, 염색체 수가 유지되나, 무엇이 나뉘나, 몇 번 나뉘나" 네 기준으로 보기를 판정해요.
 
-관련 개념: [1. 세포주기, 유사분열과 감수분열](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s1-cycle-division), [2-3. 2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
+관련 개념: [세포주기, 유사분열과 감수분열](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s1-cycle-division), [2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
 
 #### 종이에 쓰는 첫 줄
 
@@ -3620,7 +3620,7 @@ G1→S→G2→M, G0은 G1에서 갈라짐. 멈춘 자리·이유 두 칸으로 �
 
 판단 기준은 두 가지예요. 첫째, 보기가 묘사한 상태가 **정상 작동**인지 **조절이 깨진 상태**인지 봐요. 둘째, "하나만", "곧바로"처럼 돌연변이 하나로 암이 된다고 말하면 누적 원리와 어긋나요. 교재 3장 p.63도 원발암 유전자 하나가 바뀌거나 종양 억제 유전자 하나가 비활성화되어서는 암이 거의 생기지 않는다고 적어요.
 
-관련 정리노트: [5-3. 양성·악성 종양, 전이, 접촉 저해](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-tumor), [5-2. 종양 억제 유전자: p53과 BRCA1](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-suppressor)
+관련 정리노트: [양성·악성 종양, 전이, 접촉 저해](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-tumor), [종양 억제 유전자: p53과 BRCA1](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-suppressor)
 
 #### 종이에 쓸 첫 줄
 
@@ -3720,7 +3720,7 @@ G1→S→G2→M, G0은 G1에서 갈라짐. 멈춘 자리·이유 두 칸으로 �
 
 작동 원리는 **결합**이에요. CDK는 사이클린과 합쳐졌을 때만 활성을 가져요(그래서 "사이클린 의존성"). 사이클린도 혼자 일하지 않고 CDK와 합쳐져야 주기를 넘겨요. 단계마다 하는 일이 달라 사이클린도 여러 종류이고(사이클린 E, 사이클린 B), 둘 다 세포 안에서 주기를 직접 돌리는 내적 조절자예요.
 
-관련 정리노트: [4-1. 내적 조절: 사이클린과 CDK](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-cyclin-cdk)
+관련 정리노트: [내적 조절: 사이클린과 CDK](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-cyclin-cdk)
 
 #### 종이에 쓸 첫 줄
 
@@ -3820,7 +3820,7 @@ M기에 떨어지는 (가) = 사이클린, 평평한 (나) = CDK.
 
 유사분열(mitosis)에서는 자매염색분체가 나뉘고 상동염색체는 함께 따라가므로 2n 세포가 2n 딸세포를 만들어요. 교재 3장 p.56은 식물 중에 3배체, 4배체 또는 그 이상의 염색체를 지니는 경우도 있다고 적어요(수업에서는 다루지 않은 내용, 수업 밖 보충).
 
-관련 정리노트: [2-3. 2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
+관련 정리노트: [2배체·반수체와 무엇이 나뉘는가](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s2-ploidy)
 
 #### 종이에 쓸 첫 줄
 
@@ -3920,7 +3920,7 @@ M기에 떨어지는 (가) = 사이클린, 평평한 (나) = CDK.
 
 적용 기준은 "신호 분자가 없을 때 수용체가 켜져 있는가"예요. 교재 3장 p.63은 어떤 발암 유전자가 세포 외 신호분자와 결합하지 않아도 항상 활성을 가지는 고장 난 표면 수용체를 만들어 세포분열을 유도하고 계속하게 한다고 적어요.
 
-관련 정리노트: [5-1. 원발암 유전자와 발암 유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-oncogene), [4-2. 외적 조절: 신호 분자와 수용체](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-signal)
+관련 정리노트: [원발암 유전자와 발암 유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-oncogene), [외적 조절: 신호 분자와 수용체](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-signal)
 
 #### 종이에 쓸 첫 줄
 
@@ -4019,7 +4019,7 @@ M기에 떨어지는 (가) = 사이클린, 평평한 (나) = CDK.
 
 멈춘 뒤에는 고쳐요. 교재 3장 p.62는 S기에 모든 DNA가 복제되지 않으면 G2기 동안 진행을 늦추어 복제가 완결되도록 시간을 더 준다고 적어요. 다만 확인점 자체는 **멈추는 지점**이고, 멈춘 자리에서 고치는 데 중요한 유전자가 **종양 억제 유전자(tumor suppressor gene)**예요.
 
-DNA 복제가 뉴클레오타이드(nucleotide)라는 단위체를 이어 붙이는 일이라는 점은 앞 수업 내용이에요([0908 정리노트 뉴클레오타이드](../../0908/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0908_Biomolecules_and_Cells.html#s1-nucleotide)). 관련 정리노트: [3-2. 확인점](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-checkpoint)
+DNA 복제가 뉴클레오타이드(nucleotide)라는 단위체를 이어 붙이는 일이라는 점은 앞 수업 내용이에요([0908 정리노트 뉴클레오타이드](../../0908/%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0908_Biomolecules_and_Cells.html#s1-nucleotide)). 관련 정리노트: [확인점](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s3-checkpoint)
 
 #### 종이에 쓸 첫 줄
 
@@ -4123,7 +4123,7 @@ S기 끝 → 복제 확인 → 덜 됨 → 멈춤 → 마저 복제 → 진행.
 
 BRCA1은 breast cancer의 줄임말이지만, 유방암을 **억제하는** 종양 억제 유전자예요. 이름은 이 유전자가 망가졌을 때 생기는 병에서 왔어요.
 
-관련 정리노트: [5-2. 종양 억제 유전자: p53과 BRCA1](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-suppressor), [5-1. 원발암 유전자와 발암 유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-oncogene)
+관련 정리노트: [종양 억제 유전자: p53과 BRCA1](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-suppressor), [원발암 유전자와 발암 유전자](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s5-oncogene)
 
 #### 종이에 쓸 첫 줄
 
@@ -4229,7 +4229,7 @@ BRCA1의 이름(breast cancer)을 보고 암을 일으키는 유전자로 판단
 
 정상 세포와 암세포를 가르는 기준은 **분열 횟수**예요. 피에서 얻은 면역세포 같은 정상 세포는 30~50번쯤 분열하면 멈추고, 암세포는 영양(배양액)만 있으면 계속 분열해요. 세포주기 길이는 생물마다 달라 헬라 세포는 한 바퀴에 하루쯤, 대장균은 빠르면 20분이에요.
 
-관련 정리노트: [0. 헬라 세포와 이번 장의 질문](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s0-hela)
+관련 정리노트: [헬라 세포와 이번 장의 질문](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s0-hela)
 
 #### 종이에 쓸 첫 줄
 
@@ -4327,7 +4327,7 @@ BRCA1의 이름(breast cancer)을 보고 암을 일으키는 유전자로 판단
 
 ‘리셉터’라는 낯선 표기는 receptor를 그대로 읽은 말이므로 수용체로 바꿔 읽어요.
 
-관련 정리노트: [4-2. 외적 조절: 신호 분자와 수용체](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-signal)
+관련 정리노트: [외적 조절: 신호 분자와 수용체](../%EC%A0%95%EB%A6%AC%EB%85%B8%ED%8A%B8_0917_Cell_Division.html#s4-signal)
 
 #### 종이에 쓸 첫 줄
 

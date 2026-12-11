@@ -263,6 +263,22 @@ def stt_time_problems(text: str, where: str) -> list[Problem]:
 TERMS_RE = re.compile(r'(<p class="panel-label">용어</p>\s*|<div class="sum-supp"[^>]*>\s*)?<dl class="terms">')
 
 
+def topic_heading_problems(source: str) -> list[Problem]:
+    """토픽 <h3> 제목에 섹션 번호와 중복되는 앞 번호(0., 1., 2-1. 등)가 붙지 않았는지 검사한다."""
+    from html2md import Builder, Node
+    tree = Builder()
+    tree.feed(source)
+    out: list[Problem] = []
+    for topic in tree.root.find_all(lambda n: n.tag == 'article' and 'topic' in n.classes):
+        where = topic.attrs.get('id', 'topic')
+        for child in topic.children:
+            if isinstance(child, Node) and child.tag == 'h3':
+                heading = ' '.join(child.text().split())
+                if manifest_mod.TOPIC_NUMBER_PREFIX_RE.match(heading):
+                    out.append(Problem('topic-heading-number', where, f'토픽 <h3>에 번호를 붙이지 않음: {heading}'))
+    return out
+
+
 def page_summary_problems(source: str) -> list[Problem]:
     """패널 요약의 구조·용어 설명과의 완전 반복을 검사한다. 의미는 본문 대조로 검토한다."""
     from html2md import Builder, Node
@@ -398,6 +414,7 @@ def body_format_problems(source: str) -> list[Problem]:
 def check_common(doc: Doc, source: str, path: Path) -> list[Problem]:
     name = Path(path).name
     out: list[Problem] = []
+    out += topic_heading_problems(source)
     out += page_summary_problems(source)
     out += supplement_summary_problems(source)
     out += body_format_problems(source)
