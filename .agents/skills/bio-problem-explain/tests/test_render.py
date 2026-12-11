@@ -84,6 +84,10 @@ def test_template_scrollbar_uses_theme_tokens():
               '.content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }'):
         assert s in text,s
 
+def test_template_katex_hangul_uses_body_font():
+    text=(Path(__file__).resolve().parents[1]/'assets/note-template.html').read_text()
+    assert '.katex .hangul_fallback, .katex .cjk_fallback, .katex .text:has(.hangul_fallback) { font-family: var(--font); }' in text
+
 def test_repeated_svg_ids_scoped(tmp_path):
     pack,fragments=make(tmp_path)
     second=replace(pack.problems[0],id='p2',number=2)

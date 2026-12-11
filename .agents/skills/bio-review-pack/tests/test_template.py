@@ -47,6 +47,13 @@ class TestScrollbar(unittest.TestCase):
                           ".content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; }"):
                     self.assertIn(s, text)
 
+    def test_katex_hangul_uses_body_font(self):
+        rule = ".katex .hangul_fallback, .katex .cjk_fallback, .katex .text:has(.hangul_fallback) { font-family: var(--font); }"
+        for name in ("note-template.html", "review-template.html"):
+            text = (SKILL / "assets" / name).read_text(encoding="utf-8")
+            with self.subTest(template=name):
+                self.assertIn(rule, text)
+
 
 if __name__ == "__main__":
     unittest.main()
