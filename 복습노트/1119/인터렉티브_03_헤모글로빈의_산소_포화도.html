@@ -181,7 +181,16 @@ body{margin:0}
 <!-- SLOT:left -->
 <sc-if value="{{is.compare}}" hint-placeholder-val="{{ false }}">
 <div class="sec">
-<h3 class="sec-title">산소 분압 고르기</h3>
+<h3 class="sec-title">그래프 읽기 방향</h3>
+<div class="opt">
+<sc-for list="{{readModes}}" as="rm" hint-placeholder-count="2">
+<button class="btn" type="button" aria-pressed="{{rm.pressed}}" onClick="{{rm.pick}}">{{rm.label}}</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{isVertical}}" hint-placeholder-val="{{ true }}">
+<div class="sec">
+<h3 class="sec-title">산소 분압 고르기 (세로 읽기)</h3>
 <div class="opt">
 <sc-for list="{{presets}}" as="p" hint-placeholder-count="2">
 <button class="btn" type="button" aria-pressed="{{p.pressed}}" onClick="{{p.pick}}">{{p.label}}</button>
@@ -192,6 +201,21 @@ body{margin:0}
 <input type="range" min="10" max="100" step="1" value="{{comparePressure}}" onChange="{{setPressure}}" aria-label="산소 분압" aria-valuetext="{{readout.pressure}}" style="height: var(--tap)">
 </label>
 </div>
+</sc-if>
+<sc-if value="{{isHorizontal}}" hint-placeholder-val="{{ false }}">
+<div class="sec">
+<h3 class="sec-title">기준 포화도 고르기 (가로 읽기)</h3>
+<div class="opt">
+<sc-for list="{{satPresets}}" as="sp" hint-placeholder-count="2">
+<button class="btn" type="button" aria-pressed="{{sp.pressed}}" onClick="{{sp.pick}}">{{sp.label}}</button>
+</sc-for>
+</div>
+<label class="scrub" style="margin-top: var(--s3); min-width: 0">
+<span>같은 포화도 · {{readout.satTarget}}</span>
+<input type="range" min="15" max="90" step="1" value="{{compareSat}}" onChange="{{setSat}}" aria-label="기준 포화도" aria-valuetext="{{readout.satTarget}}" style="height: var(--tap)">
+</label>
+</div>
+</sc-if>
 </sc-if>
 <!-- /SLOT:left -->
 
@@ -247,26 +271,28 @@ body{margin:0}
 <div>
 <sc-if value="{{is.carry}}" hint-placeholder-val="{{ true }}">
 <div class="sec">
-<h3 class="sec-title">산소 운반</h3>
-<div class="tiles">
+<h3 class="sec-title">4칸 보따리 상인</h3>
+<div class="tiles three">
 <div class="tile"><b>{{readout.pressure}}</b><span>산소 분압</span></div>
-<div class="tile"><b>{{readout.neutral}}</b><span>Hb 포화도 · pH 7.4</span></div>
+<div class="tile"><b>{{readout.neutral}}</b><span>포화도</span></div>
+<div class="tile"><b>{{readout.slots}}</b><span>4칸 보따리</span></div>
 </div>
 </div>
 </sc-if>
 <sc-if value="{{is.compare}}" hint-placeholder-val="{{ false }}">
 <div class="sec">
-<h3 class="sec-title">같은 {{readout.pressure}}에서</h3>
+<h3 class="sec-title">{{readout.compareTitle}}</h3>
 <div class="tiles">
-<div class="tile"><b>{{readout.neutral}}</b><span>pH 7.4 · 실선</span></div>
-<div class="tile"><b>{{readout.acidic}}</b><span>pH 7.2 · 파선</span></div>
+<div class="tile"><b>{{readout.neutral}}</b><span>pH 7.4 · 손아귀 유지</span></div>
+<div class="tile"><b>{{readout.acidic}}</b><span>pH 7.2 · 손아귀 풀림</span></div>
 </div>
+<div class="detail">{{readout.deltaHeadline}}</div>
 </div>
 </sc-if>
 <div class="sec">
 <h3 class="sec-title">지금 일어나는 일</h3>
 <p class="sub">{{readout.event}}</p>
-<p class="sub">곡선과 %는 정리노트와 같은 개념 모형의 근삿값이에요.</p>
+<p class="sub">곡선과 수치는 정리노트와 같은 개념 모형(P₅₀ = 30 / 40 mmHg)이에요.</p>
 </div>
 </div>
 <!-- /SLOT:right -->
@@ -401,10 +427,10 @@ class Component extends DCLogic {
 
   topic() {
     const phases = [
-      { name: '조직을 거친 혈액', event: '조직에 산소를 내준 혈액이 우심장을 거쳐 폐로 돌아와요.' },
-      { name: '폐에서 산소 결합', event: '폐포에서 들어온 O₂가 적혈구의 Hb에 결합해요.' },
-      { name: '산소를 실은 혈액', event: '산소가 실린 혈액은 심장을 거쳐 조직으로 가요.' },
-      { name: '조직에서 산소 방출', event: '산소를 쓰는 조직으로 O₂가 확산되고 Hb가 O₂를 놓아요.' }
+      { name: '조직에서 돌아옴', event: '산소를 내려놓아 빈 칸이 생긴 4칸 보따리(30 mmHg, 약 50%)가 우심장을 거쳐 폐로 돌아와요.' },
+      { name: '폐에서 세트 적재', event: '폐포에서 들어온 O₂가 1개 붙으면 보따리 모양이 바뀌어 나머지 3칸도 연쇄적으로 꽉 차요(협동 결합).' },
+      { name: '만차 보따리 이동', event: '폐의 평평한 구간에서 거의 꽉 채운 보따리(~97%)가 좌심장을 거쳐 조직으로 향해요.' },
+      { name: '조직에서 연쇄 하역', event: '산소가 귀한 조직(가파른 구간)에서는 1개가 풀리면 나머지도 우르르 내려놓아요.' }
     ];
     const stageAt = (f) => Math.min(phases.length - 1, Math.floor(f));
     const pressureAt = (f) => {
@@ -416,52 +442,61 @@ class Component extends DCLogic {
       return 100 - 70 * progress;
     };
     const saturation = (pressure, midpoint) => 100 * pressure ** 2.7 / (pressure ** 2.7 + midpoint ** 2.7);
+    const pressureFor = (sat, midpoint) => midpoint * Math.pow(sat / (100 - sat), 1 / 2.7);
     const flatCamera = { yaw: 0, pitch: 0, zoom: 1 };
     const mistakes = {
-      axes: { title: '분압과 포화도', text: '가로축은 산소 분압이에요. 세로축은 여러 헤모글로빈의 산소 결합 자리 중 채워진 비율이에요.' },
-      bound: { title: '산소 확산과 산소 결합', text: '산소는 먼저 폐포에서 혈액으로 확산하고, 그 뒤 적혈구의 헤모글로빈에 결합해요.' },
-      change: { title: '포화도와 방출한 몫', text: '출발 포화도에서 도착 포화도를 빼면 전체 결합 자리 대비 산소를 내놓은 몫이 나와요.' },
-      acidity: { title: '보어 효과와 산소 분압', text: '같은 분압의 세로선에서 읽어요. pH가 낮으면 그 점에서 포화도가 더 낮고, 같은 양을 싣고 왔다면 산소를 더 내놓아요.' },
-      slope: { title: '가파른 곳과 평평한 곳', text: '조직 예시 30 mmHg와 폐 예시 100 mmHg를 번갈아 눌러 곡선 높이의 차이를 비교해요.' }
+      axes: { title: '분압과 포화도', text: '가로축은 동네에 산소가 얼마나 흔한가(분압), 세로축은 전체 결합 자리 중 채워진 비율(포화도)이에요.' },
+      coop: { title: 'S자 곡선 = 4칸 세트(협동 결합)', text: '4칸이 서로 독립적이지 않아요. 첫 산소가 붙으면 다음 결합이 쉬워지고, 떨어질 때도 연쇄적으로 떨어져 S자 모양이 돼요.' },
+      change: { title: '포화도와 방출한 몫', text: '출발 포화도에서 도착 포화도를 빼면 전체 결합 자리 대비 조직에 내려놓은 산소 비율이 나와요.' },
+      shift: { title: '점 이동 vs 곡선 이동', text: '산소 분압만 바뀌면 같은 곡선 위에서 점만 움직여요. pH가 내려가 손아귀 힘(친화도)이 약해져야 곡선 전체가 오른쪽으로 이동해요.' },
+      vertical: { title: '세로 읽기 (같은 분압 고정)', text: '같은 분압(예: 30 mmHg)에서 세로로 비교하면, pH 7.2에서 손아귀가 풀려 포화도가 더 낮고 그 차이만큼 산소를 더 내놓아요.' },
+      horizontal: { title: '가로 읽기 (같은 포화도 고정)', text: '손아귀가 약해진 pH 7.2에서 절반(50%)이라도 쥐려면 더 높은 분압(30 → 40 mmHg)이 필요해 곡선이 오른쪽으로 밀려요.' }
     };
     return {
-      phases, stageAt, pressureAt, saturation,
+      phases, stageAt, pressureAt, saturation, pressureFor,
       MODES: [
-        { key: 'carry', label: '운반', cam: flatCamera, fit: [27, 20], D: 60,
+        { key: 'carry', label: '운반', cam: flatCamera, fit: [27, 21], D: 60,
           autoSpin: false, rotatable: false,
           playback: { fmax: 4, rate: 0.42, label: (f) => phases[stageAt(f)].name + ' · ' + f.toFixed(1) + ' / 4' },
           canvasLabel: (f) => {
             const p = pressureAt(f);
-            return '산소 해리곡선과 운반 경로. ' + phases[stageAt(f)].name
-              + ', 산소 분압 약 ' + Math.round(p) + ' mmHg, Hb 포화도 약 ' + Math.round(saturation(p, 30)) + '%.';
+            const s = Math.round(saturation(p, 30));
+            return '4칸 보따리 상인의 산소 운반. ' + phases[stageAt(f)].name
+              + ', 산소 분압 약 ' + Math.round(p) + ' mmHg, Hb 포화도 약 ' + s + '%.';
           }
         },
-        { key: 'compare', label: 'pH 비교', cam: flatCamera, fit: [27, 20], D: 60,
+        { key: 'compare', label: 'pH 비교', cam: flatCamera, fit: [27, 21], D: 60,
           autoSpin: false, rotatable: false, playback: null,
           canvasLabel: () => {
-            const p = this.state.comparePressure;
-            return '같은 산소 분압 ' + p + ' mmHg에서 pH 7.4의 포화도 약 ' + Math.round(saturation(p, 30))
-              + '%, pH 7.2의 포화도 약 ' + Math.round(saturation(p, 40)) + '%를 비교해요.';
+            const st = this.state;
+            if (st.readMode === 'horizontal') {
+              const s = st.compareSat;
+              const pN = Math.round(pressureFor(s, 30)), pA = Math.round(Math.min(100, pressureFor(s, 40)));
+              return '같은 포화도 ' + s + '%에서 pH 7.4는 ' + pN + ' mmHg, pH 7.2는 ' + pA + ' mmHg로 오른쪽 이동해요.';
+            }
+            const p = st.comparePressure;
+            return '같은 산소 분압 ' + p + ' mmHg에서 pH 7.4 포화도 약 ' + Math.round(saturation(p, 30))
+              + '%, pH 7.2 포화도 약 ' + Math.round(saturation(p, 40)) + '%를 비교해요.';
           }
         }
       ],
       STEPS: [
-        { mode: 'carry', f: 0.8, phase: phases[0].name, c: '#506b9a', title: '조직에서 돌아와요', who: '혈액',
-          text: '조직에 산소를 내준 혈액이 폐로 돌아와요. 이 모형에서는 30 mmHg, 포화도 약 50%에서 시작해요.' },
-        { mode: 'carry', f: 1.8, phase: phases[1].name, c: '#156e96', title: '폐에서 산소를 실어요', who: '폐포와 헤모글로빈',
-          text: '폐포의 O₂가 혈장과 적혈구로 들어와 Hb에 붙어요. 분압이 높은 구간에서는 산소 결합 자리가 대부분 차요.' },
-        { mode: 'carry', f: 2.6, phase: phases[2].name, c: '#156e96', title: '높은 포화도로 이동해요', who: '산소를 실은 혈액',
-          text: '폐에서 나온 혈액이 심장을 거쳐 몸으로 가요. 이 장면에서는 조직과 산소를 교환하기 전이라 포화도를 그대로 둬요.' },
-        { mode: 'carry', f: 3.8, phase: phases[3].name, c: '#ac4627', title: '조직에 산소를 내줘요', who: '헤모글로빈과 조직',
-          text: 'O₂가 혈액에서 조직으로 확산하면 Hb가 O₂를 내놓아요. pH 비교에서 같은 분압을 두고 pH만 바꿔 보세요.' }
+        { mode: 'carry', f: 0.8, phase: phases[0].name, c: '#506b9a', title: '조직에서 돌아와요', who: '빈 칸이 생긴 보따리',
+          text: '조직에 산소를 내려놓은 혈액이 폐로 돌아와요. 이 모형에서는 30 mmHg, 포화도 약 50%(4칸 중 2칸)에서 출발해요.' },
+        { mode: 'carry', f: 1.8, phase: phases[1].name, c: '#156e96', title: '폐에서 세트로 채워요', who: '협동 결합 (S자 상승)',
+          text: '폐포의 O₂가 혈장과 적혈구로 들어와 Hb에 붙어요. 1개가 붙으면 나머지 3칸도 세트처럼 훅 채워져요.' },
+        { mode: 'carry', f: 2.6, phase: phases[2].name, c: '#156e96', title: '만차로 이동해요', who: '평평한 구간 (~97%)',
+          text: '폐에서 나온 혈액은 곡선의 평평한 구간에서 4칸이 거의 꽉 찬 상태로 심장을 거쳐 조직으로 향해요.' },
+        { mode: 'carry', f: 3.8, phase: phases[3].name, c: '#ac4627', title: '조직에 쏟아내요', who: '가파른 구간 · 연쇄 하역',
+          text: '산소가 부족한 조직에 닿으면 1개가 풀리며 나머지도 우르르 내려놓아요. pH 비교에서 손아귀 힘 변화를 확인해 보세요.' }
       ],
       MISTAKES: {
-        carry: [mistakes.axes, mistakes.bound, mistakes.change],
-        compare: [mistakes.axes, mistakes.acidity, mistakes.slope]
+        carry: [mistakes.axes, mistakes.coop, mistakes.change],
+        compare: [mistakes.shift, mistakes.vertical, mistakes.horizontal]
       },
       TOGGLES: {
-        carry: [['guide', '분압 기준선'], ['route', '운반 경로']],
-        compare: [['guide', '분압 기준선'], ['seats', '결합 자리']]
+        carry: [['guide', '분압 기준선'], ['route', '경로와 4칸 보따리']],
+        compare: [['guide', '기준선과 화살표'], ['seats', '보따리와 손아귀']]
       },
       PAL: {
         light: { bg: '#ffffff', labelBg: '#f7f8fa', ink: '#171c26', ring: '#171c26', neutral: '#156e96', acidic: '#a93f24', grid: '#dbe4ed', axis: '#55677c', faint: '#758296', filledTrack: '#e6f1f6', emptyTrack: '#edf1f7' },
@@ -472,17 +507,41 @@ class Component extends DCLogic {
 
   buildScene(mode, I, O) {
     const pal = this.pal(), st = this.state;
-    const { pressureAt, saturation, stageAt } = this.T;
+    const { pressureAt, saturation, pressureFor, stageAt } = this.T;
     const f = this.sim.f, compare = mode === 'compare';
+    const isHoriz = compare && st.readMode === 'horizontal';
     const p = compare ? st.comparePressure : pressureAt(f);
     const point = (x, y) => [x, y, 0];
     const line = (a, b, c, w = 0.045) => I.push({ k: 1, p: a, q: b, c, w, flat: true });
-    const dot = (p, r, c) => I.push({ k: 0, p, r, c, flat: true });
-    const text = (x, y, value, c = pal.ink) => I.push({ k: 3, p: point(x, y), text: value, c, size: 11.5 });
+    const dot = (pt, r, c) => I.push({ k: 0, p: pt, r, c, flat: true });
+    const text = (x, y, value, c = pal.ink, size = 11.5) => I.push({ k: 3, p: point(x, y), text: value, c, size });
     const chip = (x, y, value, c) => O.push({ p: point(x, y), text: value, c, size: 12 });
+    const rectBox = (x1, y1, x2, y2, c, w = 0.065) => {
+      line(point(x1, y1), point(x2, y1), c, w);
+      line(point(x2, y1), point(x2, y2), c, w);
+      line(point(x2, y2), point(x1, y2), c, w);
+      line(point(x1, y2), point(x1, y1), c, w);
+    };
+    const drawBundle = (cx, cy, filledCount, fillColor) => {
+      const slotW = 1.05, slotH = 1.05, gap = 0.28;
+      const totalW = 4 * slotW + 3 * gap;
+      const startX = cx - totalW / 2;
+      for (let i = 0; i < 4; i++) {
+        const sx = startX + i * (slotW + gap);
+        const on = i < filledCount;
+        rectBox(sx, cy - slotH / 2, sx + slotW, cy + slotH / 2, on ? fillColor : pal.grid, on ? 0.075 : 0.055);
+        if (on) dot(point(sx + slotW / 2, cy), 0.28, fillColor);
+      }
+    };
+    const drawGripBar = (cx, cy, ratio, color, label) => {
+      const half = 2.4;
+      line(point(cx - half, cy), point(cx + half, cy), pal.grid, 0.24);
+      line(point(cx - half, cy), point(cx - half + 2 * half * ratio, cy), color, 0.24);
+      text(cx, cy - 0.65, label, pal.axis, 10.5);
+    };
 
     const xAt = (pressure) => -8.3 + pressure / 100 * 17.5;
-    const yAt = (percent) => -0.8 + percent / 100 * 7.8;
+    const yAt = (percent) => -0.45 + percent / 100 * 7.8;
     const chart = (pressure, percent) => point(xAt(pressure), yAt(percent));
 
     for (const percent of [0, 25, 50, 75, 100]) {
@@ -491,18 +550,13 @@ class Component extends DCLogic {
     }
     for (const pressure of [0, 20, 40, 60, 80, 100]) {
       line(chart(pressure, 0), chart(pressure, 100), pal.grid);
-      text(xAt(pressure), -1.6, String(pressure), pal.axis);
+      text(xAt(pressure), -1.25, String(pressure), pal.axis);
     }
     line(chart(0, 0), chart(100, 0), pal.axis, 0.065);
     line(chart(0, 0), chart(0, 100), pal.axis, 0.065);
-    text(-7.8, 8.55, '포화도 (%)');
-    text(0.5, -3.1, '산소 분압 (mmHg)');
+    text(-7.8, 8.15, '포화도 (%)');
+    text(0.5, -2.55, '산소 분압 (mmHg)');
 
-    if (st.guide) {
-      for (let mark = 0; mark < 100; mark += 5) {
-        line(chart(p, mark), chart(p, mark + 2.8), pal.faint, 0.055);
-      }
-    }
     const curve = (midpoint, color, dashed) => {
       for (let pressure = 0; pressure < 100; pressure += 2) {
         if (dashed && pressure % 6 === 4) continue;
@@ -513,32 +567,76 @@ class Component extends DCLogic {
     curve(30, pal.neutral, false);
     if (compare) curve(40, pal.acidic, true);
 
-    const neutral = saturation(p, 30), acidic = saturation(p, 40);
-    const marker = (percent, color, radius) => {
-      dot(chart(p, percent), radius, pal.bg);
-      dot(chart(p, percent), radius - 0.075, color);
+    const marker = (pressure, percent, color, radius) => {
+      dot(chart(pressure, percent), radius, pal.bg);
+      dot(chart(pressure, percent), radius - 0.075, color);
     };
-    marker(neutral, pal.neutral, 0.29);
-    if (compare) marker(acidic, pal.acidic, 0.22);
+
+    let satN = saturation(p, 30), satA = saturation(p, 40);
+    if (!isHoriz) {
+      if (st.guide) {
+        for (let mark = 0; mark < 100; mark += 5) {
+          line(chart(p, mark), chart(p, mark + 2.8), pal.faint, 0.055);
+        }
+        if (compare && satN - satA > 2) {
+          line(chart(p, satN), chart(p, satA), pal.acidic, 0.14);
+          I.push({ k: 4, p: chart(p, satN), q: chart(p, satA), c: pal.acidic });
+          const midY = (satN + satA) / 2;
+          const labelX = p > 72 ? xAt(p) - 2.6 : xAt(p) + 2.8;
+          chip(labelX, yAt(midY), '−' + (Math.round(satN) - Math.round(satA)) + '%p 더 방출', pal.acidic);
+        }
+      }
+      marker(p, satN, pal.neutral, 0.29);
+      if (compare) marker(p, satA, pal.acidic, 0.24);
+      if (!compare) {
+        const zoneText = p >= 65 ? '평평한 구간 · 4칸 세트 꽉 채움' : '가파른 구간 · 연쇄 하역';
+        const zoneX = p >= 65 ? Math.min(xAt(p) - 1.2, 5.2) : Math.max(xAt(p) + 2.4, -3.5);
+        chip(zoneX, yAt(Math.min(92, satN + 11)), zoneText, p >= 65 ? pal.neutral : pal.acidic);
+      }
+    } else {
+      const s = st.compareSat;
+      const pN = Math.min(100, pressureFor(s, 30));
+      const pA = Math.min(100, pressureFor(s, 40));
+      satN = s;
+      satA = s;
+      if (st.guide) {
+        for (let mark = 0; mark < 100; mark += 5) {
+          line(chart(mark, s), chart(mark + 2.8, s), pal.faint, 0.055);
+        }
+        if (pA - pN > 1) {
+          line(chart(pN, s), chart(pA, s), pal.acidic, 0.14);
+          I.push({ k: 4, p: chart(pN, s), q: chart(pA, s), c: pal.acidic });
+          chip(xAt((pN + pA) / 2), yAt(Math.min(95, s + 11)), '+' + Math.round(pA - pN) + ' mmHg 오른쪽 이동', pal.acidic);
+        }
+      }
+      marker(pN, s, pal.neutral, 0.29);
+      marker(pA, s, pal.acidic, 0.24);
+    }
 
     if (compare && st.seats) {
-      const grid = (center, label, percent, color) => {
-        chip(center, -4.75, label + ' · ' + percent + '%', color);
-        for (let i = 0; i < 100; i++) {
-          const x = center + (i % 20 - 9.5) * 0.405;
-          const y = -5.98 - Math.floor(i / 20) * 0.405;
-          dot(point(x, y), 0.145, i < percent ? color : pal.grid);
-        }
-      };
-      grid(-4.6, 'pH 7.4', Math.round(neutral), pal.neutral);
-      grid(5.3, 'pH 7.2', Math.round(acidic), pal.acidic);
-      text(0.35, -8.57, '점 100개가 전체 결합 자리를 나타내요.', pal.axis);
+      const rN = Math.round(satN), rA = Math.round(satA);
+      const slotsN = Math.max(0, Math.min(4, Math.round(satN / 25)));
+      const slotsA = Math.max(0, Math.min(4, Math.round(satA / 25)));
+      const leftX = -4.6, rightX = 5.1;
+
+      chip(leftX, -4.35, 'pH 7.4 · 조용한 조직 (' + rN + '%)', pal.neutral);
+      drawBundle(leftX, -5.85, slotsN, pal.neutral);
+      drawGripBar(leftX, -7.25, 0.85, pal.neutral, '손아귀 힘 유지 (높은 친화도)');
+
+      chip(rightX, -4.35, 'pH 7.2 · 급한 조직 (' + rA + '%)', pal.acidic);
+      drawBundle(rightX, -5.85, slotsA, pal.acidic);
+      drawGripBar(rightX, -7.25, 0.48, pal.acidic, '손아귀 힘 풀림 (낮은 친화도)');
+
+      const summaryNote = isHoriz
+        ? '같은 ' + st.compareSat + '%를 쥐려면 손아귀가 약한 pH 7.2 쪽이 더 높은 산소 분압을 필요로 해요.'
+        : '자리 100개 환산: pH 7.4는 ' + rN + '개, pH 7.2는 ' + rA + '개 점유 → ' + (rN - rA) + '개 더 방출';
+      text(0.35, -8.85, summaryNote, pal.axis, 11);
     }
 
     if (!compare && st.route) {
       const stage = stageAt(f);
       const nodes = [-7.4, 0.5, 8.4];
-      const trackY = -5.55;
+      const trackY = -4.65;
       const returning = stage === 0;
       const routeLength = nodes[2] - nodes[0];
       const progress = [
@@ -553,33 +651,83 @@ class Component extends DCLogic {
       nodes.forEach((x) => dot(point(x, trackY), 0.19, pal.axis));
       dot(point(progress, trackY), 0.46, pal.bg);
       dot(point(progress, trackY), 0.35, returning || stage === 3 ? pal.acidic : pal.neutral);
-      chip(nodes[0], -7.0, '폐 모세혈관', stage === 1 ? pal.neutral : pal.axis);
-      chip(nodes[1], -7.0, returning ? '우심장' : '좌심장', stage === 2 ? pal.neutral : pal.axis);
-      chip(nodes[2], -7.0, '조직 모세혈관', stage === 3 ? pal.acidic : pal.axis);
+      chip(nodes[0], -5.9, '폐 모세혈관', stage === 1 ? pal.neutral : pal.axis);
+      chip(nodes[1], -5.9, returning ? '우심장' : '좌심장', stage === 2 ? pal.neutral : pal.axis);
+      chip(nodes[2], -5.9, '조직 모세혈관', stage === 3 ? pal.acidic : pal.axis);
+
+      const slotsNow = Math.max(0, Math.min(4, Math.round(satN / 25)));
+      drawBundle(0.5, -7.55, slotsNow, stage === 3 || returning ? pal.acidic : pal.neutral);
+      text(0.5, -8.75, '현재 상인의 4칸 보따리: ' + slotsNow + ' / 4칸 점유 (약 ' + Math.round(satN) + '%)', pal.axis, 11);
     }
   }
 
   extraState() {
-    return { guide: true, route: true, seats: true, comparePressure: 30 };
+    return { guide: true, route: true, seats: true, comparePressure: 30, compareSat: 50, readMode: 'vertical' };
   }
 
   extraVals(st) {
     const T = this.T, compare = st.mode === 'compare';
+    const isVertical = st.readMode !== 'horizontal';
+    const isHorizontal = !isVertical;
     const p = compare ? st.comparePressure : T.pressureAt(st.f);
     const neutral = Math.round(T.saturation(p, 30)), acidic = Math.round(T.saturation(p, 40));
-    const event = !compare ? T.phases[T.stageAt(st.f)].event
-      : '같은 분압에서 pH 7.2의 결합 자리가 ' + (neutral - acidic) + '%p 덜 차요.';
+    const slots = Math.max(0, Math.min(4, Math.round(T.saturation(p, 30) / 25)));
+
+    let compareTitle = '같은 ' + Math.round(p) + ' mmHg에서';
+    let neutralText = neutral + '%';
+    let acidicText = acidic + '%';
+    let deltaHeadline = '자리 100개당 ' + (neutral - acidic) + '개 더 방출 (+' + (neutral - acidic) + '%p)';
+    let event = !compare ? T.phases[T.stageAt(st.f)].event
+      : '같은 ' + Math.round(p) + ' mmHg에서 pH 7.2의 손아귀 힘이 풀려 포화도가 ' + (neutral - acidic) + '%p 낮아지고, 그만큼 산소를 더 내놓아요.';
+
+    if (compare && isHorizontal) {
+      const s = st.compareSat;
+      const pN = Math.round(Math.min(100, T.pressureFor(s, 30)));
+      const pA = Math.round(Math.min(100, T.pressureFor(s, 40)));
+      compareTitle = '같은 ' + s + '% 포화도에서';
+      neutralText = pN + ' mmHg';
+      acidicText = pA + ' mmHg';
+      deltaHeadline = '오른쪽으로 +' + (pA - pN) + ' mmHg 이동 (보어 효과)';
+      event = '손아귀 힘이 약해진 pH 7.2에서 ' + s + '%를 유지하려면 산소가 더 흔해야(' + pN + ' → ' + pA + ' mmHg) 해요. 그래서 곡선이 오른쪽으로 이동해요.';
+    }
+
     return {
-      readout: { pressure: Math.round(p) + ' mmHg', neutral: neutral + '%', acidic: acidic + '%', event },
+      isVertical, isHorizontal,
+      readout: {
+        pressure: Math.round(p) + ' mmHg',
+        satTarget: st.compareSat + '%',
+        neutral: neutralText,
+        acidic: acidicText,
+        slots: slots + ' / 4칸',
+        compareTitle,
+        deltaHeadline,
+        event
+      },
       comparePressure: st.comparePressure,
+      compareSat: st.compareSat,
+      readModes: [
+        { key: 'vertical', label: '같은 분압 · 세로' },
+        { key: 'horizontal', label: '같은 포화도 · 가로' }
+      ].map(({ key, label }) => ({
+        label, pressed: String(st.readMode === key),
+        pick: () => this.setState({ readMode: key })
+      })),
       presets: [
-        { pressure: 30, label: '조직 예시' },
-        { pressure: 100, label: '폐 예시' }
+        { pressure: 30, label: '조직 30 mmHg' },
+        { pressure: 95, label: '폐 95 mmHg' }
       ].map(({ pressure, label }) => ({
         label, pressed: String(st.comparePressure === pressure),
         pick: () => this.setState({ comparePressure: pressure })
       })),
-      setPressure: (e) => this.setState({ comparePressure: Number(e.target.value) })
+      satPresets: [
+        { sat: 50, label: '50% 기준선' },
+        { sat: 75, label: '75% 기준선' }
+      ].map(({ sat, label }) => ({
+        label, pressed: String(st.compareSat === sat),
+        pick: () => this.setState({ compareSat: sat })
+      })),
+      setPressure: (e) => this.setState({ comparePressure: Number(e.target.value) }),
+      setSat: (e) => this.setState({ compareSat: Number(e.target.value) })
     };
   }
 
