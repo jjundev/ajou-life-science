@@ -75,11 +75,35 @@ def decorate(text, pack, mode, question_hash):
         text = re.sub(r'(<main\b[^>]*>)', lambda m:m[1]+nav, text, count=1)
     css = '<style>.topbar .brand{overflow:hidden;text-overflow:ellipsis}.presentation-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;font-size:var(--fs-small);}.presentation-links button{min-height:44px;display:inline-flex;align-items:center;}.presentation-links[hidden],#open-explanation[hidden]{display:none!important}.check-answer{min-height:44px;margin:8px 0}</style>'
     text = text.replace('</head>', css + '</head>')
-    # Clear only this forecast's progress before the shared pager reads it.
-    bootstrap = """<script>(()=>{try{sessionStorage.removeItem('od-review-solved:'+document.body.dataset.range);}catch{}if(location.hash==='#exam-results')history.replaceState(null,'',location.pathname+location.search+'#p1');})();</script>"""
+    # Keep tab-local progress across same-tab link navigation; reset only on reload.
+    bootstrap = (
+        "<script>(()=>{"
+        "const P='od-tab-v1:';"
+        "const readBag=()=>{try{if(typeof window.name==='string'&&window.name.startsWith(P)){const o=JSON.parse(window.name.slice(P.length));if(o&&typeof o==='object'&&!Array.isArray(o))return o;}}catch{}return {};};"
+        "const writeBag=(bag)=>{try{if(!window.name||window.name.startsWith(P))window.name=Object.keys(bag).length?P+JSON.stringify(bag):'';}catch{}};"
+        "const S={"
+        "getItem(k){try{const v=sessionStorage.getItem(k);if(v!==null)return v;}catch{}const b=readBag();return Object.prototype.hasOwnProperty.call(b,k)?b[k]:null;},"
+        "setItem(k,v){const s=String(v);try{sessionStorage.setItem(k,s);}catch{}const b=readBag();b[k]=s;writeBag(b);},"
+        "removeItem(k){try{sessionStorage.removeItem(k);}catch{}const b=readBag();if(Object.prototype.hasOwnProperty.call(b,k)){delete b[k];writeBag(b);}},"
+        "removePrefix(pre){try{for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k&&k.startsWith(pre))sessionStorage.removeItem(k);}}catch{}const b=readBag();let ch=false;for(const k of Object.keys(b)){if(k.startsWith(pre)){delete b[k];ch=true;}}if(ch)writeBag(b);}"
+        "};"
+        "window.__odTabStorage=S;"
+        "const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;"
+        "const isReload=nav==='reload'||(!nav&&performance.navigation?.type===1);"
+        "if(isReload){"
+        "const range=document.body.dataset.range||'';"
+        "if(range)S.removeItem('od-review-solved:'+range);"
+        "try{const m=JSON.parse(document.getElementById('presentation-meta')?.textContent||'{}');if(m.documentId){const id=encodeURIComponent(m.documentId);S.removePrefix('od-review-attempt:v1:'+id+':');S.removeItem('od-exam-state:v1:'+id);}}catch{}"
+        "if(location.hash==='#exam-results')history.replaceState(null,'',location.pathname+location.search+'#p1');"
+        "}"
+        "})();</script>"
+    )
     text = re.sub(r'(<body\b[^>]*>)', lambda m:m[1]+bootstrap, text, count=1)
-    # Forecast practice is visit-local; ordinary review packs retain their policy.
-    text = text.replace("try { storage = window.sessionStorage; } catch {}", "/* Forecast answers reset on every load. */")
+    # Forecast practice persists within the tab across link round-trips; reload clears it above.
+    text = text.replace(
+        "try { storage = window.sessionStorage; } catch {}",
+        "try { storage = window.__odTabStorage || window.sessionStorage; } catch {}",
+    )
     script = """<script>(()=>{const meta=JSON.parse(document.getElementById('presentation-meta').textContent);document.getElementById('open-explanation').addEventListener('click',()=>{location.href=meta.explanation;});})();</script>"""
     return text.replace('</body>', script + '</body>')
 

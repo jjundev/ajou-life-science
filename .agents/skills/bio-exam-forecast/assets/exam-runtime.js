@@ -39,6 +39,9 @@
     else input.value = '';
   });
   if (presentation) Object.assign(meta, {documentId:mode.documentId, mode:mode.mode, questionSetHash:mode.questionSetHash});
+  const tabStorage = window.__odTabStorage || (() => { try { return window.sessionStorage; } catch { return null; } })();
+  const stateKey = 'od-exam-state:v1:' + encodeURIComponent(meta.documentId || '');
+  const stateHash = meta.questionSetHash || '';
   const checked = new Set();
   const results = document.getElementById('exam-results');
   const filter = document.getElementById('results-filter');
@@ -236,7 +239,7 @@
     checked.add(card.id);
     card.querySelector('.result').textContent = labels[gradeValue(value, models[card.id])];
     card.querySelectorAll('.solution,.provenance').forEach(n => { n.hidden = false; });
-    progress(); showAid(); syncControls();
+    progress(); showAid(); syncControls(); saveState();
     const toggle = document.getElementById('toggle-right');
     if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
   }
@@ -262,11 +265,13 @@
       summary.textContent = ''; showAid(); syncControls();
     }
     progress();
+    saveState();
   });
   document.querySelector('main').addEventListener('change', e => {
     if (submitted || !e.target.matches('.exam-input input[type=radio]:checked')) return;
     const card = e.target.closest('article.card');
     if (practice) { checkPractice(card); return; }
+    saveState();
     const ids = Object.keys(models);
     if (card.id !== current || ids.indexOf(current) === ids.length - 1) return;
     document.getElementById('pager-next').click();
@@ -295,12 +300,82 @@
     submitted = true;
     if (!practice) document.querySelectorAll('.exam-input input').forEach(n => { n.disabled = true; });
     document.getElementById('submit-exam').textContent = '전체 결과';
-    progress(); renderResults(); showAid(); openResults();
+    progress(); renderResults(); showAid(); saveState(); openResults();
 
   });
+  function saveState() {
+    if (!tabStorage) return;
+    const answers = {};
+    for (const [id, model] of Object.entries(models)) {
+      const card = document.getElementById(id);
+      if (!card) continue;
+      const value = valueOf(card, model);
+      if (value) answers[id] = value;
+    }
+    try {
+      tabStorage.setItem(stateKey, JSON.stringify({
+        v: 1, hash: stateHash, answers, checked: Array.from(checked),
+        submitted, attempt: submitted ? attempt : null
+      }));
+    } catch {}
+  }
+  function clearState() {
+    if (!tabStorage) return;
+    try { tabStorage.removeItem(stateKey); } catch {}
+  }
+  function restoreState() {
+    if (!tabStorage) return;
+    let saved = null;
+    try { saved = JSON.parse(tabStorage.getItem(stateKey)); } catch { return; }
+    if (!saved || saved.v !== 1 || (stateHash && saved.hash && saved.hash !== stateHash)) return;
+    const answers = saved.answers && typeof saved.answers === 'object' ? saved.answers : {};
+    for (const [id, model] of Object.entries(models)) {
+      const card = document.getElementById(id);
+      const value = answers[id];
+      if (!card || typeof value !== 'string' || !value) continue;
+      if (model.format === 'mcq') {
+        const input = Array.from(card.querySelectorAll('.exam-input input[type=radio]')).find(n => n.value === value);
+        if (input) input.checked = true;
+      } else {
+        const input = card.querySelector('.exam-input input[type=text]');
+        if (input) input.value = value;
+      }
+    }
+    if (Array.isArray(saved.checked)) {
+      for (const id of saved.checked) {
+        if (!models[id]) continue;
+        checked.add(id);
+        const card = document.getElementById(id);
+        if (practice && card) {
+          const value = valueOf(card, models[id]);
+          card.querySelector('.result').textContent = labels[gradeValue(value, models[id])];
+          card.querySelectorAll('.solution,.provenance').forEach(n => { n.hidden = false; });
+        }
+      }
+    }
+    if (saved.submitted && saved.attempt && Array.isArray(saved.attempt.cards)) {
+      submitted = true;
+      attempt = saved.attempt;
+      for (const item of attempt.cards) {
+        const card = document.getElementById(item.id);
+        if (!card) continue;
+        card.querySelector('.result').textContent = labels[item.result] || '';
+        card.querySelectorAll('.solution,.provenance').forEach(n => { n.hidden = practice && !checked.has(item.id); });
+      }
+      if (!practice) document.querySelectorAll('.exam-input input').forEach(n => { n.disabled = true; });
+      document.getElementById('submit-exam').textContent = '전체 결과';
+      renderResults();
+      if (location.hash === '#exam-results') {
+        const open = () => resultRoute();
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open, {once: true});
+        else open();
+      }
+    }
+  }
   function resetExam() {
     if ((submitted || checked.size) && !window.confirm('답안과 결과를 초기화하고 다시 풀까요? 복기하려면 먼저 복기 프롬프트를 복사하세요.')) return;
     submitted = false; attempt = null; checked.clear();
+    clearState();
     document.querySelectorAll('.exam-input input').forEach(n => { n.disabled = false; if (n.type === 'radio') n.checked = false; else n.value = ''; });
     document.querySelectorAll('.solution,.provenance').forEach(n => { n.hidden = true; });
     document.querySelectorAll('.result').forEach(n => { n.textContent = ''; });
@@ -311,6 +386,7 @@
     progress(); showAid(); resultRoute();
     location.hash = 'p1';
   }
+  restoreState();
   document.getElementById('reset-exam').addEventListener('click', resetExam);
   if (window.renderMathInElement) window.renderMathInElement(document.querySelector('main'), {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code','input'],throwOnError:false});
 })();

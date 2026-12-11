@@ -127,3 +127,58 @@ def test_practice_requires_explicit_option_explanations(repo):
     pack['problems'][0].pop('option_explanations', None)
     with pytest.raises(ExamError, match='보기별 설명'):
         practice_from_exam(question.read_text(), pack, set_hash(src))
+
+
+def test_same_tab_link_roundtrip_preserves_state_until_reload(repo):
+    question = make_pack(repo)
+    practice = practice_of(question)
+    other = question.with_name('문제해설_1장-6장_시험예상_v1.html')
+    other.write_text(
+        f'<!doctype html><html><body>'
+        f'<a id="back-practice" href="{practice.name}#p1">연습형</a>'
+        f'<a id="back-exam" href="{question.name}#p1">시험형</a>'
+        f'<a id="back-results" href="{question.name}#exam-results">결과</a>'
+        f'</body></html>',
+        encoding='utf-8',
+    )
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        page = browser.new_page(viewport=dict(width=1280, height=900))
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.goto(practice.as_uri() + '#p1')
+        page.locator('#p1 .review-choice').nth(1).click()
+        page.locator('.aid[data-card-id="p1"] .review-unsure').click()
+        page.locator('#open-explanation').click()
+        page.wait_for_load_state('load')
+        page.locator('#back-practice').click()
+        page.wait_for_load_state('load')
+        assert page.locator('#p1 .review-choice[data-selected="true"]').count() == 1
+        assert page.locator('.aid[data-card-id="p1"] .review-unsure').get_attribute('data-unsure') == 'true'
+        assert page.locator('#progress-n').text_content() == '1'
+        page.reload()
+        assert page.locator('.review-choice[data-selected="true"]').count() == 0
+        assert page.locator('#progress-n').text_content() == '0'
+
+        page.goto(question.as_uri() + '#p1')
+        page.locator('#p1 input[value="B"]').check()
+        page.goto(other.as_uri())
+        page.locator('#back-exam').click()
+        page.wait_for_load_state('load')
+        assert page.locator('#p1 input[value="B"]').is_checked()
+        assert page.locator('#progress-n').text_content() == '1'
+        page.evaluate("location.hash='p75'")
+        page.locator('#submit-exam').click()
+        assert page.locator('#exam-results').is_visible()
+        page.locator('#open-explanation').click()
+        page.wait_for_load_state('load')
+        page.locator('#back-results').click()
+        page.wait_for_load_state('load')
+        assert page.locator('#exam-results').is_visible()
+        assert page.locator('#p1 input[value="B"]').is_disabled()
+        page.reload()
+        assert page.locator('#exam-results').is_hidden()
+        assert page.locator('input:checked').count() == 0
+        assert page.locator('#progress-n').text_content() == '0'
+        assert not errors
+        browser.close()

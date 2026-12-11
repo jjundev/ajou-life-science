@@ -125,3 +125,71 @@ class TestDualHtml(unittest.TestCase):
                 self.assertEqual(page.locator('#progress-n').text_content(), '0')
                 self.assertEqual(errors, [])
                 browser.close()
+
+    def test_same_tab_link_roundtrip_preserves_state_until_reload(self):
+        from playwright.sync_api import sync_playwright
+        with tempfile.TemporaryDirectory() as temp:
+            src = full_set(make_repo(Path(temp)))
+            practice = build.build(src)
+            exam = practice.with_name(practice.name.replace('_v', '_시험형_v'))
+            other = practice.with_name('문제해설_9장_웹과제예상_v1.html')
+            other.write_text(
+                f'<!doctype html><html><body>'
+                f'<a id="back-practice" href="{practice.name}#p1">연습형</a>'
+                f'<a id="back-exam" href="{exam.name}#p1">시험형</a>'
+                f'<a id="back-results" href="{exam.name}#exam-results">결과</a>'
+                f'</body></html>',
+                encoding='utf-8',
+            )
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(headless=True)
+                page = browser.new_page(viewport=dict(width=1280, height=900))
+                errors = []
+                page.on('pageerror', lambda e: errors.append(str(e)))
+                # 연습형: 선택 + 애매함 → 같은 탭 이동 → 링크 복귀 & 뒤로가기 모두 유지 → 새로고침 시 초기화
+                page.goto(practice.as_uri() + '#p1')
+                page.locator('#p1 .review-choice').first.click()
+                page.locator('.aid[data-card-id="p1"] .review-unsure').click()
+                self.assertEqual(page.locator('#progress-n').text_content(), '1')
+                page.locator('#open-explanation').click()
+                page.wait_for_load_state('load')
+                page.locator('#back-practice').click()
+                page.wait_for_load_state('load')
+                self.assertEqual(page.locator('#p1 .review-choice[data-selected="true"]').count(), 1)
+                self.assertEqual(page.locator('.aid[data-card-id="p1"] .review-unsure').get_attribute('data-unsure'), 'true')
+                self.assertEqual(page.locator('#progress-n').text_content(), '1')
+                page.locator('#open-explanation').click()
+                page.wait_for_load_state('load')
+                page.go_back()
+                page.wait_for_load_state('load')
+                self.assertEqual(page.locator('#p1 .review-choice[data-selected="true"]').count(), 1)
+                self.assertEqual(page.locator('#progress-n').text_content(), '1')
+                page.reload()
+                self.assertEqual(page.locator('.review-choice[data-selected="true"]').count(), 0)
+                self.assertEqual(page.locator('#progress-n').text_content(), '0')
+
+                # 시험형: 풀이 중 이동 복귀 유지 + 제출 후 결과 화면 이동 복귀 유지 → 새로고침 시 초기화
+                page.goto(exam.as_uri() + '#p1')
+                page.locator('#p1 input[value="A"]').check()
+                self.assertEqual(page.locator('#progress-n').text_content(), '1')
+                page.goto(other.as_uri())
+                page.locator('#back-exam').click()
+                page.wait_for_load_state('load')
+                self.assertTrue(page.locator('#p1 input[value="A"]').is_checked())
+                self.assertEqual(page.locator('#progress-n').text_content(), '1')
+                page.evaluate("location.hash='p15'")
+                page.locator('#submit-exam').click()
+                self.assertTrue(page.locator('#exam-results').is_visible())
+                page.locator('#open-explanation').click()
+                page.wait_for_load_state('load')
+                page.locator('#back-results').click()
+                page.wait_for_load_state('load')
+                self.assertTrue(page.locator('#exam-results').is_visible())
+                self.assertEqual(page.locator('#exam-scorecard td').count(), 15)
+                self.assertTrue(page.locator('#p1 input[value="A"]').is_disabled())
+                page.reload()
+                self.assertTrue(page.locator('#exam-results').is_hidden())
+                self.assertEqual(page.locator('input:checked').count(), 0)
+                self.assertEqual(page.locator('#progress-n').text_content(), '0')
+                self.assertEqual(errors, [])
+                browser.close()

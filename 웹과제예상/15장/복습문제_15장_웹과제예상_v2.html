@@ -102,6 +102,7 @@
     .figure img { max-width: 100%; height: auto; }
     .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .katex .hangul_fallback, .katex .cjk_fallback, .katex .text:has(.hangul_fallback) { font-family: var(--font); }
     .table-wrap { overflow-x: auto; }
     table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
     th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
@@ -348,7 +349,7 @@
   </style>
 <script type="application/json" id="presentation-meta">{"mode": "practice", "documentId": "복습문제_15장_웹과제예상_v2.html", "questionSetHash": "372d7d9afe74eb19fe74fb5d74cf61531dba59d620f46374c6d3ea0f63f29089", "partner": "복습문제_15장_웹과제예상_시험형_v2.html", "explanation": "문제해설_15장_웹과제예상_v2.html"}</script>
 <style>.topbar .brand{overflow:hidden;text-overflow:ellipsis}.presentation-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;font-size:var(--fs-small);}.presentation-links button{min-height:44px;display:inline-flex;align-items:center;}.presentation-links[hidden],#open-explanation[hidden]{display:none!important}.check-answer{min-height:44px;margin:8px 0}</style></head>
-<body data-screens="article.card" data-panels="review" data-range="15장-v2"><script>(()=>{try{sessionStorage.removeItem('od-review-solved:'+document.body.dataset.range);}catch{}if(location.hash==='#exam-results')history.replaceState(null,'',location.pathname+location.search+'#p1');})();</script>
+<body data-screens="article.card" data-panels="review" data-range="15장-v2"><script>(()=>{const P='od-tab-v1:';const readBag=()=>{try{if(typeof window.name==='string'&&window.name.startsWith(P)){const o=JSON.parse(window.name.slice(P.length));if(o&&typeof o==='object'&&!Array.isArray(o))return o;}}catch{}return {};};const writeBag=(bag)=>{try{if(!window.name||window.name.startsWith(P))window.name=Object.keys(bag).length?P+JSON.stringify(bag):'';}catch{}};const S={getItem(k){try{const v=sessionStorage.getItem(k);if(v!==null)return v;}catch{}const b=readBag();return Object.prototype.hasOwnProperty.call(b,k)?b[k]:null;},setItem(k,v){const s=String(v);try{sessionStorage.setItem(k,s);}catch{}const b=readBag();b[k]=s;writeBag(b);},removeItem(k){try{sessionStorage.removeItem(k);}catch{}const b=readBag();if(Object.prototype.hasOwnProperty.call(b,k)){delete b[k];writeBag(b);}},removePrefix(pre){try{for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k&&k.startsWith(pre))sessionStorage.removeItem(k);}}catch{}const b=readBag();let ch=false;for(const k of Object.keys(b)){if(k.startsWith(pre)){delete b[k];ch=true;}}if(ch)writeBag(b);}};window.__odTabStorage=S;const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;const isReload=nav==='reload'||(!nav&&performance.navigation?.type===1);if(isReload){const range=document.body.dataset.range||'';if(range)S.removeItem('od-review-solved:'+range);try{const m=JSON.parse(document.getElementById('presentation-meta')?.textContent||'{}');if(m.documentId){const id=encodeURIComponent(m.documentId);S.removePrefix('od-review-attempt:v1:'+id+':');S.removeItem('od-exam-state:v1:'+id);}}catch{}if(location.hash==='#exam-results')history.replaceState(null,'',location.pathname+location.search+'#p1');}})();</script>
   <header class="topbar">
     <div class="topbar-inner">
       <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
@@ -1011,10 +1012,10 @@
         get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
         set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
       };
-      // 푼 기록은 탭(세션) 단위로만 유지: 뒤로가기·새로고침엔 남고, 창을 닫고 다시 열면 초기화
+      // 푼 기록은 탭(세션) 단위로만 유지: 뒤로가기·이동 복귀엔 남고, 창을 닫고 다시 열면 초기화
       const tabStore = {
-        get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-        set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+        get(k, d) { try { const s = window.__odTabStorage || sessionStorage; const v = s.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { const s = window.__odTabStorage || sessionStorage; s.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
       };
       const PREF = 'od-panels:' + kind;
       // 팩마다 문제·토픽 id가 p1, s1-…로 겹치므로 진행 기록은 기간별로 나눈다
@@ -2105,7 +2106,7 @@ body:not(.at-end) .review-export-bar { display:none; }
       function start() {
         try {
           let storage = null;
-          /* Forecast answers reset on every load. */
+          try { storage = window.__odTabStorage || window.sessionStorage; } catch {}
           ReviewInteraction.mount(document, JSON.parse(document.getElementById('review-interaction-model').textContent), storage);
         } catch (error) { console.warn('복습문제 상호작용 초기화 실패:', error); }
       }

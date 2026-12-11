@@ -146,6 +146,19 @@ def check_practice(run: Run, url: str, ids: list[str]) -> dict:
         "items => items.every(item => getComputedStyle(item).listStyleType === 'none')"),
         "연습형 해설: 자동 목록 번호가 보임")
     run.no_overflow("연습형")
+    if ids:
+        def roundtrip_practice():
+            note_href = page.locator("a.top-link").first.get_attribute("href")
+            if not note_href:
+                return
+            page.locator("a.top-link").first.click()
+            page.wait_for_load_state("domcontentloaded")
+            page.go_back(wait_until="domcontentloaded")
+            run.expect(page.locator(".review-choice[data-selected='true']").count() == len(ids),
+                       "연습형: 같은 탭 이동 복귀 뒤 선택 유지 실패")
+            run.expect((page.locator("#progress-n").text_content() or "").strip() == str(len(ids)),
+                       "연습형: 같은 탭 이동 복귀 뒤 진행 수 유지 실패")
+        run.step("연습형: 같은 탭 이동 복귀 유지", roundtrip_practice)
     run.step("연습형: 새로고침", lambda: page.reload(wait_until="domcontentloaded"))
     run.expect(page.locator(".review-choice[data-selected='true']").count() == 0, "연습형: 새로고침 뒤 선택 남음")
     run.expect((page.locator("#progress-n").text_content() or "").strip() == "0", "연습형: 새로고침 뒤 진행 수가 0이 아님")
@@ -216,6 +229,17 @@ def check_exam(run: Run, url: str, sections: dict[str, list[str]], answers: dict
 
     if row_count:
         run.step("시험형: 제출 후 해설 패널", check_solution)
+        def roundtrip_exam():
+            note_href = page.locator("a.top-link").first.get_attribute("href")
+            if not note_href:
+                return
+            page.locator("a.top-link").first.click()
+            page.wait_for_load_state("domcontentloaded")
+            page.go_back(wait_until="domcontentloaded")
+            run.expect(page.locator("input:checked").count() == len(ids), "시험형: 같은 탭 이동 복귀 뒤 답 유지 실패")
+            run.expect((page.locator("#progress-n").text_content() or "").strip() == str(len(ids)),
+                       "시험형: 같은 탭 이동 복귀 뒤 진행 수 유지 실패")
+        run.step("시험형: 같은 탭 이동 복귀 유지", roundtrip_exam)
     run.step("시험형: 새로고침", lambda: page.reload(wait_until="domcontentloaded"))
     run.expect(page.locator("input:checked").count() == 0, "시험형: 새로고침 뒤 답 남음")
     run.expect(page.locator("#exam-results").is_hidden(), "시험형: 새로고침 뒤 결과 노출")
