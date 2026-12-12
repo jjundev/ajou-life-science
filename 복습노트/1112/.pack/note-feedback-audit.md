@@ -1,5 +1,25 @@
 # 1112 본문 피드백 감사
 
+## 2026-12-13 시험 대비 본문 개정
+
+문항의 판단 기준을 본문과 대조했다. 여러 회차에서 다룬 문항은 각 회차에 기록했다. 아래 표는 공식 채점 결과나 개인의 오답 기록을 뜻하지 않는다.
+
+[12장 웹과제](../../../웹과제/12장/questions.json) / [분석](../../../웹과제/12장/note-feedback.md)
+
+| 문항 | 정리노트 | 판단 기준 |
+|---|---|---|
+| 12장 q03 | [s2-action](../정리노트_1112_Nervous_and_Sensory_Systems.html#s2-action) | 활동전위 정점은 Na⁺ 유입 우세에서 K⁺ 유출 우세로 바뀌는 지점이며 이후 내리막은 재분극이다. |
+| 12장 q05 | [s4-transmitters](../정리노트_1112_Nervous_and_Sensory_Systems.html#s4-transmitters) | 아세틸콜린이 정상적으로 분비돼도 근육의 수용체가 차단되면 수축이 약해진다. |
+| 12장 q08 | [s1-resting](../정리노트_1112_Nervous_and_Sensory_Systems.html#s1-resting) | 휴지 상태에서 Na⁺ 농도는 세포 밖, K⁺ 농도는 세포 안이 더 높으며 열린 통로와 펌프의 이동 방향을 구별한다. |
+| 12장 q09 | [s2-conduction](../정리노트_1112_Nervous_and_Sensory_Systems.html#s2-conduction) | 수초가 전류 누출을 줄이고 랑비에 결절에 밀집한 전압 개폐성 통로에서 활동전위가 재생된다. |
+| 12장 q10 | [s0-glia](../정리노트_1112_Nervous_and_Sensory_Systems.html#s0-glia) | 그림에서 중심 축삭, 바깥의 수초, 수초 사이 노출된 랑비에 결절을 구별한다. |
+| 12장 q11 | [s4-removal](../정리노트_1112_Nervous_and_Sensory_Systems.html#s4-removal) | 재흡수 차단은 합성이 늘지 않아도 분비된 전달물질의 작용 시간을 늘릴 수 있다. |
+| 12장 q13 | [s2-action](../정리노트_1112_Nervous_and_Sensory_Systems.html#s2-action) | 정점 직후 K⁺ 유출이 줄면 양전하가 느리게 빠져 재분극 구간이 길어진다. |
+| 12장 q14 | [s3-release](../정리노트_1112_Nervous_and_Sensory_Systems.html#s3-release) | 소포는 Ca²⁺가 유입된 시냅스 전 말단의 막에 융합하며 방출된 물질이 시냅스 후 수용체에 결합한다. |
+| 12장 q16 | [s1-resting](../정리노트_1112_Nervous_and_Sensory_Systems.html#s1-resting) | 휴지전위가 K⁺ 평형전위보다 높을 때 K⁺ 투과성이 커지면 K⁺가 더 나가 과분극한다. |
+
+## 최초 제작 당시 검토 기록
+
 range: 1112 (12장 p1–3).
 입력: `웹과제/12장/` 디렉터리 없음(note-feedback.md·questions.json·raw 모두 없음). 문항별 피드백 미작성, 검토 대상 ID 0개. 선택 기록으로 개인 취약점을 추론하지 않음.
 
