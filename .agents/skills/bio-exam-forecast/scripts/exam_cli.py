@@ -3,8 +3,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from exam_contract import ExamError,parse_scope,Selection,digest
-from exam_sources import inventory,assert_fresh,web_candidates,past_candidates,local
+from exam_contract import ExamConfig,ExamError,parse_scope,Selection,digest
+from exam_sources import verified_originals,inventory,assert_fresh,web_candidates,past_candidates,local
 from exam_selection import select_candidates,selection_report
 from exam_build import dump,load,init_version,write_pack,build_exam
 from exam_check import check_set,completion_status
@@ -24,7 +24,8 @@ def record_repair(run,reason):
     return w
 
 def _author_hash(run):
-    return digest([(name,(run/name).read_text(encoding='utf-8')) for name in ('candidates.json','scope.json','policy-notes.md','policy-summary.json','source-manifest.json')])
+    config=ExamConfig(**load(run/'run.json').get('config',{}))
+    return digest([vars(config)]+[(name,(run/name).read_text(encoding='utf-8')) for name in ('selection.json','candidates.json','scope.json','policy-notes.md','policy-summary.json','source-manifest.json')])
 
 def _read(run):
     run=Path(run).resolve();w=load(run/'run.json');_budget(run,w)
@@ -39,6 +40,9 @@ def _read(run):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='command',required=True)
     p=sub.add_parser('prepare');p.add_argument('--repo',required=True);p.add_argument('--scope',required=True);p.add_argument('--run',required=True)
+    p.add_argument('--mcq',type=int,default=ExamConfig.mcq)
+    p.add_argument('--short',type=int,default=ExamConfig.short)
+    p.add_argument('--past-only',action='store_true',help='시험 기출·웹과제 원문만 사용')
     for name in ('select','build','check','blind','status','repair'):
         p=sub.add_parser(name);p.add_argument('--run',required=True)
         if name=='check':p.add_argument('--final',action='store_true')
@@ -48,17 +52,22 @@ def main(argv=None):
     args=parser.parse_args(argv)
     try:
         if args.command=='prepare':
+            config=ExamConfig(args.mcq,args.short,args.past_only)
             repo=Path(args.repo).resolve();scope=parse_scope(args.scope);run=Path(args.run).absolute()
             if run.is_symlink() or (run.exists() and (not run.is_dir() or any(run.iterdir()))):raise ExamError('RUN은 새 빈 폴더여야 합니다')
             manifest=inventory(repo,scope);web,excluded=web_candidates(repo,scope)
             run.mkdir(parents=True,exist_ok=True);dump(run/'source-manifest.json',manifest);dump(run/'candidates.json',web+past_candidates(repo,scope));dump(run/'exclusions.json',excluded)
             dump(run/'scope.json',dict(chapters=list(scope.chapters),topics=[]));dump(run/'policy-summary.json',policy_template(repo,scope,manifest))
             (run/'policy-notes.md').write_text('',encoding='utf-8')
-            dump(run/'repair-history.json',[]);dump(run/'run.json',dict(repo=str(repo),scope=scope.label,repairs_used=0,src=None,question_html=None,state='prepared'))
+            dump(run/'repair-history.json',[]);dump(run/'run.json',dict(config=vars(config),repo=str(repo),scope=scope.label,repairs_used=0,src=None,question_html=None,state='prepared'))
             print(run);return 0
         run,w,repo=_read(args.run)
         if args.command=='repair':record_repair(run,args.reason);return 0
         scope=parse_scope(w['scope'])
+        config=ExamConfig(**w.get('config',{}))
+        if args.command in ('check','blind','status') and w.get('question_html'):
+            if config!=ExamConfig(**load(Path(w['src'])/'pack.json').get('config',{})):
+                raise ExamError('설정 변경: select부터 다시 실행하세요')
         if args.command=='select':
             scope_data=load(run/'scope.json');policy=load(run/'policy-summary.json')
             if scope_data['chapters']!=list(scope.chapters) or not scope_data['topics'] or not (run/'policy-notes.md').read_text(encoding='utf-8').strip() or not policy.get('reason'):raise ExamError('scope/정책 읽기·적용 저작 필요')
@@ -68,20 +77,26 @@ def main(argv=None):
                 if w.get('src'):owned.add(Path(w['src']).resolve())
                 for f in sorted(folder.glob('v*/pack.json')):
                     if f.parent.resolve() not in owned:previous.extend(load(f)['problems'])
-            rules=validate_policy(repo,scope,load(run/'source-manifest.json'),policy)
-            result=select_candidates(load(run/'candidates.json'),scope,{t['id']:t for t in scope_data['topics']},previous=tuple(previous),rules=rules)
+            manifest=load(run/'source-manifest.json')
+            rules=validate_policy(repo,scope,manifest,policy,config.total)
+            candidates=load(run/'candidates.json')
+            if config.past_only:
+                candidates=verified_originals(repo,scope,manifest,candidates)
+            result=select_candidates(candidates,scope,{t['id']:t for t in scope_data['topics']},previous=tuple(previous),rules=rules,config=config)
             report,gaps=coverage(result.problems,rules,policy)
             (run/'selection-report.md').write_text(selection_report(result)+report,encoding='utf-8')
             dump(run/'selection.json',dict(problems=result.problems,quotas=result.quotas,shortages=result.shortages,deviations=result.deviations))
             w['question_html']=None
             w['needs_new_version']=True
-            if result.shortages:w['state']='shortage';dump(run/'run.json',w);raise ExamError(str(result.shortages))
+            if result.shortages and config.past_only:
+                print('검증된 원문 부족:',result.shortages,file=sys.stderr)
+            if not result.problems or (result.shortages and not config.past_only):w['state']='shortage';dump(run/'run.json',w);raise ExamError(str(result.shortages))
             if gaps:w['state']='policy_gap';dump(run/'run.json',w);raise ExamError('\n'.join(gaps))
             w['state']='selected';w['selection_input_hash']=_author_hash(run);dump(run/'run.json',w);return 0
         if args.command=='build':
             if w['state'] not in ('selected','built'):raise ExamError('먼저 적격 후보를 select 하세요')
             if w.get('selection_input_hash')!=_author_hash(run):raise ExamError('저작 입력 변경: select부터 다시 실행하세요')
-            data=load(run/'selection.json');selection=Selection(tuple(data['problems']),data['quotas'],tuple(data['shortages']),tuple(data['deviations']))
+            data=load(run/'selection.json');selection=Selection(tuple(data['problems']),data['quotas'],tuple(data['shortages']),tuple(data['deviations']),config)
             # Re-selection is required after any authoring input changes.
             if not w.get('src') or w.get('needs_new_version'):
                 src=init_version(repo,scope);w['src']=str(src)

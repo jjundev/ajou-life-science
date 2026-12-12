@@ -1,6 +1,6 @@
 # 데이터 계약
 
-scripts/exam_contract.py가 기계 계약을 검사한다. `parse_scope`는 단일 장/연속 범위를 Scope(chapters tuple, label)로 만든다. `Selection`은 problems/quotas/shortages/deviations를 가진다. shortage가 있으면 build 금지다.
+scripts/exam_contract.py가 기계 계약을 검사한다. `parse_scope`는 단일 장/연속 범위를 Scope(chapters tuple, label)로 만든다. `Selection`은 problems/quotas/shortages/deviations를 가진다. 일반 모드는 shortage가 있으면 build 금지다. 기출 전용은 합계가 양수면 부족량을 기록하고 진행한다.
 
 `scope.json`: chapters, topics. topic은 id/chapter/title/evidence/scope_status(included|excluded|uncertain)/reason. evidence는 path(repo-relative POSIX), sha256, locator, role. 토픽을 모든 보기·조건과 실제로 대조하며 included만 선정한다.
 
@@ -19,7 +19,7 @@ scripts/exam_contract.py가 기계 계약을 검사한다. `parse_scope`는 단�
 
 문제 HTML은 정답·힌트·풀이·모델을 포함하지 않는다. 객관식은 4~5보기 ul.choices의 순서/텍스트와 options가 같아야 한다. 그림 src는 저장소 상대 경로다. HTML은 수동 저작이며 실행 코드/외부 URL/이벤트 속성을 넣지 않는다.
 
-`pack.json`: schema_version=1, profile=exam, scope, range, version, counts(55/20), targets(생성 정책), policy_summary, scope_data, source_manifest, problems. problems는 p1..p55(mcq), p56..p75(short), 원래 id는 candidate_id. scope/pack/blueprint/candidates/cards/HTML이 서로 일치해야 한다.
+`pack.json`: schema_version=1, profile=exam, scope, range, version, config(요청 mcq, short, past_only), counts(실제 mcq, short), shortages(부족량), targets(생성 정책), policy_summary, scope_data, source_manifest, problems. problems는 객관식부터 단답형 순서로 실제 합계 N까지 p1..pN을 부여한다. 원래 id는 candidate_id다. config가 없는 이전 버전은 기본 55+20 일반 모드로 읽는다. scope/pack/blueprint/candidates/cards/HTML이 서로 일치해야 한다.
 
 새 build는 같은 pack에서 연습형·시험형 문제판을 생성한다. `presentations.json`은 두 파일의 이름·SHA-256·공통 문제 집합과 원본 해시를 기록하며 문제 검토와 해설 문맥에 함께 묶인다. [두 풀이형 계약](dual-html.md)을 따른다. 문항 수나 출제 이력은 두 배로 세지 않는다.
 

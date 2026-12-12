@@ -95,7 +95,11 @@
   function renderResults() {
     const {summary:s} = attempt;
     const percent = s.mcq.total ? Math.round(s.mcq.correct / s.mcq.total * 100) : 0;
-    const text = `객관식 정답 ${s.mcq.correct}/${s.mcq.total} · 정답률 ${percent}% · 단답형 자동 일치 ${s.short.matched} · 자기채점 대기 ${s.short.pending} · 미응답 ${s.unanswered}`;
+    const parts = [];
+    if (s.mcq.total) parts.push(`객관식 정답 ${s.mcq.correct}/${s.mcq.total} · 정답률 ${percent}%`);
+    if (s.short.total) parts.push(`단답형 자동 일치 ${s.short.matched} · 자기채점 대기 ${s.short.pending}`);
+    parts.push(`미응답 ${s.unanswered}`);
+    const text = parts.join(' · ');
     summary.textContent = text;
     document.getElementById('results-summary').textContent = text;
     const list = document.getElementById('results-list'); list.replaceChildren();

@@ -59,8 +59,9 @@ def approve_questions(html):
  from exam_check import initial_question_review
  src=html.parent/'.pack'/('v'+html.stem.rsplit('_v',1)[1])
  rev=initial_question_review(src,html)
+ problems=json.loads((src/'pack.json').read_text())['problems']
  for value in rev['reviews'].values():
-  value.update(status='pass',reviewer='TEST ONLY',evidence='TEST ONLY synthetic review',items={f'p{i}':'TEST ONLY' for i in range(1,76)})
+  value.update(status='pass',reviewer='TEST ONLY',evidence='TEST ONLY synthetic review',items={p['id']:'TEST ONLY' for p in problems})
  for value in rev['reviews']['browser'].get('presentations',{}).values():
   value.update(status='pass',reviewer='TEST ONLY',evidence='TEST ONLY synthetic browser review')
  dump(src/'question-review.json',rev)

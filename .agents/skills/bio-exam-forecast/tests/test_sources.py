@@ -49,3 +49,9 @@ def test_selected_is_not_answer_and_bank_assets(repo):
  assert all(x['status']=='not_run' for x in cs[0]['review'].values())
  manifest=inventory(repo,parse_scope('1'));assert any(s['role']=='bank_raw' for s in manifest['sources'])
  assert any(s['role']=='bank_evidence' for s in manifest['sources'])
+ from exam_sources import verified_originals
+ from exam_contract import ExamConfig
+ assert ExamConfig(past_only=True).allows(cs[0])
+ assert list(verified_originals(repo,parse_scope('1'),manifest,cs))==cs
+ cs[0]['problem_html']+='바뀐 조건'
+ assert not list(verified_originals(repo,parse_scope('1'),manifest,cs))

@@ -14,7 +14,7 @@ import review_interaction
 
 
 def render_practice(exam, pack):
-    from exam_build import casefold_map
+    from exam_build import casefold_map, exam_sections
     from exam_presentations import names
     original = {n.attrs['id']: n for n in parse(exam).find_all(lambda n:n.tag == 'article')}
     cards = []
@@ -65,11 +65,11 @@ def render_practice(exam, pack):
     css = '<style>.short-input{display:grid;gap:12px;margin:24px 0}.short-input input{width:100%;min-width:0;padding:12px 16px;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px}.short-input button{justify-self:start;min-height:44px}.short-input [hidden]{display:none!important}</style>'
     template = template.replace('</head>', css+'</head>')
     scripts = '<script>window.ReviewShortCasefold=' + json.dumps(casefold_map(), ensure_ascii=True) + ';</script>'
+    summary, toc, parts = exam_sections(pack, cards)
     values = dict(PAGE_TITLE='시험 예상문제 '+html.escape(pack['range']), DESCRIPTION='문항마다 답을 확인하고 보기별 이유를 비교해요.',
         RANGE='exam-practice-'+pack['range']+'-v'+str(pack['version']), TITLE='시험 예상문제 '+html.escape(pack['range']),
-        INTRO='객관식 55문항 · 단답형 20문항. 답을 확인하고 다시 풀어 보세요. 새로고침하면 기록이 초기화됩니다.',
-        NOTE_HREF='', TOC='<a href="#exam-mcq">객관식 1–55</a><a href="#exam-short">단답형 56–75</a>',
-        PARTS='<section id="exam-mcq"><h2>객관식</h2>'+''.join(cards[:55])+'</section><section id="exam-short"><h2>단답형</h2>'+''.join(cards[55:])+'</section>',
-        FOOTER='55+20은 연습용 구성입니다.', SCRIPTS=scripts)
+        INTRO=summary+'. 답을 확인하고 다시 풀어 보세요. 새로고침하면 기록이 초기화됩니다.',
+        NOTE_HREF='', TOC=toc, PARTS=parts,
+        FOOTER='연습용 구성입니다.', SCRIPTS=scripts)
     text = re.sub(r'\{\{([A-Z_]+)\}\}', lambda match:values[match[1]], template)
     return review_interaction.install(text, names(pack)['practice'])

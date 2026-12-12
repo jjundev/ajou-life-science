@@ -1,4 +1,4 @@
-"""Explicit, review-bound 75-question exam adapter with short-answer models."""
+"""Explicit, review-bound variable-length exam adapter with short-answer models."""
 import importlib.util
 import json
 import re

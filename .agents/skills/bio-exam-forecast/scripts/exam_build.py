@@ -7,10 +7,10 @@ import os
 import re
 import shutil
 from pathlib import Path
-from exam_contract import ExamError,Scope,digest,validate_pack
+from exam_contract import actual_counts,ExamError,Scope,digest,validate_pack
 from exam_sources import ROOT,sha,local,snapshot,assert_fresh,_module
 from exam_trends import validate_policy,coverage
-from exam_selection import TARGETS,selection_report
+from exam_selection import source_targets,selection_report
 
 ASSETS=Path(__file__).resolve().parents[1]/'assets'
 web_assets = _module('bio_web_assets', ROOT/'.agents/skills/bio-problem-explain/scripts/bio_web_assets.py')
@@ -38,7 +38,8 @@ def blueprint(pack):
 
 def write_pack(src,selection,scope_data,manifest,policy_notes,policy_summary):
  src=Path(src)
- if selection.shortages:raise ExamError('문항 부족: '+str(selection.shortages))
+ config=selection.config
+ if not selection.problems or (selection.shortages and not config.past_only):raise ExamError('문항 부족: '+str(selection.shortages))
  if not policy_notes.strip() or not policy_summary or not scope_data.get('topics'):raise ExamError('정책/범위 저작 필요')
  if (src/'pack.json').exists():raise ExamError('이미 작성된 버전')
  scope=Scope(tuple(scope_data['chapters']))
@@ -49,12 +50,12 @@ def write_pack(src,selection,scope_data,manifest,policy_notes,policy_summary):
   topics={t['id']:t['title'] for t in scope_data['topics']}
   p.setdefault('concept_summary', ' · '.join(dict.fromkeys(topics[t] for t in p['topic_ids'])))
   problems.append(p)
- pack=dict(schema_version=1,profile='exam',scope=list(scope.chapters),range=scope.label,version=int(src.name[1:]),counts=dict(mcq=55,short=20),targets=[dict(format=k[0],origin=k[1],mode=k[2],target=v) for k,v in TARGETS.items()],policy_summary=policy_summary,problems=problems,scope_data=scope_data,source_manifest='source-manifest.json')
+ pack=dict(schema_version=1,profile='exam',scope=list(scope.chapters),range=scope.label,version=int(src.name[1:]),config=vars(config),counts=actual_counts(problems),shortages=list(selection.shortages),targets=[dict(format=k[0],origin=k[1],mode=k[2],target=v) for k,v in source_targets(config).items()],policy_summary=policy_summary,problems=problems,scope_data=scope_data,source_manifest='source-manifest.json')
  errors=validate_pack(pack)
  if errors:raise ExamError('\n'.join(errors))
  report=selection_report(selection)
  if 'version' in policy_summary:
-  rules=validate_policy(src.parents[3],scope,manifest,policy_summary)
+  rules=validate_policy(src.parents[3],scope,manifest,policy_summary,config.total)
   extra,gaps=coverage(problems,rules,policy_summary)
   if gaps:raise ExamError('\n'.join(gaps))
   report+=extra
@@ -135,6 +136,21 @@ def card_html(repo,src,p,manifest,*,copy_assets=True):
  refs=html.escape(json.dumps(dict(origin=p['origin'],mode=p['mode'],refs=p['source_refs'],reason=p['selection_reason'],style_basis=p['style_basis']),ensure_ascii=False))
  return f'<article class="card" id="{id_}"><h3>{id_}. {title}</h3><div class="problem">{body}</div><div class="exam-input">{inputs}</div><p class="result" role="status"></p><div class="solution" hidden><ol class="steps">{steps}</ol><p class="answer">정답: {key}</p></div><div class="provenance" hidden>{refs}</div></article>'
 
+def exam_sections(pack, cards):
+    labels, toc, parts = [], [], []
+    start = 0
+    for fmt, label in [('mcq', '객관식'), ('short', '단답형')]:
+        count = pack['counts'][fmt]
+        if not count:
+            continue
+        end = start + count
+        numbers = str(end) if count == 1 else f'{start+1}–{end}'
+        labels.append(f'{label} {count}문항')
+        toc.append(f'<a href="#exam-{fmt}">{label} {numbers}</a>')
+        parts.append(f'<section id="exam-{fmt}"><h2>{label}</h2>' + ''.join(cards[start:end]) + '</section>')
+        start = end
+    return ' · '.join(labels), ''.join(toc), ''.join(parts)
+
 def render_exam(repo,src):
  src=Path(src);pack=load(src/'pack.json');manifest=load(src/'source-manifest.json');scope=Scope(tuple(pack['scope']))
  if src.name!=f'v{pack["version"]}' or src.parent.parent.name!=scope.label:raise ExamError('manifest 범위/버전 경로 불일치')
@@ -176,8 +192,9 @@ def render_exam(repo,src):
  meta=json.dumps(dict(documentId=f'시험예상문제_{scope.label}_v{pack["version"]}.html',range=scope.label,examVersion=pack['version'],questionSetHash=digest(pack['problems'])),ensure_ascii=False).replace('<','\\u003c')
  scripts='<script type="application/json" id="exam-meta">'+meta+'</script><script type="application/json" id="exam-casefold">'+fold+'</script><script type="application/json" id="exam-model">'+model+'</script><script>'+(ROOT/'.agents/skills/bio-review-pack/assets/review-prompt.js').read_text(encoding='utf-8')+'</script><script>'+(ASSETS/'exam-runtime.js').read_text(encoding='utf-8')+'</script>'
  title=f'시험 예상문제 {scope.label}'
- intro='객관식 55문항 · 단답형 20문항. 전체 제출 후 정답과 출처가 공개됩니다.'
- replacements=dict(PAGE_TITLE=html.escape(title),DESCRIPTION=intro,RANGE='exam-'+scope.label+'-'+src.name,TITLE=html.escape(title),INTRO=intro+'<noscript> JavaScript를 켜면 이동·제출·채점을 사용할 수 있습니다. 정답은 숨겨져 있습니다.</noscript>',TOC='<a href="#exam-mcq">객관식 1–55</a><a href="#exam-short">단답형 56–75</a>',PARTS='<section id="exam-mcq"><h2>객관식</h2>'+''.join(content[:55])+'</section><section id="exam-short"><h2>단답형</h2>'+''.join(content[55:])+'</section>',FOOTER='55+20은 연습용 구성입니다.',SCRIPTS=scripts)
+ summary,toc,parts=exam_sections(pack,content)
+ intro=summary+'. 전체 제출 후 정답과 출처가 공개됩니다.'
+ replacements=dict(PAGE_TITLE=html.escape(title),DESCRIPTION=intro,RANGE='exam-'+scope.label+'-'+src.name,TITLE=html.escape(title),INTRO=intro+'<noscript> JavaScript를 켜면 이동·제출·채점을 사용할 수 있습니다. 정답은 숨겨져 있습니다.</noscript>',TOC=toc,PARTS=parts,FOOTER='연습용 구성입니다.',SCRIPTS=scripts)
  text=re.sub(r'\{\{([A-Z_]+)\}\}',lambda m:replacements[m[1]],template)
  if re.search(r'\{\{[A-Z_]+\}\}',text):raise ExamError('미치환 template slot')
  return text

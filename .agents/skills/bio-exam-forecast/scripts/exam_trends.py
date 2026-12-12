@@ -3,7 +3,7 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 
-from exam_contract import ExamError
+from exam_contract import ExamConfig, ExamError
 from exam_sources import POLICY, local
 
 OBS = POLICY + 'webquiz-observations.md'
@@ -31,7 +31,7 @@ def filled(row, *fields):
     return all(isinstance(row.get(k), str) and row[k].strip() for k in fields)
 
 
-def validate_policy(repo, scope, manifest, policy):
+def validate_policy(repo, scope, manifest, policy, total=ExamConfig().total):
     if policy.get('version') != 2 or not filled(policy, 'reason'):
         raise ExamError('새 실행은 policy-summary version 2 및 목표 설정 이유 필요')
     sources = {s['path']: s for s in manifest['sources']}
@@ -71,7 +71,7 @@ def validate_policy(repo, scope, manifest, policy):
             raise ExamError('기준의 관찰·장·형식·적용 여부 오류: ' + r['id'])
         target = r['target']
         if target is not None and not (isinstance(target, list) and len(target) == 2
-                and all(type(n) is int for n in target) and 0 <= target[0] <= target[1] <= 75):
+                and all(type(n) is int for n in target) and 0 <= target[0] <= target[1] <= total):
             raise ExamError('목표는 null 또는 [최소, 최대]: ' + r['id'])
         rules[r['id']] = (r, o)
     used = {r['observation_id'] for r, o in rules.values()}

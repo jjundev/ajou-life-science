@@ -22,7 +22,7 @@
 
 ## 빌드와 검증
 
-기존 build 명령이 두 문제판을 함께 만든다. `.pack/vK/presentations.json`에 원본 지문 집합 식별값·원본 해시·두 파일명과 SHA-256을 기록한다. `scripts/exam_presentations.py`가 이름·연결·변환·검사를 공유한다. 시험형은 `assets/exam-runtime.js`, 두 연습형은 공통 `review-template.html`과 `review-interaction.js`를 사용한다. 시험 예상 연습형은 `scripts/exam_practice.py`에서 원본을 복습문제 구조로 렌더링한다. 새 시험 예상 객관식에는 모든 보기 ID에 대응하는 `option_explanations`가 필요하며 일반 풀이 단계를 임의 대응하지 않는다. 누락·빈 설명은 빌드를 중단한다. 문항 원본과 정답은 공유하고 표시 DOM만 다를 수 있다. 웹과제는 15문항, 시험 예상은 55+20을 유지한다.
+기존 build 명령이 두 문제판을 함께 만든다. `.pack/vK/presentations.json`에 원본 지문 집합 식별값·원본 해시·두 파일명과 SHA-256을 기록한다. `scripts/exam_presentations.py`가 이름·연결·변환·검사를 공유한다. 시험형은 `assets/exam-runtime.js`, 두 연습형은 공통 `review-template.html`과 `review-interaction.js`를 사용한다. 시험 예상 연습형은 `scripts/exam_practice.py`에서 원본을 복습문제 구조로 렌더링한다. 새 시험 예상 객관식에는 모든 보기 ID에 대응하는 `option_explanations`가 필요하며 일반 풀이 단계를 임의 대응하지 않는다. 누락·빈 설명은 빌드를 중단한다. 문항 원본과 정답은 공유하고 표시 DOM만 다를 수 있다. 웹과제는 15문항, 시험 예상은 pack의 실제 문항 수(기본 55+20)를 따른다.
 
 1. 내용·범위·독립 풀이는 원본 문제 한 벌을 검토한다. 두 판의 표시된 발문·그림·보기와 원본 일치는 별도로 확인한다.
 2. 두 판 각각 1280×900/375×812, light/dark에서 브라우저로 확인한다. 가로 넘침·콘솔 오류·문항 이동·입력 보존·초기화·풀이 표시 시점·연결을 확인한다. 연습형 객관식 비이동/즉시 채점과 단답형 확인, 시험형 일괄 채점/채점표를 모두 실제 조작한다.

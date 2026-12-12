@@ -4,8 +4,8 @@ import re
 from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote,urlsplit
-from exam_contract import ExamError,Scope,validate_pack,payload
-from exam_sources import assert_fresh,sha,local,web_candidates
+from exam_contract import ExamConfig,ExamError,Scope,validate_pack,payload
+from exam_sources import verified_originals,assert_fresh,sha,local,web_candidates
 from exam_build import load,blueprint,question_input_hash,initial_question_review,REVIEW_NAMES,BINDINGS,card_html,exam_shared_files
 from exam_trends import validate_policy,coverage
 from exam_selection import allocate_quotas
@@ -46,7 +46,9 @@ def check_set(html,*,require_reviews=False):
   if (src/'blueprint.md').read_text(encoding='utf-8')!=blueprint(pack):errors.append('blueprint 불일치')
   if not (src/'policy-notes.md').read_text(encoding='utf-8').strip():errors.append('정책 읽기 기록 누락')
   candidates=load(src/'candidates.json')
-  if len(candidates)!=75 or len({c['id'] for c in candidates})!=75:errors.append('후보 집합 불일치')
+  config=ExamConfig(**pack.get('config',{}))
+  total=len(pack['problems'])
+  if len(candidates)!=total or len({c['id'] for c in candidates})!=total:errors.append('후보 집합 불일치')
   bycandidate={c['id']:c for c in candidates}
   source_rows={s['path']:s for s in manifest['sources']}
   for p in pack['problems']:
@@ -57,21 +59,21 @@ def check_set(html,*,require_reviews=False):
     if not row or row['status']!='present' or row['sha256']!=ref['sha256']:errors.append('근거 manifest 불일치: '+ref['path'])
   policy=pack.get('policy_summary',{})
   if 'trend_version' in pack or 'version' in policy:
-   rules=validate_policy(repo,Scope(tuple(pack['scope'])),manifest,policy)
+   rules=validate_policy(repo,Scope(tuple(pack['scope'])),manifest,policy,config.total)
    report,gaps=coverage(pack['problems'],rules,policy)
    errors.extend(gaps)
    if not (src/'selection-report.md').read_text(encoding='utf-8').endswith(report):
     errors.append('장별 경향 보고서 불일치')
-  q=allocate_quotas(Scope(tuple(pack['scope'])))
+  q=allocate_quotas(Scope(tuple(pack['scope'])),config)
   actual=Counter((p['primary_chapter'],p['format']) for p in pack['problems'])
   for ch,quota in q.items():
    for fmt in ('mcq','short'):
-    if actual[ch,fmt]!=quota[fmt]:errors.append('장/형식 배정 불일치')
+    if not config.past_only and actual[ch,fmt]!=quota[fmt]:errors.append('장/형식 배정 불일치')
   text=html.read_text(encoding='utf-8');root=parse(text)
   from exam_presentations import check_pair
   errors.extend(check_pair(src))
   cards=list(root.find_all(lambda n:n.tag=='article' and 'card' in n.classes))
-  if [c.attrs.get('id') for c in cards]!=[f'p{i}' for i in range(1,76)]:errors.append('HTML 75 카드 누락/중복')
+  if [c.attrs.get('id') for c in cards]!=[f'p{i}' for i in range(1,total+1)]:errors.append('HTML 카드 누락/중복')
   ids=[n.attrs['id'] for n in root.find_all(lambda n:'id' in n.attrs)]
   if len(ids)!=len(set(ids)):errors.append('HTML/SVG ID 중복')
   modelnodes=list(root.find_all(lambda n:n.attrs.get('id')=='exam-model'))
@@ -87,7 +89,10 @@ def check_set(html,*,require_reviews=False):
     if len(nodes)!=1 or 'hidden' not in nodes[0].attrs:errors.append('제출 전 답 노출')
   errors.extend(_refs(root,html.parent,repo))
   # Recheck original bank payload; reviewers must audit past PDF provenance.
-  if any(p['origin']=='web' and p['mode']=='original' for p in pack['problems']):
+  if config.past_only:
+   originals=list(verified_originals(repo,Scope(tuple(pack['scope'])),manifest,pack['problems']))
+   if len(originals)!=total:errors.append('기출 전용 원본 근거 불일치')
+  elif any(p['origin']=='web' and p['mode']=='original' for p in pack['problems']):
    bankcs,_=web_candidates(repo,Scope(tuple(pack['scope'])));bankby={c['id']:c for c in bankcs}
    for p in pack['problems']:
     if p['origin']=='web' and p['mode']=='original' and payload(p)!=payload(bankby.get(p['candidate_id'],{})):errors.append('은행 원문 불일치: '+p['id'])
@@ -99,7 +104,7 @@ def check_set(html,*,require_reviews=False):
    if set(review.get('reviews',{}))!=set(REVIEW_NAMES):errors.append('네 검토 필요')
    for name in REVIEW_NAMES:
     r=review.get('reviews',{}).get(name,{})
-    if r.get('status')!='pass' or not r.get('reviewer') or not r.get('evidence') or set(r.get('items',{}))!={f'p{i}' for i in range(1,76)} or not all(isinstance(x,str) and x.strip() for x in r.get('items',{}).values()):errors.append('미완료 문항 검토: '+name)
+    if r.get('status')!='pass' or not r.get('reviewer') or not r.get('evidence') or set(r.get('items',{}))!={f'p{i}' for i in range(1,total+1)} or not all(isinstance(x,str) and x.strip() for x in r.get('items',{}).values()):errors.append('미완료 문항 검토: '+name)
    if (src/'presentations.json').exists():
     modes=review.get('reviews',{}).get('browser',{}).get('presentations',{})
     for mode in ('practice','exam'):

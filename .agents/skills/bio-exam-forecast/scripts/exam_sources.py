@@ -130,3 +130,35 @@ def past_candidates(repo,scope):
             row=draft(c['source'],int(m[1]),'past',body[1],opts,dict(kind='choice',option_id='ABCDE'[c['answer_index']]),[dict(path=p.relative_to(repo).as_posix(),sha256=sha(p),locator=c['id'],role='past_review_card')],[])
             row['hold_reason']='기출 원자료·정답·그림 대조 필요';out.append(row)
     return out
+
+def past_short_draft(repo, chapter, pdf, locator, id_, problem_html, answer):
+    """Record a manually transcribed short-answer original, pending source review."""
+    row = snapshot(repo, pdf, 'past_pdf')
+    if row['status'] != 'present' or not locator.strip():
+        raise ExamError('기출 PDF와 원문 위치가 필요합니다')
+    ref = dict(path=row['path'], sha256=row['sha256'], locator=locator, role='past_pdf')
+    candidate = draft(id_, chapter, 'past', problem_html, [], answer, [ref], [])
+    candidate.update(format='short', hold_reason='기출 원자료·정답·그림 대조 필요')
+    return candidate
+
+
+def verified_originals(repo, scope, manifest, candidates):
+    """Check source bindings before matching so unusable drafts cannot take slots."""
+    bank, _ = web_candidates(repo, scope)
+    originals = {c['id']: c for c in bank}
+    pdfs = {(r['path'], r['sha256']) for r in manifest['sources']
+            if r['role'] == 'past_pdf' and r['status'] == 'present'}
+    for c in candidates:
+        if c.get('mode') != 'original':
+            continue
+        if c.get('origin') == 'web':
+            original = originals.get(c.get('candidate_id', c['id']))
+            if (original and c['primary_chapter'] == original['primary_chapter']
+                    and payload(c) == payload(original)
+                    and original['source_refs'][0] in c['source_refs']):
+                yield c
+        elif c.get('origin') == 'past':
+            if any(r.get('role') == 'past_pdf' and (r['path'], r['sha256']) in pdfs
+                   and unicodedata.normalize('NFC',r['path']).startswith(f"23, 24 소스/{c['primary_chapter']}강")
+                   for r in c.get('source_refs', [])):
+                yield c

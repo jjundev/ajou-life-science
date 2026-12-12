@@ -6,7 +6,7 @@
 python3 EXPLAIN/scripts/mpe_cli.py extract --repo REPO --target ABS_시험예상문제_HTML --run NEW_EXPLAIN_RUN
 ```
 
-exam adapter는 p1~p75와 20개 short_answer 모델을 전달한다. all/최신은 기존 복습노트만 선택한다. range/version/manifest/카드/정답/검토가 불일치하면 거부한다. pack/blueprint/scope/policy/candidates/manifest/question-review와 present 근거를 context_hashes에 묶고 missing→present도 재확인한다.
+exam adapter는 실제 p1~pN과 해당하는 모든 short_answer 모델을 전달한다. all/최신은 기존 복습노트만 선택한다. range/version/manifest/카드/정답/검토가 불일치하면 거부한다. pack/blueprint/scope/policy/candidates/manifest/question-review와 present 근거를 context_hashes에 묶고 missing→present도 재확인한다.
 
 새 세트는 연습형·시험형 문제판이 모두 검증되어야 추출한다. 입력은 기존 대표 **시험형** 파일 한 개이며 해설도 한 번만 저작한다. presentations.json과 두 문제판을 context_hashes에 포함하고 해설 문항에서 두 형태로 돌아가는 링크를 제공한다. 어느 문제판이든 변경되면 재빌드·문제 재검토 후 새 해설 RUN에서 재추출한다.
 

@@ -11,6 +11,42 @@ class ExamError(ValueError):
     pass
 
 @dataclass(frozen=True)
+class ExamConfig:
+    mcq: int = 55
+    short: int = 20
+    past_only: bool = False
+
+    def __post_init__(self):
+        if any(type(n) is not int or n < 0 for n in (self.mcq, self.short)) or not self.total:
+            raise ExamError('각 문항 수는 0 이상 정수, 합계는 1 이상이어야 합니다')
+        if type(self.past_only) is not bool:
+            raise ExamError('past_only는 boolean이어야 합니다')
+
+    @property
+    def total(self):
+        return self.mcq + self.short
+
+    def allows(self, c):
+        if not self.past_only:
+            return True
+        if c.get('mode') != 'original' or c.get('transformation') or c.get('hold_reason'):
+            return False
+        refs = c['source_refs']
+        if c['origin'] == 'web':
+            return any(r['role'] == 'bank' and r['path'].endswith('/questions.json')
+                       and r['locator'] == c.get('candidate_id', c['id']) for r in refs)
+        if c['origin'] == 'past':
+            return any(r['role'] == 'past_pdf' and re.fullmatch(
+                rf"23, 24 소스/{c['primary_chapter']}강[^/]*[.]pdf",
+                unicodedata.normalize('NFC', r['path'])) for r in refs)
+        return False
+
+
+def actual_counts(problems):
+    return {fmt: sum(p['format'] == fmt for p in problems) for fmt in ('mcq', 'short')}
+
+
+@dataclass(frozen=True)
 class Scope:
     chapters: tuple[int, ...]
     @property
@@ -23,6 +59,7 @@ class Selection:
     quotas: dict[int, dict[str, int]]
     shortages: tuple[dict, ...]
     deviations: tuple[dict, ...]
+    config: ExamConfig = ExamConfig()
 
 def parse_scope(text):
     text=unicodedata.normalize('NFC',text)
@@ -126,8 +163,24 @@ def validate_pack(pack):
         if pack.get('schema_version')!=1 or pack.get('profile')!='exam' or pack.get('range')!=scope.label: errors.append('pack identity')
         if not scope.chapters or scope.chapters!=tuple(range(scope.chapters[0],scope.chapters[-1]+1)) or scope.chapters[0]<1: errors.append('pack scope')
         if type(pack.get('version')) is not int or pack['version']<1: errors.append('version')
-        if len(problems)!=75 or [p['id'] for p in problems]!=[f'p{i}' for i in range(1,76)]: errors.append('75 ordered unique ids required')
-        if [p['format'] for p in problems]!=['mcq']*55+['short']*20: errors.append('55+20 formats required')
+        config = ExamConfig(**pack.get('config', {}))
+        counts = actual_counts(problems)
+        if not problems or pack.get('counts') != counts:
+            errors.append('actual counts mismatch')
+        for fmt, n in counts.items():
+            if n > getattr(config, fmt) or (not config.past_only and n != getattr(config, fmt)):
+                errors.append('requested counts mismatch')
+        if config.past_only:
+            missing = {fmt: getattr(config, fmt)-n for fmt, n in counts.items() if n < getattr(config, fmt)}
+            reported = {row['format']: row['missing'] for row in pack['shortages']}
+            if reported != missing or len(pack['shortages']) != len(missing):
+                errors.append('기출 부족량 불일치')
+        if [p['id'] for p in problems] != [f'p{i}' for i in range(1,len(problems)+1)]:
+            errors.append('ordered unique ids required')
+        if [p['format'] for p in problems] != ['mcq']*counts['mcq']+['short']*counts['short']:
+            errors.append('format order mismatch')
+        if any(not config.allows(p) for p in problems):
+            errors.append('기출 전용 원문/근거 불일치')
         if len({p['family_id'] for p in problems})!=len(problems): errors.append('duplicate family')
         if len({fingerprint(p) for p in problems})!=len(problems): errors.append('duplicate payload')
         generated=[stem_fingerprint(p) for p in problems if p['mode']=='generated']
