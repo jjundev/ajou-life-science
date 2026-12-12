@@ -10,7 +10,12 @@ def prepared(repo,tmp_path):
 def authored(repo,run):
  dump(run/'scope.json',json.loads((repo/'scope.json').read_text()));dump(run/'candidates.json',make_candidates(repo))
  (run/'policy-notes.md').write_text('TEST ONLY actual sections and applications')
- dump(run/'policy-summary.json',dict(type_targets=[],difficulty_targets=[],reason='TEST ONLY no targets'))
+ policy=json.loads((run/'policy-summary.json').read_text())
+ policy['reason']='TEST ONLY no targets'
+ for o in policy['observations']:
+  ch=o['chapter'];o['finding']='TEST ONLY'
+  policy['criteria'].append(dict(id=f'r{ch}',chapter=ch,observation_id=o['id'],criterion='대상 구별',format='any',apply=True,target=None,reason='TEST ONLY'))
+ dump(run/'policy-summary.json',policy)
 
 def test_prepare_select_build_check_roundtrip(repo,tmp_path):
  run=prepared(repo,tmp_path)

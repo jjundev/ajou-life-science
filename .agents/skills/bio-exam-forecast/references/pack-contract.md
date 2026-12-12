@@ -30,3 +30,17 @@ source-manifest는 sources[{path,role,status:present|missing,sha256:null 또는 
 단답형 정규화는 NFC+양끝 공백 제거뿐이다. case_sensitive=false일 때만 casefold. 내부 공백/단위/분수/소수는 동치화하지 않는다. 허용하려면 accepted에 직접 적는다. 빈 답은 미응답이며 낯선 답은 자기채점 대기다.
 
 새로 생성하는 두 문제판의 객관식은 `option_explanations`(보기 ID → 검토된 설명 HTML)를 모든 보기에 제공한다. 일반 `solution_steps`와 구분하며 연습형 생성기가 누락·빈 설명을 거부한다. 기존 발행 단일 HTML의 정답·문항 계약은 유지한다.
+
+## 장별 경향 기록 (policy_summary.version 2)
+
+새 prepare가 만든 policy-summary.json의 reason에 전체 목표 설정 이유를 쓴다. 기존 type_targets와 difficulty_targets는 설계 참고용이며 선정과 차이 검사는 criteria로 수행한다.
+
+- observations의 기본 web-N 행은 그대로 두고 finding에 실제 확인한 특징과 표본 범위를 쓴다. status가 missing이면 누락과 대체 근거를 설명하고, 해당 장의 검증된 문제은행 또는 강의 자료를 별도 행으로 추가한다. missing 자체를 문항 근거로 쓰지 않는다.
+- 추가 행은 고유 id, chapter, kind(web/past/teaching), status(present), manifest의 path와 sha256, locator(절·쪽·문항), finding을 갖는다. past는 해당 장의 23, 24 소스 원본 PDF를 사용한다. 관찰마다 적용 또는 비적용 기준을 하나 이상 둔다. 장마다 실제 적용 기준이 필요하다.
+- criteria 예시는 아래와 같다. target은 최종 문항 수 [최소, 최대] 또는 null이다. reason에 정성 판단이나 비적용 이유를 적는다. apply=true인 기준이 0문항이거나 목표 범위를 벗어나면 deviation_reason에 구체적인 이유가 필요하다.
+
+```json
+{"id":"ch15-role","observation_id":"web-15","chapter":15,"format":"mcq","criterion":"기관별 역할 구별","apply":true,"target":null,"reason":"역할을 바꾼 오답을 설계하되 웹과제 표본만으로 시험 빈도를 추정하기 어렵다."}
+```
+
+style_basis의 각 항목은 criterion_id에 기준 id를 쓰고 criterion은 그 기준과, path·sha256·locator는 연결된 관찰과 일치시킨다. format은 mcq/short/any 중 하나이며 primary_chapter와 형식에 맞는 적용 기준만 허용한다. application은 문항별로 직접 쓴다. 기존 버전 없는 정책의 발행본은 기존 계약으로 검증한다.

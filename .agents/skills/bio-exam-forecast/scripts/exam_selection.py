@@ -1,5 +1,6 @@
 """Deterministic family matching; source mix is an auditable soft target."""
 from collections import Counter,defaultdict
+from exam_trends import links
 from exam_contract import Selection,validate_candidate,fingerprint,stem_fingerprint
 TARGETS={('mcq','web','original'):20,('mcq','web','variant'):10,('mcq','past','original'):10,('mcq','new','generated'):15,('short','web','variant'):8,('short','past','any'):4,('short','new','generated'):8}
 
@@ -13,11 +14,14 @@ def allocate_quotas(scope):
  for ch in order[:55-sum(mcq.values())]:mcq[ch]+=1
  return {ch:dict(total=totals[ch],mcq=mcq[ch],short=totals[ch]-mcq[ch]) for ch in scope.chapters}
 
-def select_candidates(candidates,scope,topics,*,previous=()):
+def select_candidates(candidates,scope,topics,*,previous=(),rules=None):
  quotas=allocate_quotas(scope)
  previous_families={p['family_id'] for p in previous}
  previous_generated={stem_fingerprint(p) for p in previous if p['mode']=='generated'}
  valid=[c for c in candidates if not validate_candidate(c,scope,topics) and not (c['mode']=='generated' and stem_fingerprint(c) in previous_generated)]
+ criteria={c['id']:links(c,rules) for c in valid} if rules else {}
+ def uncovered(c,covered):
+  return -len(criteria[c['id']]-covered) if rules else 0
  # Union semantic family and exact duplicate identities, including cross-origin copies.
  parent={c['family_id']:c['family_id'] for c in valid}
  def find(x):
@@ -41,7 +45,11 @@ def select_candidates(candidates,scope,topics,*,previous=()):
  assignment={};owners={};counts=Counter()
  def assign(slot,visited):
   pool=pools[slot[:2]]
-  pool=sorted(pool,key=lambda c:(tuple(-int(x) for x in c['priority']),counts[bucket(c)]>=TARGETS.get(bucket(c),0),c['family_id'] in previous_families,c['id']))
+  covered=set()
+  if rules:
+   for other,p in assignment.items():
+    if other!=slot:covered.update(criteria[p['id']])
+  pool=sorted(pool,key=lambda c:(tuple(-int(x) for x in c['priority']),counts[bucket(c)]>=TARGETS.get(bucket(c),0),c['family_id'] in previous_families,uncovered(c,covered),c['id']))
   for c in pool:
    family=find(c['family_id'])
    if family in visited:continue

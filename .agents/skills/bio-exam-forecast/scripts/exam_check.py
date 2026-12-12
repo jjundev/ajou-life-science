@@ -7,6 +7,7 @@ from urllib.parse import unquote,urlsplit
 from exam_contract import ExamError,Scope,validate_pack,payload
 from exam_sources import assert_fresh,sha,local,web_candidates
 from exam_build import load,blueprint,question_input_hash,initial_question_review,REVIEW_NAMES,BINDINGS,card_html,exam_shared_files
+from exam_trends import validate_policy,coverage
 from exam_selection import allocate_quotas
 from exam_dom import parse,inner,outer
 
@@ -54,6 +55,13 @@ def check_set(html,*,require_reviews=False):
    for ref in [*p['source_refs'],*p['style_basis']]:
     row=source_rows.get(ref['path'])
     if not row or row['status']!='present' or row['sha256']!=ref['sha256']:errors.append('근거 manifest 불일치: '+ref['path'])
+  policy=pack.get('policy_summary',{})
+  if 'trend_version' in pack or 'version' in policy:
+   rules=validate_policy(repo,Scope(tuple(pack['scope'])),manifest,policy)
+   report,gaps=coverage(pack['problems'],rules,policy)
+   errors.extend(gaps)
+   if not (src/'selection-report.md').read_text(encoding='utf-8').endswith(report):
+    errors.append('장별 경향 보고서 불일치')
   q=allocate_quotas(Scope(tuple(pack['scope'])))
   actual=Counter((p['primary_chapter'],p['format']) for p in pack['problems'])
   for ch,quota in q.items():

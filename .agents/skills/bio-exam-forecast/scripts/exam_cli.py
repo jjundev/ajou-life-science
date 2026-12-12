@@ -8,6 +8,7 @@ from exam_sources import inventory,assert_fresh,web_candidates,past_candidates,l
 from exam_selection import select_candidates,selection_report
 from exam_build import dump,load,init_version,write_pack,build_exam
 from exam_check import check_set,completion_status
+from exam_trends import policy_template,validate_policy,coverage
 from exam_blind import write_blind
 
 def _budget(run,workflow):
@@ -51,7 +52,7 @@ def main(argv=None):
             if run.is_symlink() or (run.exists() and (not run.is_dir() or any(run.iterdir()))):raise ExamError('RUN은 새 빈 폴더여야 합니다')
             manifest=inventory(repo,scope);web,excluded=web_candidates(repo,scope)
             run.mkdir(parents=True,exist_ok=True);dump(run/'source-manifest.json',manifest);dump(run/'candidates.json',web+past_candidates(repo,scope));dump(run/'exclusions.json',excluded)
-            dump(run/'scope.json',dict(chapters=list(scope.chapters),topics=[]));dump(run/'policy-summary.json',dict(type_targets=[],difficulty_targets=[],reason=''))
+            dump(run/'scope.json',dict(chapters=list(scope.chapters),topics=[]));dump(run/'policy-summary.json',policy_template(repo,scope,manifest))
             (run/'policy-notes.md').write_text('',encoding='utf-8')
             dump(run/'repair-history.json',[]);dump(run/'run.json',dict(repo=str(repo),scope=scope.label,repairs_used=0,src=None,question_html=None,state='prepared'))
             print(run);return 0
@@ -67,12 +68,15 @@ def main(argv=None):
                 if w.get('src'):owned.add(Path(w['src']).resolve())
                 for f in sorted(folder.glob('v*/pack.json')):
                     if f.parent.resolve() not in owned:previous.extend(load(f)['problems'])
-            result=select_candidates(load(run/'candidates.json'),scope,{t['id']:t for t in scope_data['topics']},previous=tuple(previous))
-            (run/'selection-report.md').write_text(selection_report(result),encoding='utf-8')
+            rules=validate_policy(repo,scope,load(run/'source-manifest.json'),policy)
+            result=select_candidates(load(run/'candidates.json'),scope,{t['id']:t for t in scope_data['topics']},previous=tuple(previous),rules=rules)
+            report,gaps=coverage(result.problems,rules,policy)
+            (run/'selection-report.md').write_text(selection_report(result)+report,encoding='utf-8')
             dump(run/'selection.json',dict(problems=result.problems,quotas=result.quotas,shortages=result.shortages,deviations=result.deviations))
             w['question_html']=None
             w['needs_new_version']=True
             if result.shortages:w['state']='shortage';dump(run/'run.json',w);raise ExamError(str(result.shortages))
+            if gaps:w['state']='policy_gap';dump(run/'run.json',w);raise ExamError('\n'.join(gaps))
             w['state']='selected';w['selection_input_hash']=_author_hash(run);dump(run/'run.json',w);return 0
         if args.command=='build':
             if w['state'] not in ('selected','built'):raise ExamError('먼저 적격 후보를 select 하세요')

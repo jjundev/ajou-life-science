@@ -1,13 +1,20 @@
 """Synthetic pipeline/UI acceptance; never claims academic question validity."""
 import importlib.util,json,sys,subprocess
 from pathlib import Path
-from exam_fixtures import make_pack,approve_questions,ROOT
+from exam_fixtures import approve_questions,ROOT
+from exam_cli import main
+from test_cli import prepared,authored
 from exam_check import check_set,completion_status
 from exam_blind import write_blind
 from playwright.sync_api import sync_playwright
 
 def test_visual_exam_to_published_explanation(repo,tmp_path):
- question=make_pack(repo);approve_questions(question);assert not check_set(question,require_reviews=True)
+ exam_run=prepared(repo,tmp_path)
+ authored(repo,exam_run)
+ for command in ('select','build'):
+  assert main([command,'--run',str(exam_run)])==0
+ question=Path(json.loads((exam_run/'run.json').read_text())['question_html'])
+ approve_questions(question);assert not check_set(question,require_reviews=True)
  blind=write_blind(question,tmp_path/'blind/index.html')
  assert '<svg' in blind.read_text() and '<table' in blind.read_text() and '<img' in blind.read_text()
  scripts=ROOT/'.agents/skills/bio-problem-explain/scripts';cli=scripts/'mpe_cli.py';run=tmp_path/'explain'

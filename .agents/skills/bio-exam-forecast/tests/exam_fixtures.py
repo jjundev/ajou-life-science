@@ -13,8 +13,9 @@ def make_repo(root):
   shutil.copytree(ROOT / web_assets.SHARED_DIR, shared)
  import base64
  (root/'pixel.png').write_bytes(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jJ1sAAAAASUVORK5CYII='))
- for name in ['webquiz-style.md','note-feedback.md']:
+ for name in ['webquiz-style.md','note-feedback.md','webquiz-observations.md']:
   p=root/POLICY/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('# TEST ONLY\n새 유형과 판단 기준')
+ (root/POLICY/'webquiz-observations.md').write_text(''.join(f'### {ch}장 원본 관찰\n' for ch in range(4,7)))
  topics=[]
  for ch in range(1,7):
   p=root/f'강의노트/{ch}장.md';p.parent.mkdir(exist_ok=True);p.write_text(f'TEST ONLY {ch}장 학습 근거')
@@ -36,6 +37,11 @@ def make_candidates(repo,chapters=(1,2,3,4,5,6)):
     answer=dict(kind='choice',option_id='B') if fmt=='mcq' else dict(kind='short',canonical='Aa',accepted=['Aa','합성 답'],case_sensitive=True)
     origin=['web','past','new'][i%3] if ch<6 else ['past','new'][i%2]
     out.append(dict(id=id_,family_id=id_,format=fmt,origin=origin,mode='generated' if origin=='new' else 'variant',primary_chapter=ch,required_chapters=[ch],topic_ids=[f't{ch}'],level=1,priority=[False]*5,types=['새로운 유형'],selection_reason='TEST ONLY 적용',problem_html=markup,options=options,answer=answer,rejected_answers=[dict(text='aa',reason='대소문자 차이')],solution_steps=['조건을 확인해요.','대상을 구별해요.'],source_refs=[copy.deepcopy(ref)],style_basis=[copy.deepcopy(ref)],transformation='합성 변형',minimum_steps=2,original_payload_sha256=None,review={x:dict(status='pass',evidence='TEST ONLY') for x in ['scope','key','source','style','family']}))
+    basis=out[-1]['style_basis'][0]
+    basis.update(criterion_id=f'r{ch}',locator='1~3장 공통 집계 §1·2' if ch<=3 else f'{ch}장 원본 관찰')
+    if ch>3:
+     path=POLICY+'webquiz-observations.md'
+     basis.update(path=path,sha256=hashlib.sha256((repo/path).read_bytes()).hexdigest())
     if fmt=='mcq': out[-1]['option_explanations']={o['id']:f'합성 보기 {o["id"]}의 판별 근거: '+('조건과 일치한다.' if o['id']=='B' else '조건과 일치하지 않는다.') for o in options}
  return out
 

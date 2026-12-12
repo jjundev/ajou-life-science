@@ -23,7 +23,7 @@ def exam_problem_title(problem):
 def exam_api():
     scripts=Path(__file__).resolve().parents[2]/'bio-exam-forecast/scripts'
     # Load exam adapters explicitly; the practice renderer also uses the shared review generator.
-    for name in ('exam_contract','exam_sources','exam_selection','exam_dom','exam_practice','exam_presentations','exam_build','exam_check'):
+    for name in ('exam_contract','exam_sources','exam_trends','exam_selection','exam_dom','exam_practice','exam_presentations','exam_build','exam_check'):
         if name not in sys.modules:
             spec=importlib.util.spec_from_file_location(name,scripts/(name+'.py'))
             mod=importlib.util.module_from_spec(spec);sys.modules[name]=mod;spec.loader.exec_module(mod)

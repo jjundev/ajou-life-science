@@ -53,7 +53,7 @@ def inventory(repo,scope):
         row=snapshot(repo,relative,role)
         if required and row['status']!='present':raise ExamError('필수 공통 자료 누락: '+relative)
         rows[row['path']]=row
-    for name in ('webquiz-style.md','note-feedback.md'):add(POLICY+name,'policy',True)
+    for name in ('webquiz-style.md','note-feedback.md','webquiz-observations.md'):add(POLICY+name,'policy',True)
     for ch in scope.chapters:
         for name in ('note-feedback.md','questions.json','intake.md'):add(f'웹과제/{ch}장/{name}','chapter_'+name)
         path=local(repo,f'웹과제/{ch}장/questions.json')
@@ -62,6 +62,12 @@ def inventory(repo,scope):
                 bank=bank_model().load_bank(path,complete=True,repo_root=repo)
                 for rel,role in _bank_paths(repo,path,bank):add(rel,role,True)
             except ValueError as exc:warnings.append(str(exc))
+    past=local(repo,'23, 24 소스')
+    if past.is_dir():
+        for pdf in sorted(past.glob('*.pdf')):
+            match=re.match(r'(\d+)강',unicodedata.normalize('NFC',pdf.name))
+            if match and int(match[1]) in scope.chapters:
+                add(pdf.relative_to(repo).as_posix(),'past_pdf')
     # Discover teaching material; explicit used refs are added by write_pack.
     for folder in ('강의노트','STT','교과서','기출','복습노트','장마감'):
         base=local(repo,folder)

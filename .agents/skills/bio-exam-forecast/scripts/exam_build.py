@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 from exam_contract import ExamError,Scope,digest,validate_pack
 from exam_sources import ROOT,sha,local,snapshot,assert_fresh,_module
+from exam_trends import validate_policy,coverage
 from exam_selection import TARGETS,selection_report
 
 ASSETS=Path(__file__).resolve().parents[1]/'assets'
@@ -51,8 +52,15 @@ def write_pack(src,selection,scope_data,manifest,policy_notes,policy_summary):
  pack=dict(schema_version=1,profile='exam',scope=list(scope.chapters),range=scope.label,version=int(src.name[1:]),counts=dict(mcq=55,short=20),targets=[dict(format=k[0],origin=k[1],mode=k[2],target=v) for k,v in TARGETS.items()],policy_summary=policy_summary,problems=problems,scope_data=scope_data,source_manifest='source-manifest.json')
  errors=validate_pack(pack)
  if errors:raise ExamError('\n'.join(errors))
+ report=selection_report(selection)
+ if 'version' in policy_summary:
+  rules=validate_policy(src.parents[3],scope,manifest,policy_summary)
+  extra,gaps=coverage(problems,rules,policy_summary)
+  if gaps:raise ExamError('\n'.join(gaps))
+  report+=extra
+  pack['trend_version']=2
  dump(src/'pack.json',pack);dump(src/'scope.json',scope_data);dump(src/'candidates.json',[dict({k:v for k,v in p.items() if k not in ('id','candidate_id')},id=p['candidate_id']) for p in problems]);dump(src/'source-manifest.json',manifest)
- (src/'policy-notes.md').write_text(policy_notes,encoding='utf-8');(src/'blueprint.md').write_text(blueprint(pack),encoding='utf-8');(src/'selection-report.md').write_text(selection_report(selection),encoding='utf-8')
+ (src/'policy-notes.md').write_text(policy_notes,encoding='utf-8');(src/'blueprint.md').write_text(blueprint(pack),encoding='utf-8');(src/'selection-report.md').write_text(report,encoding='utf-8')
  return pack
 
 def exam_shared_files(repo, question):
