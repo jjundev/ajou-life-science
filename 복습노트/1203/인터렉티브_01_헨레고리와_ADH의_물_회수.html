@@ -236,7 +236,7 @@ body{margin:0}
 <h3 class="sec-title">{{loop.place}}</h3>
 <div class="tiles">
 <div class="tile"><b>{{loop.value}}</b><span>{{loop.measure}}</span></div>
-<div class="tile"><b>{{loop.loss}}</b><span>관 밖으로 주요 이동</span></div>
+<div class="tile"><b>{{loop.loss}}</b><span>주요 물질 이동</span></div>
 </div>
 <p class="sub">{{loop.note}}</p>
 <p class="sub">(교과서 보충) 농도는 교재 345쪽 그림 15.14의 지점별 예시예요.</p>
@@ -244,9 +244,10 @@ body{margin:0}
 <div class="sec">
 <h3 class="sec-title">범례</h3>
 <div class="legend">
+<div><span class="sw ball" style="background: {{legend.blood}}"></span>사구체(여과)</div>
 <div><span class="sw ball" style="background: {{legend.flow}}"></span>여과액 흐름</div>
-<div><span class="sw" style="background: {{legend.water}}"></span>물 유출</div>
-<div><span class="sw" style="background: {{legend.salt}}"></span>염류 유출</div>
+<div><span class="sw" style="background: {{legend.water}}"></span>물 재흡수</div>
+<div><span class="sw" style="background: {{legend.salt}}"></span>염류 재흡수</div>
 <div><span class="sw" style="background: {{legend.medulla}}"></span>속질 농도</div>
 </div>
 <p class="sub">배경색이 진해질수록 관 밖 속질도 더 진해요.</p>
@@ -403,16 +404,20 @@ class Component extends DCLogic {
     const example = '이 지점의 예시 농도 (mOsm/L)';
     const change = '여과액 농도 변화';
     const loop = [
-      { place: '하행지 입구', value: 300, measure: example, loss: '물', note: '여과액이 속질 쪽으로 내려가기 시작해요.' },
-      { place: '하행지 중간', value: 700, measure: example, loss: '물', note: '같은 깊이에서 관 밖이 더 진하면 물이 나가요.' },
+      { place: '사구체와 보먼주머니', value: 300, measure: example, loss: '여과(물·작은 용질)', note: '사구체 혈압으로 물과 작은 용질이 보먼주머니로 걸러져요. 혈구와 큰 단백질은 혈관에 남아요.' },
+      { place: '근위세뇨관', value: 300, measure: example, loss: '물 + 용질', note: '포도당·아미노산 거의 모두와 많은 물·이온을 함께 재흡수해 농도가 크게 변하지 않아요.' },
+      { place: '하행지 입구', value: 300, measure: example, loss: '물', note: '근위세뇨관을 지난 여과액이 헨레고리 하행지로 내려가기 시작해요.' },
+      { place: '하행지 중간', value: 700, measure: example, loss: '물', note: '같은 깊이에서 관 밖 속질이 더 진하면 물만 재흡수되어 여과액이 진해져요.' },
       { place: '고리 바닥', value: 1200, measure: example, loss: '하행지에서 물', note: '여과액은 여기서 가장 진해요. 물 이동은 같은 깊이의 농도 차에 달려요.' },
-      { place: '상행지 끝', value: 150, measure: example, loss: '염류', note: '상행지에서 나트륨·염화 이온이 빠져 여과액이 묽어져요.' }
+      { place: '상행지 끝', value: 150, measure: example, loss: '염류', note: '상행지에서 나트륨·염화 이온이 재흡수되어 여과액이 묽어져요.' }
     ];
+    const proximal = { place: '근위세뇨관 이동', value: '유지돼요', measure: change, loss: '물 + 용질',
+      note: '물과 용질이 함께 재흡수되어 여과액 농도가 거의 일정해요.' };
     const descending = { place: '하행지에서 이동', value: '높아져요', measure: change, loss: '물',
-      note: '여과액이 아래로 흘러가며 물을 내보내요.' };
+      note: '여과액이 아래로 흘러가며 물만 재흡수되어 농도가 높아져요.' };
     const ascending = { place: '상행지에서 이동', value: '낮아져요', measure: change, loss: '염류',
-      note: '여과액이 위로 흘러가며 염류를 내보내요.' };
-    const landmarks = [[0, 1.1], [2.7, 3.5], [5.35, 5.9], [8.7, 9]];
+      note: '여과액이 위로 흘러가며 염류가 재흡수되어 농도가 낮아져요.' };
+    const landmarks = [[0, 1.1], [2.4, 3.4], [4.2, 5.1], [6.7, 7.5], [9.35, 9.9], [12.6, 13]];
     const adh = [
       { phase: '후엽 방출', low: '적게 방출', high: '많이 방출', note: '체액이 진해지면 시상하부가 감지하고 뇌하수체 후엽이 ADH를 더 많이 혈액에 내보내요.' },
       { phase: '물 통로 비교', low: '통로 적음', high: '통로 많음', note: 'ADH가 높으면 집합관의 관 안쪽 막에 물 통로인 아쿠아포린이 늘어요.' },
@@ -420,18 +425,20 @@ class Component extends DCLogic {
     ];
     const loopAt = (f) => {
       const index = landmarks.findIndex(([arrival, departure]) => arrival <= f && f <= departure);
-      return index >= 0 ? loop[index] : f < landmarks[2][0] ? descending : ascending;
+      if (index >= 0) return loop[index];
+      if (f < landmarks[2][0]) return proximal;
+      return f < landmarks[4][0] ? descending : ascending;
     };
     const adhAt = (f) => adh[f < 1.5 ? 0 : f < 3.6 ? 1 : 2];
-    const flow = '#6646ae', water = '#087bb2', salt = '#a95917', hormone = '#a73277', channel = '#127564';
+    const blood = '#bc4b5c', flow = '#6646ae', water = '#087bb2', salt = '#a95917', hormone = '#a73277', channel = '#127564';
     return {
       loopAt,
       adhAt,
       landmarks,
       MODES: [
-        { key: 'loop', label: '고리', cam: { yaw: 0, pitch: 0, zoom: 1 }, fit: [14.6, 13.8], D: 60,
-          autoSpin: false, rotatable: false, playback: { fmax: 9, rate: 1.04,
-            label: (f) => loopAt(f).place + ' · ' + f.toFixed(1) + ' / 9' },
+        { key: 'loop', label: '여과·고리', cam: { yaw: 0, pitch: 0, zoom: 1 }, fit: [16.8, 14.2], D: 60,
+          autoSpin: false, rotatable: false, playback: { fmax: 13, rate: 1.08,
+            label: (f) => loopAt(f).place + ' · ' + f.toFixed(1) + ' / 13' },
           canvasLabel: (f) => {
             const { place, value, note } = loopAt(f);
             return typeof value === 'number' ? place + '의 교재 예시 농도는 ' + value + ' mOsm/L예요. ' + note : note;
@@ -445,14 +452,18 @@ class Component extends DCLogic {
           } }
       ],
       STEPS: [
-        { mode: 'loop', f: 0.8, phase: '하행지 입구', c: flow, title: '하행지 들어가기', who: '여과액',
-          text: '근위세뇨관을 지난 여과액이 하행지 입구에 도착해요. 이 지점의 예시 농도는 300 mOsm/L예요.' },
-        { mode: 'loop', f: 3.1, phase: '하행지 중간', c: water, title: '물이 나가며 농축', who: '하행지',
-          text: '같은 깊이에서 관 밖 속질이 더 진하면 물이 밖으로 나가요. 하행지 중간에서 여과액은 예시로 700 mOsm/L까지 진해져요.' },
-        { mode: 'loop', f: 5.4, phase: '고리 바닥', c: flow, title: '바닥에서 방향 바꾸기', who: '헨레고리',
-          text: '물 유출을 거친 여과액은 고리 바닥에서 가장 진해요. 이 지점의 예시 농도는 1200 mOsm/L예요.' },
-        { mode: 'loop', f: 9, phase: '상행지 끝', c: salt, title: '염류가 나가며 희석', who: '상행지',
-          text: '상행지는 물을 거의 통과시키지 않고 나트륨·염화 이온을 내보내요. 위로 올라와 상행지 끝에 이르면 예시 농도는 150 mOsm/L예요.' },
+        { mode: 'loop', f: 0.6, phase: '사구체와 보먼주머니', c: blood, title: '사구체에서 여과', who: '사구체 → 보먼주머니',
+          text: '사구체 혈압으로 물과 작은 용질이 보먼주머니로 걸러져 여과액이 돼요. 예시 농도는 300 mOsm/L예요.' },
+        { mode: 'loop', f: 2.9, phase: '근위세뇨관', c: water, title: '물·용질 동시 재흡수', who: '근위세뇨관',
+          text: '보먼주머니 바로 뒤 근위세뇨관에서는 포도당·아미노산과 많은 물·이온을 함께 재흡수해 농도가 약 300 mOsm/L로 유지돼요.' },
+        { mode: 'loop', f: 4.6, phase: '하행지 입구', c: flow, title: '하행지 들어가기', who: '헨레고리 하행지',
+          text: '근위세뇨관을 지난 여과액이 U자 모양 헨레고리의 내려가는 다리(하행지)로 들어가요. 예시 농도는 300 mOsm/L예요.' },
+        { mode: 'loop', f: 7.1, phase: '하행지 중간', c: water, title: '물만 재흡수되며 농축', who: '헨레고리 하행지',
+          text: '같은 깊이에서 관 밖 속질이 더 진하면 물만 빠져나가 여과액이 진해져요. 하행지 중간의 예시 농도는 700 mOsm/L예요.' },
+        { mode: 'loop', f: 9.5, phase: '고리 바닥', c: flow, title: '바닥에서 방향 바꾸기', who: '헨레고리',
+          text: '물 재흡수를 거친 여과액은 고리 바닥에서 가장 진해요. 이 지점의 예시 농도는 1200 mOsm/L예요.' },
+        { mode: 'loop', f: 13, phase: '상행지 끝', c: salt, title: '염류 재흡수되며 희석', who: '헨레고리 상행지',
+          text: '상행지는 물을 거의 통과시키지 않고 나트륨·염화 이온을 재흡수해요. 상행지 끝의 예시 농도는 150 mOsm/L예요.' },
         { mode: 'adh', f: 1.3, phase: '후엽 방출', c: hormone, title: 'ADH 방출 비교', who: '뇌하수체 후엽',
           text: '시상하부가 체액의 높은 삼투 농도를 감지하면 뇌하수체 후엽은 ADH를 혈액으로 더 많이 방출해요. 위쪽의 점은 두 조건의 상대적인 ADH 양을 보여줘요.' },
         { mode: 'adh', f: 3.4, phase: '물 통로 비교', c: channel, title: '물 통로 증가', who: '집합관',
@@ -462,9 +473,9 @@ class Component extends DCLogic {
       ],
       MISTAKES: {
         loop: [
-          { title: '빠져나가는 물질', text: '하행지에서는 물이 나가 여과액이 진해져요. 상행지에서는 염류가 나가 여과액이 묽어져요.' },
-          { title: '여과액과 속질', text: '보라색 점은 관 안을 따라가요. 배경은 관 밖 속질로, 깊어질수록 더 진해져요.' },
-          { title: '투과성과 농도 차', text: '물이 통과할 수 있고 관 밖이 더 진할 때 물이 나가요. 속질 기울기에는 상행지에서 나온 염류와 집합관에서 나온 일부 요소가 기여해요.' }
+          { title: '근위세뇨관과 하행지', text: '둘은 같은 곳이 아니에요. 근위세뇨관(물+용질 동시 재흡수)을 지난 뒤 헨레고리 하행지(물만 재흡수)로 이어져요.' },
+          { title: '재흡수와 농도 방향', text: '하행지는 물만 재흡수되어 여과액이 진해지고, 상행지는 염류가 재흡수되어 여과액이 묽어져요.' },
+          { title: '여과액과 속질', text: '보라색 점은 관 안을 따라가요. 속질 배경은 깊어질수록 진해지며, 상행지 염류와 집합관 일부 요소가 기울기를 유지해요.' }
         ],
         adh: [
           { title: '감지와 방출', text: '시상하부가 체액의 삼투 농도 변화를 감지해요. 혈액으로 ADH를 방출하는 곳은 뇌하수체 후엽이에요.' },
@@ -475,10 +486,10 @@ class Component extends DCLogic {
       TOGGLES: [['labels', '이름표'], ['arrows', '이동 화살표']],
       PAL: {
         light: { bg: '#ffffff', labelBg: '#f7f8fa', ink: '#111111', ring: '#111111',
-          flow, water, salt, hormone, channel, wall: '#3b6983', lumen: '#eaf7fb',
+          blood, bloodFill: '#f6d6dc', flow, water, salt, hormone, channel, wall: '#3b6983', lumen: '#eaf7fb',
           medulla: '#bdaae2', layers: ['#faf8ff', '#f2ecfc', '#e7ddf7', '#d9c9ee'] },
         dark: { bg: '#17171c', labelBg: '#212128', ink: '#f2f4f6', ring: '#f2f4f6',
-          flow: '#c4a8ff', water: '#70ceff', salt: '#ffc180', hormone: '#ff9bcb', channel: '#6de3c4',
+          blood: '#f590a0', bloodFill: '#4d2732', flow: '#c4a8ff', water: '#70ceff', salt: '#ffc180', hormone: '#ff9bcb', channel: '#6de3c4',
           wall: '#81b4cc', lumen: '#233442', medulla: '#826fb1', layers: ['#242232', '#2c2740', '#39304f', '#4a3c64'] }
       }
     };
@@ -500,56 +511,135 @@ class Component extends DCLogic {
       I.push({ k: 4, p: head, q: tail, c, a });
     };
 
+    if (mode === 'loop') {
+      const bandW = 7.45;
+      const bandYs = [3.55, 1.35, -0.77, -3.2];
+      const bandHs = [2.35, 2.14, 2.14, 2.75];
+      pal.layers.forEach((color, i) => {
+        line([-bandW, bandYs[i], 0], [bandW, bandYs[i], 0], bandHs[i], color, true);
+      });
+
+      const gx = -5.45, gy = 3.55;
+      const cx = 1.55, rx = 2.1, bendY = -2.1;
+      const xDesc = cx - rx, xAsc = cx + rx;
+      const pointOnBend = (t) => [cx - rx * Math.cos(t * Math.PI), bendY - rx * Math.sin(t * Math.PI), 0];
+
+      // 보먼주머니(C자 컵) + 구불구불한 근위세뇨관 + U자 헨레고리
+      const cup = Array.from({ length: 19 }, (_, i) => {
+        const a = -0.68 * Math.PI + (1.36 * Math.PI * i) / 18;
+        return [gx + 0.96 * Math.cos(a), gy + 0.96 * Math.sin(a), 0];
+      });
+      const proxPts = Array.from({ length: 21 }, (_, i) => {
+        const t = i / 20;
+        const px = -4.45 + (xDesc - (-4.45)) * t;
+        const py = gy + 0.44 * Math.sin(t * Math.PI * 2) * (1 - 0.35 * t) - 0.72 * t * t;
+        return [px, py, 0];
+      });
+      const loopPath = [
+        ...proxPts,
+        [xDesc, 2.35, 0],
+        ...Array.from({ length: 25 }, (_, i) => pointOnBend(i / 24)),
+        [xAsc, 3.65, 0]
+      ];
+      for (const [width, color] of [[1.1, pal.wall], [0.94, pal.lumen]]) {
+        cup.slice(1).forEach((p, i) => line(cup[i], p, width * 0.42, color));
+        loopPath.slice(1).forEach((p, i) => line(loopPath[i], p, width, color));
+      }
+      dot([gx + 0.16, gy, 0], 0.78, pal.lumen);
+
+      // 사구체 모세혈관 덩어리와 구심·원심 소동맥
+      line([-6.85, gy + 0.34, 0], [gx - 0.45, gy + 0.18, 0], 0.24, pal.blood);
+      line([-6.85, gy - 0.34, 0], [gx - 0.45, gy - 0.18, 0], 0.24, pal.blood);
+      dot([gx - 0.05, gy, 0], 0.54, pal.bloodFill);
+      const glom = Array.from({ length: 25 }, (_, i) => {
+        const t = (i / 24) * Math.PI * 3.5;
+        const r = 0.2 + 0.26 * Math.sin(t * 0.7);
+        return [gx - 0.05 + r * Math.cos(t), gy + r * Math.sin(t), 0];
+      });
+      glom.slice(1).forEach((p, i) => line(glom[i], p, 0.18, pal.blood));
+
+      const picture = this.T.loopAt(f);
+      const isFilt = picture.loss.startsWith('여과');
+      const isProx = picture.loss === '물 + 용질';
+
+      // 단계별 이동 화살표
+      arrow([gx + 0.22, gy, 0], [-4.35, gy, 0], pal.blood, isFilt ? 1 : 0.45);
+      arrow([-2.95, 3.05, 0], [-2.95, 1.82, 0], pal.water, isProx ? 1 : 0.45);
+      arrow([-2.3, 3.05, 0], [-2.3, 1.82, 0], pal.salt, isProx ? 1 : 0.45);
+      arrow([xDesc, 1.9, 0], [xDesc, 1.05, 0], pal.flow);
+      arrow([xAsc, -0.05, 0], [xAsc, 0.8, 0], pal.flow);
+      for (const y of [0.4, -1.55]) {
+        arrow([xDesc - 0.22, y, 0], [xDesc - 2.55, y, 0], pal.water, picture.loss === '물' ? 1 : 0.48);
+        arrow([xAsc + 0.22, y, 0], [xAsc + 2.55, y, 0], pal.salt, picture.loss === '염류' ? 1 : 0.48);
+      }
+
+      const sampleAtProx = (t) => {
+        const idx = Math.max(0, Math.min(proxPts.length - 1, t * (proxPts.length - 1)));
+        const lo = Math.floor(idx), hi = Math.min(proxPts.length - 1, lo + 1);
+        return this.lerp(proxPts[lo], proxPts[hi], idx - lo);
+      };
+      const samples = [
+        [-4.55, gy, 0],
+        sampleAtProx(0.52),
+        [xDesc, 2.65, 0],
+        [xDesc, 0.4, 0],
+        pointOnBend(0.5),
+        [xAsc, 3.5, 0]
+      ];
+      const [
+        [, leaveGlom],
+        [reachProx, leaveProx],
+        [reachEnt, leaveEnt],
+        [reachMid, leaveMid],
+        [reachBend, leaveBend],
+        [reachExit]
+      ] = this.T.landmarks;
+      const fraction = (start, end) => (f - start) / (end - start);
+      let point;
+      if (f <= leaveGlom) point = samples[0];
+      else if (f < reachProx) point = sampleAtProx(0.52 * fraction(leaveGlom, reachProx));
+      else if (f <= leaveProx) point = samples[1];
+      else if (f < reachEnt) point = sampleAtProx(0.52 + 0.48 * fraction(leaveProx, reachEnt));
+      else if (f <= leaveEnt) point = samples[2];
+      else if (f < reachMid) point = this.lerp(samples[2], samples[3], fraction(leaveEnt, reachMid));
+      else if (f <= leaveMid) point = samples[3];
+      else if (f <= 8.45) point = this.lerp(samples[3], pointOnBend(0), fraction(leaveMid, 8.45));
+      else if (f < reachBend) point = pointOnBend(fraction(8.45, reachBend) / 2);
+      else if (f <= leaveBend) point = samples[4];
+      else if (f <= 11.0) point = pointOnBend(0.5 + fraction(leaveBend, 11.0) / 2);
+      else if (f < reachExit) point = this.lerp(pointOnBend(1), samples[5], fraction(11.0, reachExit));
+      else point = samples[5];
+
+      dot(point, 0.34, pal.lumen);
+      dot(point, 0.22, pal.flow);
+
+      chip([gx, 4.7, 0], '사구체 · 보먼주머니', pal.blood);
+      chip([-2.55, 4.7, 0], '근위세뇨관', pal.wall);
+      chip([xDesc + 0.9, 2.75, 0], '하행지', pal.wall);
+      chip([xAsc, 4.3, 0], '상행지', pal.wall);
+      chip([6.25, 3.6, 0], '겉질', pal.medulla);
+      chip([cx, 0.2, 0], '속질', pal.medulla);
+
+      if (typeof picture.value === 'number') {
+        const isGlom = picture.place.startsWith('사구체');
+        const isProxStop = picture.place === '근위세뇨관';
+        const isEnt = picture.place === '하행지 입구';
+        const dx = isGlom ? 4 : isProxStop ? 0 : isEnt ? -58 : picture.value === 1200 ? 0 : picture.value === 700 ? 64 : -64;
+        const dy = isGlom ? -36 : isProxStop ? -36 : isEnt ? 0 : picture.value === 1200 ? 28 : picture.value === 700 ? -24 : 4;
+        chip(point, picture.value + ' mOsm/L', pal.flow, { dx, dy, lead: true });
+      }
+      if (this.state.arrows) {
+        chip([-2.62, 1.48, 0], '물·용질', pal.water);
+        chip([xDesc - 1.9, 0.4, 0], '물', pal.water, { dy: -14 });
+        chip([xAsc + 1.9, 0.4, 0], 'NaCl', pal.salt, { dy: -14 });
+      }
+      return;
+    }
+
     pal.layers.forEach((color, i) => {
       const y = 2.5 - i * 2.12;
       line([-6.05, y, 0], [6.05, y, 0], 2.125, color, true);
     });
-
-    if (mode === 'loop') {
-      const x = 2.55, bendY = -2.05;
-      const pointOnBend = (t) => [-x * Math.cos(t * Math.PI), bendY - x * Math.sin(t * Math.PI), 0];
-      const path = [[-x, 4.05, 0], ...Array.from({ length: 25 }, (_, i) => pointOnBend(i / 24)), [x, 4.05, 0]];
-      for (const [width, color] of [[1.18, pal.wall], [1.02, pal.lumen]]) {
-        path.slice(1).forEach((p, i) => line(path[i], p, width, color));
-      }
-
-      arrow([-x, 2.65, 0], [-x, 1.75, 0], pal.flow);
-      arrow([x, 0.35, 0], [x, 1.25, 0], pal.flow);
-      const samples = [[-x, 3.85, 0], [-x, 0.75, 0], pointOnBend(0.5), [x, 3.85, 0]];
-      const picture = this.T.loopAt(f);
-      for (const y of [0.75, -1.55]) {
-        arrow([-x - 0.15, y, 0], [-5.25, y, 0], pal.water, picture.loss === '물' ? 1 : 0.52);
-        arrow([x + 0.15, y, 0], [5.25, y, 0], pal.salt, picture.loss === '염류' ? 1 : 0.52);
-      }
-
-      const [[, leaveEntrance], [reachMiddle, leaveMiddle], [reachBend, leaveBend], [reachExit]] = this.T.landmarks;
-      const fraction = (start, end) => (f - start) / (end - start);
-      let point;
-      if (f <= leaveEntrance) point = samples[0];
-      else if (f < reachMiddle) point = this.lerp(samples[0], samples[1], fraction(leaveEntrance, reachMiddle));
-      else if (f <= leaveMiddle) point = samples[1];
-      else if (f <= 4.45) point = this.lerp(samples[1], pointOnBend(0), fraction(leaveMiddle, 4.45));
-      else if (f < reachBend) point = pointOnBend(fraction(4.45, reachBend) / 2);
-      else if (f <= leaveBend) point = samples[2];
-      else if (f <= 7) point = pointOnBend(0.5 + fraction(leaveBend, 7) / 2);
-      else if (f < reachExit) point = this.lerp(pointOnBend(1), samples[3], fraction(7, reachExit));
-      else point = samples[3];
-      dot(point, 0.34, pal.lumen);
-      dot(point, 0.22, pal.flow);
-      chip([-x, 4.3, 0], '하행지', pal.wall, { dy: -15 });
-      chip([x, 4.3, 0], '상행지', pal.wall, { dy: -15 });
-      chip([0, 0.45, 0], '속질', pal.medulla);
-      if (typeof picture.value === 'number') {
-        const dx = Math.sign(point[0]) * -62;
-        const dy = picture.value === 1200 ? 25 : picture.value === 700 ? -30 : 5;
-        chip(point, picture.value + ' mOsm/L', pal.flow, { dx, dy, lead: true });
-      }
-      if (this.state.arrows) {
-        chip([-4.5, 0.75, 0], '물', pal.water, { dy: -14 });
-        chip([4.5, 0.75, 0], 'NaCl', pal.salt, { dy: -14 });
-      }
-      return;
-    }
 
     const extraChannels = this.sm((f - 1.5) / 1.45);
     const urine = this.sm((f - 3.6) / 1.55);
@@ -598,7 +688,7 @@ class Component extends DCLogic {
     return {
       loop: this.T.loopAt(st.f),
       adh: this.T.adhAt(st.f),
-      legend: { flow: pal.flow, water: pal.water, salt: pal.salt, medulla: pal.medulla, adh: pal.hormone, channel: pal.channel }
+      legend: { blood: pal.blood, flow: pal.flow, water: pal.water, salt: pal.salt, medulla: pal.medulla, adh: pal.hormone, channel: pal.channel }
     };
   }
 
