@@ -63,6 +63,11 @@ class TestStructure(Base):
         no_lead = self.good.replace('class="sum-lead"', 'class="other-lead"', 1)
         self.assertFlags(no_lead, "요약")
 
+    def test_sum_max_four_terms(self):
+        extra = "<dt>a</dt><dd>1</dd><dt>b</dt><dd>2</dd><dt>c</dt><dd>3</dd>"
+        html = self.good.replace("<dt>CO₂</dt><dd>포도당 합성의 원료</dd>", "<dt>CO₂</dt><dd>포도당 합성의 원료</dd>" + extra)
+        self.assertFlags(html, "최대 4개")
+
     def test_broken_internal_router_link(self):
         html = self.good.replace(
             '<a href="#sec-02">용어 바꿔 부르기</a>',
@@ -77,7 +82,6 @@ class TestStructure(Base):
         self.assertFlags(no_id, "sec-01")
 
     def test_nested_sum_rejected(self):
-        # .sum이 .layer.formal 안에 중첩되면 직계 자식이 아니므로 위반이어야 함
         import re
         nested = re.sub(
             r'</div>\s*<div class="sum" hidden>(.*?)</div>\s*</article>',
@@ -97,6 +101,12 @@ class TestStructure(Base):
         self.assertFlags(self.good, "basis", spec)
         spec["basis"] = {"built": "2026-10-07", "webquiz": []}
         self.assertFlags(self.good, "panic_patterns", spec)
+
+    def test_max_sections_limit(self):
+        spec = json.loads(json.dumps(self.spec))
+        for i in range(10):
+            spec["sections"].append({"label": f"추가{i}", "terms": []})
+        self.assertFlags(self.good, "최대 12개", spec)
 
 
 class TestContent(Base):
@@ -129,7 +139,7 @@ class TestContent(Base):
         self.assertEqual(self.problems(html), [])
 
     def test_layer_title_required(self):
-        html = self.good.replace('<span class="layer-title">함정</span>', "<h4>함정</h4>")
+        html = self.good.replace('<span class="layer-title">단어 → 즉시 연상</span>', "<h4>함정</h4>")
         self.assertFlags(html, "layer-title")
 
     def test_trap_without_source(self):
@@ -137,32 +147,75 @@ class TestContent(Base):
         self.assertFlags(html, "출처 주석")
 
     def test_trap_count(self):
-        row = "<!-- 출처: x -->\n<tr><td>질문</td><td><del>오답</del></td><td>맞는답</td></tr>\n"
-        # 4개 초과 (③ 구역의 table.pairs tbody 끝에 3행 추가)
+        row = "<!-- 출처: x -->\n<tr><td>질문</td><td>맞는답을 떠올려요.</td><td><del>오답</del></td></tr>\n"
+        # 5개 초과 (2행 + 3행 = 5행)
         pairs_pos = self.good.index('<table class="pairs">')
         tbody_end = self.good.index("</tbody>", pairs_pos)
-        four = self.good[:tbody_end] + row * 3 + self.good[tbody_end:]
-        self.assertFlags(four, "함정 4개")
-        # 0개
-        zero = self.good.replace(
-            "<tr><td>동원체로 붙은 두 가닥</td><td><del>상동염색체</del></td><td>자매염색분체</td></tr>",
+        five = self.good[:tbody_end] + row * 3 + self.good[tbody_end:]
+        self.assertFlags(five, "함정 5개")
+        # 1개 미만 (2행 중 1행 삭제 -> 1행)
+        one = self.good.replace(
+            "<tr><td>부모에게서 하나씩 받은 짝</td><td><b>상동염색체</b>를 떠올려요.</td><td><del>자매염색분체</del></td></tr>",
             "",
-        )
-        self.assertFlags(zero, "함정 0개")
+        ).replace("<!-- 출처: 복습노트/0922 정리노트 L130 -->", "")
+        self.assertFlags(one, "함정 1개")
         # traps: false 구역에 .layer.warn 추가
         in_fixed = self.good.replace(
             "<h3>시험장 체크</h3>",
-            '<h3>시험장 체크</h3>\n<div class="layer warn"><table class="pairs"><tbody><!-- 출처: x --><tr><td>a</td><td><del>b</del></td><td>c</td></tr></tbody></table></div>',
+            '<h3>시험장 체크</h3>\n<div class="layer warn"><table class="pairs"><tbody><!-- 출처: x --><tr><td>a</td><td>b</td><td><del>c</del></td></tr></tbody></table></div>',
         )
         self.assertFlags(in_fixed, "함정을 두지 않는")
+
+    def test_compare_table_rows_and_ul_forbidden_in_body(self):
+        # 본문 <ul> 금지
+        with_ul = self.good.replace(
+            '<ol class="chain"><li>CO₂</li><li>포도당</li></ol>',
+            "<ul><li>불릿</li></ul>",
+        )
+        self.assertFlags(with_ul, "<ul> 불릿 금지")
+        # sec-01의 ul.pts는 허용
+        sec1_ul = self.good.replace(
+            '<p class="define"><strong>1장</strong> 기본 확인 항목: 문제에서 요구하는 기준과 단위를 먼저 체크해요.</p>',
+            '<p class="define"><strong>1장</strong> 기본 확인 항목이에요.</p><ul class="pts"><li>기준부터 체크해요.</li></ul>',
+        )
+        self.assertEqual(self.problems(sec1_ul), [])
+        # table.compare 6행 초과
+        extra_cmp = "<tr><th>단서</th><td>물음</td><td>기준</td></tr>" * 4
+        cmp_pos = self.good.index('<table class="compare">', self.good.index('id="sec-03"'))
+        cmp_end = self.good.index("</tbody>", cmp_pos)
+        six_cmp = self.good[:cmp_end] + extra_cmp + self.good[cmp_end:]
+        self.assertFlags(six_cmp, "발문별 판별 표 6행")
+        # 본문 표 3개 초과
+        extra_tbl = self.good.replace(
+            '<ol class="chain"><li>CO₂</li><li>포도당</li></ol>',
+            "<table><tbody><tr><td>추가</td></tr></tbody></table>",
+        )
+        self.assertFlags(extra_tbl, "본문 표 3개")
+
+    def test_length_budgets(self):
+        # 본문 850자 초과
+        long_body = self.good.replace("세부 효소 이름", "가" * 800)
+        self.assertFlags(long_body, "본문 분량 초과")
+        # sec-01 700자 초과
+        long_check = self.good.replace("기본 확인 항목", "나" * 700)
+        self.assertFlags(long_check, "시험장 체크: 분량 초과")
+        # sec-02 1200자 초과
+        long_terms = self.good.replace("같은 경로를 뜻해요.", "다" * 1200)
+        self.assertFlags(long_terms, "용어 바꿔 부르기: 분량 초과")
+        # sec-02 16행 초과
+        extra_t = "<tr><th>가</th><td>나</td><td>다</td></tr>" * 15
+        t_pos = self.good.index('<table class="compare">')
+        t_end = self.good.index("</tbody>", t_pos)
+        too_many_terms = self.good[:t_end] + extra_t + self.good[t_end:]
+        self.assertFlags(too_many_terms, "용어 대조 16행")
 
     def test_later_must_be_last_before_sum_with_badge(self):
         html = self.good.replace(
             '<span class="badge">교수님: 몰라도 됨</span>',
             "",
         ).replace(
-            "<p>세부 효소 이름.</p>",
-            "<p>세부 효소 이름.</p>\n      </div>\n      <div class=\"layer formal\"><p>뒤에 더</p>",
+            "<p>세부 효소 이름은 시험 범위 밖이라 걸러요.</p>",
+            '<p>세부 효소 이름은 시험 범위 밖이라 걸러요.</p>\n      </div>\n      <div class="layer formal"><p>뒤에 더</p>',
         )
         probs = self.problems(html)
         self.assertTrue(any("later" in p and "배지" in p for p in probs), probs)
@@ -193,6 +246,11 @@ class TestSvg(Base):
     def test_svg_ok(self):
         svg = '<svg viewBox="0 0 520 200"><defs><marker id="m3a"></marker></defs><text class="fig-text">CO₂</text></svg>'
         self.assertEqual(self.problems(self.fig(svg)), [])
+
+    def test_max_four_svgs(self):
+        svgs = "".join(f'<figure class="figure"><svg viewBox="0 0 100 50"><text class="fig-text">s{i}</text></svg></figure>' for i in range(5))
+        html = self.good.replace('<ol class="chain"><li>CO₂</li><li>포도당</li></ol>', svgs)
+        self.assertFlags(html, "SVG 5개")
 
     def test_hardcoded_color(self):
         self.assertFlags(self.fig('<svg viewBox="0 0 300 100"><rect fill="#ff0000"/></svg>'), "색")

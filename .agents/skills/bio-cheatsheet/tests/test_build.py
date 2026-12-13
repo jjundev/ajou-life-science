@@ -47,6 +47,8 @@ class TestRender(unittest.TestCase):
         self.assertIsNotNone(m_footer)
         self.assertIn("2026-10-07", m_footer.group(1))
         self.assertIn("1장", m_footer.group(1))
+        self.assertIn('id="cs-search"', html)
+        self.assertIn('id="cs-search-style"', html)
 
     def test_render_omits_empty_group(self):
         only_main_spec = {

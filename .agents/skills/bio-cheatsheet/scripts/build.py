@@ -21,6 +21,139 @@ CLASS_TOPIC_RE = re.compile(r'\bclass="[^"]*\btopic\b[^"]*"')
 DATA_LABEL_RE = re.compile(r'\bdata-label="([^"]+)"')
 PAD = "      "
 
+SEARCH_SNIPPET = """  <style id="cs-search-style">
+    .cs-search-wrap { position: relative; flex: 0 1 260px; min-width: 110px; }
+    .cs-search-input { width: 100%; min-height: 36px; padding: 4px 10px; border: 1px solid var(--line);
+      border-radius: var(--radius); background: var(--surface); color: var(--ink);
+      font: 500 var(--fs-small)/1.3 var(--font); }
+    .cs-search-input::placeholder { color: var(--ink-2); }
+    .cs-search-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--bg); }
+    .cs-search-list { position: absolute; top: calc(100% + 4px); right: 0; left: 0; min-width: 280px;
+      max-height: 60vh; overflow-y: auto; z-index: 50; margin: 0; padding: 4px; list-style: none;
+      background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+    .cs-search-list[hidden] { display: none; }
+    .cs-search-item { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px;
+      padding: 8px 10px; background: transparent; color: var(--ink); cursor: pointer; font-family: var(--font); }
+    .cs-search-item:hover, .cs-search-item[aria-selected="true"] { background: var(--surface); }
+    .cs-search-sec { display: block; font-size: var(--fs-label); font-weight: 700; color: var(--accent-ink); }
+    .cs-search-snip { display: block; font-size: var(--fs-small); color: var(--ink-2); margin-top: 2px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cs-search-empty { padding: 10px; font-size: var(--fs-small); color: var(--ink-2); text-align: center; }
+    .cs-hit { animation: cs-flash 1.6s ease-out; }
+    @keyframes cs-flash { 0%, 30% { background: color-mix(in srgb, var(--accent) 22%, transparent); } 100% { background: transparent; } }
+    @media (max-width: 600px) { .cs-search-wrap { flex: 1 1 130px; } .cs-search-list { left: auto; width: min(92vw, 340px); } }
+    html:not(.js) .cs-search-wrap { display: none; }
+    @media print { .cs-search-wrap { display: none !important; } }
+  </style>
+  <script id="cs-search">
+    (function () {
+      const bar = document.querySelector('.topbar-inner');
+      const themeBtn = document.getElementById('theme-toggle');
+      if (!bar || !themeBtn) return;
+      const entries = [];
+      document.querySelectorAll('main article.topic').forEach((art) => {
+        const id = art.id;
+        const label = art.dataset.label || (art.querySelector('h3') || {}).textContent || '';
+        const push = (el, txt) => {
+          const clean = (txt || '').replace(/\\s+/g, ' ').trim();
+          if (clean) entries.push({ id, label, el, text: clean, low: (label + ' ' + clean).toLowerCase() });
+        };
+        art.querySelectorAll('tbody tr').forEach((tr) => push(tr, Array.from(tr.cells).map((c) => c.textContent.replace(/\\s+/g, ' ').trim()).filter(Boolean).join(' · ')));
+        art.querySelectorAll('.tags .tag, .layer.formal > .define, .layer.formal > ul li, .layer.formal > ol li').forEach((el) => push(el, el.textContent));
+        if (!entries.some((e) => e.id === id)) push(art, art.textContent);
+      });
+
+      const wrap = document.createElement('div');
+      wrap.className = 'cs-search-wrap';
+      wrap.innerHTML = '<input class="cs-search-input" id="cs-search-input" type="search" placeholder="키워드 검색 (/)" aria-label="장 전체 키워드 검색" autocomplete="off"><ul class="cs-search-list" id="cs-search-list" role="listbox" hidden></ul>';
+      bar.insertBefore(wrap, themeBtn);
+      const input = wrap.querySelector('#cs-search-input');
+      const list = wrap.querySelector('#cs-search-list');
+      let shown = [];
+      let active = -1;
+
+      function close() { list.hidden = true; active = -1; }
+      function jump(item) {
+        if (!item) return;
+        close();
+        input.blur();
+        const targetHash = '#' + item.id;
+        if (location.hash !== targetHash) location.hash = targetHash;
+        requestAnimationFrame(() => {
+          if (item.el && item.el.isConnected) {
+            item.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            item.el.classList.remove('cs-hit');
+            void item.el.offsetWidth;
+            item.el.classList.add('cs-hit');
+          }
+        });
+      }
+      function paint() {
+        const q = input.value.trim().toLowerCase();
+        if (!q) { close(); return; }
+        const toks = q.split(/\\s+/).filter(Boolean);
+        const hits = [];
+        for (const e of entries) {
+          if (toks.every((t) => e.low.includes(t))) {
+            hits.push(e);
+            if (hits.length >= 8) break;
+          }
+        }
+        shown = hits;
+        active = hits.length ? 0 : -1;
+        list.innerHTML = '';
+        if (!hits.length) {
+          const li = document.createElement('li');
+          li.className = 'cs-search-empty';
+          li.textContent = '일치하는 단서가 없어요.';
+          list.appendChild(li);
+        } else {
+          hits.forEach((h, idx) => {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cs-search-item';
+            btn.setAttribute('role', 'option');
+            btn.setAttribute('aria-selected', String(idx === 0));
+            const s1 = document.createElement('span');
+            s1.className = 'cs-search-sec';
+            s1.textContent = h.label;
+            const s2 = document.createElement('span');
+            s2.className = 'cs-search-snip';
+            s2.textContent = h.text.slice(0, 80);
+            btn.append(s1, s2);
+            btn.addEventListener('mousedown', (ev) => { ev.preventDefault(); jump(h); });
+            li.appendChild(btn);
+            list.appendChild(li);
+          });
+        }
+        list.hidden = false;
+      }
+      function setActive(next) {
+        if (!shown.length) return;
+        active = (next + shown.length) % shown.length;
+        list.querySelectorAll('.cs-search-item').forEach((b, i) => b.setAttribute('aria-selected', String(i === active)));
+      }
+      input.addEventListener('input', paint);
+      input.addEventListener('focus', () => { if (input.value.trim()) paint(); });
+      input.addEventListener('blur', () => setTimeout(close, 120));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+        else if (e.key === 'Enter') { e.preventDefault(); jump(shown[active >= 0 ? active : 0]); }
+        else if (e.key === 'Escape') { e.preventDefault(); close(); input.blur(); }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest('input, textarea, select, [contenteditable="true"]')) {
+          e.preventDefault();
+          input.focus();
+          input.select();
+        }
+      });
+    })();
+  </script>"""
+
 
 class BuildError(Exception):
     pass
@@ -117,7 +250,7 @@ def render(template: str, spec: dict, frags: list[str]) -> str:
         "SUBTITLE": escape(f"{chapter}장 웹과제·시험 커닝페이퍼 · 구역 {len(frags)}개"),
         "SECTIONS": "\n\n".join(section_parts),
         "FOOTER": escape(f"기준일 {built} · 반영 웹과제: {webquiz}"),
-        "SCRIPTS": "",
+        "SCRIPTS": SEARCH_SNIPPET,
         "RANGE": escape(f"cheatsheet-{chapter}장", quote=True),
     }
 

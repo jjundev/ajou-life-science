@@ -25,6 +25,21 @@ SLOT_RE = re.compile(r"\{\{[A-Z_]+\}\}")
 DIV_TAG_RE = re.compile(r"<(/?)div\b([^>]*)>", re.S)
 CLASS_ATTR_RE = re.compile(r'\bclass="([^"]*)"')
 ID_ATTR_RE = re.compile(r'\bid="([^"]*)"')
+SVG_RE = re.compile(r"<svg\b.*?</svg>", re.S)
+
+MAX_SECTIONS = 12
+MAX_BODY_CHARS = 850
+MAX_CHECK_CHARS = 700
+MAX_TERMS_CHARS = 1200
+MAX_TERMS_ROWS = 15
+MAX_CHAPTER_CHARS = 10500
+MIN_PAIRS_ROWS = 2
+MAX_PAIRS_ROWS = 4
+MIN_COMPARE_ROWS = 2
+MAX_COMPARE_ROWS = 5
+MAX_BODY_TABLES = 2
+MAX_SUM_TERMS = 4
+MAX_SVGS = 4
 
 
 def strip_comments(s: str) -> str:
@@ -84,6 +99,13 @@ def _find_div(divs: list[tuple[set[str], int, int, str]], required: set[str]) ->
     return None
 
 
+def _section_body_text(inner_clean: str, sum_blk: tuple[int, int, str] | None) -> str:
+    """주석·.sum·SVG <text>를 제외한 구역 본문 순수 텍스트."""
+    body_part = inner_clean[: sum_blk[0]] + inner_clean[sum_blk[1] :] if sum_blk else inner_clean
+    body_part = SVG_RE.sub(" ", body_part)
+    return text(body_part)
+
+
 def check_html(html: str, spec: dict) -> list[str]:
     probs: list[str] = []
 
@@ -104,6 +126,9 @@ def check_html(html: str, spec: dict) -> list[str]:
     if missing:
         probs.append(f"spec.json basis 키 없음: {missing} — stale.py --basis 값을 넣는다")
 
+    if len(spec.get("sections", [])) > MAX_SECTIONS:
+        probs.append(f"구역 {len(spec['sections'])}개 — 최대 {MAX_SECTIONS}개(8~12개 권장)")
+
     body = body_of(html)
     body_nocode = strip_code(body)
     clean = strip_comments(body_nocode)
@@ -112,7 +137,7 @@ def check_html(html: str, spec: dict) -> list[str]:
     section_ids = set(re.findall(r'<section\b[^>]*\bid="([^"]+)"', clean))
     m_toc = re.search(r'<nav\b[^>]*\bclass="[^"]*\btoc\b[^"]*"[^>]*>(.*?)</nav>', clean, re.S)
     if not m_toc:
-        probs.append("목차(<nav class=\"toc\">)가 없음")
+        probs.append('목차(<nav class="toc">)가 없음')
     else:
         for target in re.findall(r'href="#([^"]+)"', m_toc.group(1)):
             if target not in section_ids:
@@ -122,7 +147,7 @@ def check_html(html: str, spec: dict) -> list[str]:
     all_ids = set(re.findall(r'\bid="([^"]+)"', clean))
     for target in re.findall(r'href="#([^"]+)"', clean):
         if target not in all_ids:
-            probs.append(f"깨진 내부 링크: href=\"#{target}\" — 문서에 해당 id가 없음")
+            probs.append(f'깨진 내부 링크: href="#{target}" — 문서에 해당 id가 없음')
 
     # 토픽 라벨 순서 및 순번 id(sec-01, sec-02, …)
     raw_topics = topics_of(body_nocode)
@@ -144,13 +169,18 @@ def check_html(html: str, spec: dict) -> list[str]:
         if ph in t_all:
             probs.append(f"템플릿 견본 문구가 남음: '{ph}'")
 
-    # 2. 구역별 내용
+    # 2. 구역별 내용 및 분량 상한
     if "정답" in t_all or re.search(r"\([1-5]\)", t_all):
         probs.append("답 번호·'정답' 표기가 있음 — 보기 번호는 바뀌므로 쓰지 않는다")
 
-    circled_found = sorted(set(CIRCLED_INDEX.findall(t_all)) | {m for lab in got_labels for m in CIRCLED_INDEX.findall(lab)})
+    circled_found = sorted(
+        set(CIRCLED_INDEX.findall(t_all)) | {m for lab in got_labels for m in CIRCLED_INDEX.findall(lab)}
+    )
     if circled_found:
         probs.append(f"원문자 인덱스({''.join(circled_found)}) 사용 금지 — 번호 없이 구역 이름만 사용한다")
+
+    chapter_body_chars = 0
+    total_svgs = 0
 
     for s in spec["sections"]:
         lab = s["label"]
@@ -161,7 +191,7 @@ def check_html(html: str, spec: dict) -> list[str]:
         divs_clean = _direct_child_divs(inner_clean)
         divs_raw = _direct_child_divs(inner_raw)
 
-        # 우측 요약(.sum + .sum-lead) 직계 자식 필수
+        # 우측 요약(.sum + .sum-lead + dt ≤ 4) 직계 자식 필수
         sum_blk = _find_div(divs_clean, {"sum"})
         if not sum_blk:
             probs.append(f"{lab}: 우측 요약(.sum)이 <article> 직계 자식으로 없음")
@@ -169,19 +199,35 @@ def check_html(html: str, spec: dict) -> list[str]:
             m_lead = re.search(r'<p\b[^>]*\bclass="[^"]*\bsum-lead\b[^"]*"[^>]*>(.*?)</p>', sum_blk[2], re.S)
             if not m_lead or not text(m_lead.group(1)):
                 probs.append(f"{lab}: 우측 요약(.sum) 안에 비어 있지 않은 .sum-lead가 없음")
+            dt_count = len(re.findall(r"<dt\b", sum_blk[2]))
+            if dt_count > MAX_SUM_TERMS:
+                probs.append(f"{lab}: 우측 요약(.sum) 판별 단서 <dt> {dt_count}개 — 최대 {MAX_SUM_TERMS}개")
+
+        body_chars = len(_section_body_text(inner_clean, sum_blk))
+        chapter_body_chars += body_chars
+        total_svgs += len(re.findall(r"<svg\b", inner_clean))
 
         warn_blk = _find_div(divs_clean, {"layer", "warn"})
         formal_blk = _find_div(divs_clean, {"layer", "formal"})
 
         if formal_blk and not re.search(r'<span\b[^>]*\bclass="[^"]*\blayer-title\b[^"]*"[^>]*>', formal_blk[2]):
-            probs.append(f"{lab}: .layer.formal에 <span class=\"layer-title\"> 소제목이 없음")
+            probs.append(f'{lab}: .layer.formal에 <span class="layer-title"> 소제목이 없음')
 
         if s.get("traps", True):
+            if body_chars > MAX_BODY_CHARS:
+                probs.append(f"{lab}: 본문 분량 초과 {body_chars}자 — 최대 {MAX_BODY_CHARS}자")
+            body_part = inner_clean[: sum_blk[0]] + inner_clean[sum_blk[1] :] if sum_blk else inner_clean
+            if re.search(r"<ul\b", body_part):
+                probs.append(f"{lab}: 본문 구역에 <ul> 불릿 금지 — 표 행으로만 작성한다")
+            table_count = len(re.findall(r"<table\b", body_part))
+            if table_count > MAX_BODY_TABLES:
+                probs.append(f"{lab}: 본문 표 {table_count}개 — 최대 {MAX_BODY_TABLES}개(table.pairs + table.compare)")
+
             if not warn_blk:
-                probs.append(f"{lab}: 함정(.layer.warn) 블록이 없음 — 본문 구역은 함정 1~3개 필수")
+                probs.append(f"{lab}: 함정(.layer.warn) 블록이 없음 — 본문 구역은 단어→연상 {MIN_PAIRS_ROWS}~{MAX_PAIRS_ROWS}행 필수")
             else:
                 if not re.search(r'<span\b[^>]*\bclass="[^"]*\blayer-title\b[^"]*"[^>]*>', warn_blk[2]):
-                    probs.append(f"{lab}: .layer.warn에 <span class=\"layer-title\"> 소제목이 없음")
+                    probs.append(f'{lab}: .layer.warn에 <span class="layer-title"> 소제목이 없음')
                 if formal_blk and warn_blk[0] > formal_blk[0]:
                     probs.append(f"{lab}: 함정(.layer.warn)이 핵심 판별(.layer.formal)보다 앞에 있어야 함")
                 warn_raw = _find_div(divs_raw, {"layer", "warn"})
@@ -192,19 +238,46 @@ def check_html(html: str, spec: dict) -> list[str]:
                     re.S,
                 )
                 if not m_pairs:
-                    probs.append(f"{lab}: 함정 0개 — .layer.warn 안에 <table class=\"pairs\"><tbody>가 필요")
+                    probs.append(f'{lab}: 함정 0개 — .layer.warn 안에 <table class="pairs"><tbody>가 필요')
                 else:
                     tbody_raw = m_pairs.group(1)
                     tbody_clean = strip_comments(tbody_raw)
                     tr_count = len(re.findall(r"<tr\b", tbody_clean))
-                    if not 1 <= tr_count <= 3:
-                        probs.append(f"{lab}: 함정 {tr_count}개 — 1~3개")
+                    if not MIN_PAIRS_ROWS <= tr_count <= MAX_PAIRS_ROWS:
+                        probs.append(f"{lab}: 함정 {tr_count}개 — {MIN_PAIRS_ROWS}~{MAX_PAIRS_ROWS}개")
                     sourced = len(re.findall(r"<!--\s*출처:(?:(?!-->).)*?-->\s*<tr\b", tbody_raw, re.S))
                     if sourced != tr_count:
                         probs.append(f"{lab}: 출처 주석 없는 함정 {tr_count - sourced}개 — <tr> 바로 앞에 <!-- 출처: … -->")
+
+            if formal_blk:
+                m_cmp = re.search(
+                    r'<table\b[^>]*\bclass="[^"]*\bcompare\b[^"]*"[^>]*>.*?<tbody\b[^>]*>(.*?)</tbody>',
+                    formal_blk[2],
+                    re.S,
+                )
+                if not m_cmp:
+                    probs.append(f'{lab}: 발문별 선지 판별 <table class="compare"><tbody>가 없음')
+                else:
+                    cmp_rows = len(re.findall(r"<tr\b", m_cmp.group(1)))
+                    if not MIN_COMPARE_ROWS <= cmp_rows <= MAX_COMPARE_ROWS:
+                        probs.append(f"{lab}: 발문별 판별 표 {cmp_rows}행 — {MIN_COMPARE_ROWS}~{MAX_COMPARE_ROWS}행")
         else:
             if warn_blk or re.search(r'<table\b[^>]*\bclass="[^"]*\bpairs\b', inner_clean):
                 probs.append(f"{lab}: 함정을 두지 않는 고정 구역인데 함정(.layer.warn/table.pairs)이 있음")
+            if lab == "시험장 체크" and body_chars > MAX_CHECK_CHARS:
+                probs.append(f"{lab}: 분량 초과 {body_chars}자 — 최대 {MAX_CHECK_CHARS}자")
+            if lab == "용어 바꿔 부르기":
+                if body_chars > MAX_TERMS_CHARS:
+                    probs.append(f"{lab}: 분량 초과 {body_chars}자 — 최대 {MAX_TERMS_CHARS}자")
+                m_terms_tbl = re.search(
+                    r'<table\b[^>]*\bclass="[^"]*\bcompare\b[^"]*"[^>]*>.*?<tbody\b[^>]*>(.*?)</tbody>',
+                    inner_clean,
+                    re.S,
+                )
+                if m_terms_tbl:
+                    t_rows = len(re.findall(r"<tr\b", m_terms_tbl.group(1)))
+                    if t_rows > MAX_TERMS_ROWS:
+                        probs.append(f"{lab}: 용어 대조 {t_rows}행 — 최대 {MAX_TERMS_ROWS}행")
 
         # .layer.prof.later 검사
         later_blk = _find_div(divs_clean, {"later"})
@@ -222,6 +295,9 @@ def check_html(html: str, spec: dict) -> list[str]:
             if term not in st:
                 probs.append(f"{lab}: 필수 용어 '{term}' 없음")
 
+    if chapter_body_chars > MAX_CHAPTER_CHARS:
+        probs.append(f"장 전체 본문 분량 초과 {chapter_body_chars}자 — 최대 {MAX_CHAPTER_CHARS}자")
+
     for term in spec.get("chapter_terms", []):
         if term not in t_all:
             probs.append(f"장마감 필수 용어 '{term}'이 시트 어디에도 없음")
@@ -230,6 +306,8 @@ def check_html(html: str, spec: dict) -> list[str]:
         probs.append(f"ASCII 화학식 '{m.group(0)}' — 유니코드 첨자(CO₂, NAD⁺)로")
 
     # 3. SVG & id 유일성
+    if total_svgs > MAX_SVGS:
+        probs.append(f"SVG {total_svgs}개 — 그림 출제 구역만 최대 {MAX_SVGS}개")
     if re.search(r'(fill|stroke)="#|style="[^"]*#[0-9a-fA-F]{3}', clean):
         probs.append("SVG에 색을 직접 적음 — fig-* 클래스만")
     dup = [i for i, c in Counter(re.findall(r'\sid="([^"]+)"', clean)).items() if c > 1]
