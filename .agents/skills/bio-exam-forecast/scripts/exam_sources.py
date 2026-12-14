@@ -111,9 +111,13 @@ def assessment_refs(repo: Path, scope: Scope) -> dict[str, dict]:
     refs = {}
     for ch, path, digest, assessment, _, q in _web_rows(root, scope, []):
         analysis = q['analysis']
-        refs[q['id']] = dict(
+        key = q['id']
+        relative = path.relative_to(root).as_posix()
+        if key in refs:
+            raise ExamError(f"웹과제 문항 ID 중복 {key}: {refs[key]['path']} / {relative}")
+        refs[key] = dict(
             chapter=ch, assessment_id=assessment['id'], date=assessment['date'],
-            path=path.relative_to(root).as_posix(), sha256=digest, locator=q['id'],
+            path=relative, sha256=digest, locator=key,
             answer_status=analysis['answer_status'], official_answer=q['observations']['official_answer'],
             option_diagnostics=analysis['option_diagnostics'])
     return refs

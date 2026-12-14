@@ -29,7 +29,7 @@ def test_invalid_bank_excluded(repo):
 def test_past_collector_is_unreviewed(repo):
  assert past_candidates(repo,parse_scope('1~6'))==[]
 
-def four_options(repo):
+def four_options(repo, chapter=1):
  import sys
  from exam_sources import ROOT
  sys.path.insert(0,str(ROOT/'tests'))
@@ -37,11 +37,12 @@ def four_options(repo):
   from question_bank_fixture import make_bank
  finally:
   sys.path.pop(0)
- path,bank=make_bank(repo/'웹과제/1장');q=bank['questions'][0]
+ path,bank=make_bank(repo/f'웹과제/{chapter}장');q=bank['questions'][0]
+ bank['assessment']['chapter'] = chapter
  q['original']['options'] += [dict(id='C',text='단백질'),dict(id='D',text='물')]
  q['analysis']['option_diagnostics'].update({letter:dict(is_answer=False,explanation='틀림',requirement_ids=['r1']) for letter in 'CD'})
  q['original']['content'].append(dict(type='statements',items=[dict(id='a',text='조건 목록')]))
- q['analysis']['requirements'][0]['evidence'][0]['path']='웹과제/1장/evidence.md'
+ q['analysis']['requirements'][0]['evidence'][0]['path']=f'웹과제/{chapter}장/evidence.md'
  return path,bank
 
 def save_bank(repo,path,bank):
@@ -105,3 +106,16 @@ def test_evidence_binding(repo, topics):
     save_bank(repo, path, bank)
     assert key not in assessment_refs(repo, scope)
     assert not web_candidates(repo, scope)[0]
+
+
+def test_assessment_refs_rejects_cross_chapter_id_collision(repo):
+    from exam_sources import assessment_refs
+    key = 'web-test-ch01:q01'
+    for chapter in (1, 2):
+        save_bank(repo, *four_options(repo, chapter))
+        refs = assessment_refs(repo, parse_scope(str(chapter)))
+        assert refs[key]['chapter'] == chapter
+    with pytest.raises(ExamError) as error:
+        assessment_refs(repo, parse_scope('1~2'))
+    for detail in (key, '웹과제/1장/questions.json', '웹과제/2장/questions.json'):
+        assert detail in str(error.value)
