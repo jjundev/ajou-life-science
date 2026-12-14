@@ -17,3 +17,13 @@ def test_one_repair_budget_across_handoff(tmp_path):
  with pytest.raises(ExamError):record_repair(run,'third correction')
  value=load(run/'run.json');value['repairs_used']=0;dump(run/'run.json',value)
  with pytest.raises(ExamError):record_repair(run,'reset attempt')
+
+
+def test_isolated_plan_loader():
+    import subprocess
+    import sys
+    from exam_fixtures import ROOT
+    explain_scripts = ROOT / '.agents/skills/bio-problem-explain/scripts'
+    probe = "import sys; sys.path.insert(0,sys.argv[1]); import mpe_exam; mpe_exam.exam_api(); assert 'exam_plan' in sys.modules"
+    proc = subprocess.run([sys.executable,"-I","-c",probe,str(explain_scripts)],capture_output=True,text=True)
+    assert proc.returncode == 0, proc.stderr

@@ -16,6 +16,10 @@ def make_repo(root):
  for name in ['webquiz-style.md','note-feedback.md','webquiz-observations.md']:
   p=root/POLICY/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('# TEST ONLY\n새 유형과 판단 기준')
  (root/POLICY/'webquiz-observations.md').write_text(''.join(f'### {ch}장 원본 관찰\n' for ch in range(4,7)))
+ # Keep later chapters available before prepare snapshots the synthetic sources.
+ (root/'STT').mkdir(exist_ok=True)
+ for ch in range(7,19):
+  (root/f'STT/{ch}장.md').write_text(f'TEST ONLY {ch}장 강의')
  topics=[]
  for ch in range(1,7):
   p=root/f'강의노트/{ch}장.md';p.parent.mkdir(exist_ok=True);p.write_text(f'TEST ONLY {ch}장 학습 근거')
@@ -23,12 +27,12 @@ def make_repo(root):
  dump(root/'scope.json',dict(chapters=list(range(1,7)),topics=topics))
  return root
 
-def make_candidates(repo,chapters=(1,2,3,4,5,6)):
+def make_candidates(repo,chapters=(1,2,3,4,5,6), *, per_format=20):
  ref=dict(path=POLICY+'webquiz-style.md',sha256=hashlib.sha256((repo/POLICY/'webquiz-style.md').read_bytes()).hexdigest(),locator='TEST ONLY',role='policy',criterion='대상 구별',application='보기 대상 구별')
  out=[]
  for ch in chapters:
   for fmt in ['mcq','short']:
-   for i in range(20):
+   for i in range(per_format):
     id_=f'c{ch}-{fmt}-{i}'
     options=[dict(id=x,text=f'{id_} 보기 {x}') for x in 'ABCD'] if fmt=='mcq' else []
     markup=f'<p>{id_}: $1+1$ 조건을 판단해요?</p>'
@@ -111,3 +115,71 @@ def design_case(repo, fmt: str) -> tuple[dict, dict]:
             'D': dict(analysis, origin='authored', pattern_id=None),
         }
     return candidate, profile
+
+
+def make_v3_case(repo, scope, config):
+    from exam_plan import plan_rows, validate_plan
+    from exam_selection import allocate_quotas
+    from exam_sources import inventory, snapshot
+    from exam_trends import compile_profile, policy_template, validate_policy
+
+    quotas = allocate_quotas(scope, config)
+    paths = {}
+    for ch in scope.chapters:
+        path = repo / f'강의노트/{ch}장.md'
+        if not path.exists():
+            path = repo / f'STT/{ch}장.md'
+            path.parent.mkdir(exist_ok=True)
+            if not path.exists():
+                path.write_text(f'TEST ONLY {ch}장 강의')
+        paths[ch] = snapshot(repo, path.relative_to(repo).as_posix(), 'teaching')
+    manifest = inventory(repo, scope)
+    policy = policy_template(repo, scope, manifest, version=3)
+    policy.update(reason='TEST ONLY 정성 목표', plan=plan_rows(quotas))
+    topics = {}
+    extra = []
+    for obs in list(policy['observations']):
+        ch = obs['chapter']
+        obs['finding'] = 'TEST ONLY 강의 대조'
+        ref = dict(paths[ch], locator='1')
+        topic = f't{ch}'
+        topics[topic] = dict(id=topic, chapter=ch, title=f'주제{ch}', scope_status='included',
+                             reason='TEST ONLY', evidence=[ref])
+        evidence = ev(f'e{ch}', 'teaching', chapter=ch, topic_id=topic, locator='1', emphasis='core')
+        policy['evidence'].append(evidence)
+        note = dict(ref, id=evidence['observation_id'], kind='teaching', chapter=ch, finding='TEST ONLY')
+        policy['observations'].append(note)
+        source = obs if obs['status'] == 'present' else note
+        rule = dict(id=f'r{ch}', chapter=ch, observation_id=source['id'], criterion='대상 구별',
+                    format='any', apply=True, target=None, reason='TEST ONLY')
+        if quotas[ch]['total'] == 0:
+            rule['deviation_reason'] = 'TEST ONLY 배정 없음'
+        policy['criteria'].append(rule)
+        if source is obs:
+            extra.append(dict(rule, id=f'note{ch}', observation_id=note['id'], apply=False))
+    policy['criteria'].extend(extra)
+    rules = validate_policy(repo, scope, manifest, policy, config.total)
+    profile = compile_profile(repo, scope, manifest, policy, topics)
+    for row in policy['plan']:
+        ch = row['chapter']
+        row.update(topic_id=f't{ch}', priority_tier='D', criterion_ids=[f'r{ch}'],
+                   evidence_ids=[f'e{ch}'], target_level=2, reasoning='TEST ONLY 대상 구별')
+    plans = validate_plan(policy, quotas, topics, rules, profile)
+    size = max(max(q['mcq'], q['short']) for q in quotas.values())
+    candidates = make_candidates(repo, scope.chapters, per_format=max(size, 20))
+    pools = {}
+    for c in candidates:
+        ch = c['primary_chapter']
+        c.update(primary_topic_id=f't{ch}', level=2, evidence_ids=[f'e{ch}'], pattern_ids=[])
+        obs = rules[f'r{ch}'][1]
+        c['style_basis'][0].update({k:obs[k] for k in ('path','sha256','locator')})
+        if c['format'] == 'mcq':
+            c['distractors'] = {
+                k:dict(origin='authored', pattern_id=None, confusion='역할 혼동',
+                       plausible_reason='역할 유사', rejection_reason='대상 다름', ambiguity_check='대상 확인')
+                for k in 'ACD'}
+        pools.setdefault((ch, c['format']), []).append(c)
+    problems = tuple(dict(copy.deepcopy(pools[r['chapter'],r['format']].pop(0)), plan_id=r['id'])
+                     for r in plans.values())
+    return dict(policy=policy, quotas=quotas, topics=topics, rules=rules, profile=profile,
+                plans=plans, candidates=candidates, problems=problems)

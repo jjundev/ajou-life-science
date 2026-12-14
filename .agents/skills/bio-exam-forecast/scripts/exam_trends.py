@@ -14,7 +14,9 @@ OBS = POLICY + 'webquiz-observations.md'
 STYLE = POLICY + 'webquiz-style.md'
 
 
-def policy_template(repo, scope, manifest):
+def policy_template(repo, scope, manifest, *, version: int = 2) -> dict:
+    if type(version) is not int or version not in (2, 3):
+        raise ExamError('policy-summary version 2 또는 3 필요')
     sources = {s['path']: s for s in manifest['sources']}
     text = local(repo, OBS).read_text(encoding='utf-8')
     sections = set(map(int, re.findall(r'^###\s+(\d+)장 원본 관찰[ \t]*$', text, re.M)))
@@ -27,8 +29,11 @@ def policy_template(repo, scope, manifest):
             locator='1~3장 공통 집계 §1·2' if ch <= 3 else f'{ch}장 원본 관찰',
             status='present' if ch <= 3 or ch in sections else 'missing',
             finding=''))
-    return dict(version=2, observations=observations, criteria=[], type_targets=[],
-                difficulty_targets=[], reason='')
+    policy = dict(version=version, observations=observations, criteria=[], type_targets=[],
+                  difficulty_targets=[], reason='')
+    if version == 3:
+        policy.update(evidence=[], patterns=[], conflicts=[], plan=[])
+    return policy
 
 
 def filled(row, *fields):
@@ -36,8 +41,9 @@ def filled(row, *fields):
 
 
 def validate_policy(repo, scope, manifest, policy, total=ExamConfig().total):
-    if policy.get('version') != 2 or not filled(policy, 'reason'):
-        raise ExamError('새 실행은 policy-summary version 2 및 목표 설정 이유 필요')
+    version = policy.get('version')
+    if type(version) is not int or version not in (2, 3) or not filled(policy, 'reason'):
+        raise ExamError('policy-summary version 2 또는 3 및 목표 설정 이유 필요')
     sources = {s['path']: s for s in manifest['sources']}
     observations = {}
     for o in policy['observations']:
@@ -60,7 +66,7 @@ def validate_policy(repo, scope, manifest, policy, total=ExamConfig().total):
         elif row['role'] not in ('teaching', 'bank_evidence'):
             raise ExamError('강의 관찰 출처 불일치: ' + o['id'])
         observations[o['id']] = o
-    for base in policy_template(repo, scope, manifest)['observations']:
+    for base in policy_template(repo, scope, manifest, version=version)['observations']:
         actual = observations.get(base['id'], {})
         if any(actual.get(k) != v for k, v in base.items() if k != 'finding'):
             raise ExamError('장별 관찰 누락 또는 불일치: ' + base['id'])
