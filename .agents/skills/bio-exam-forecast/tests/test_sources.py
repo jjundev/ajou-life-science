@@ -136,3 +136,31 @@ def test_new_pdf_after_prepare(repo):
     fresh=inventory(repo,parse_scope('4'))
     assert len(fresh['past_pdf_paths'])==1
     assert_fresh(repo,fresh)
+
+
+def test_statement_label_formatting_avoids_duplicate_punctuation(repo):
+    path, bank = four_options(repo, 1)
+    q = bank['questions'][0]
+    q['original']['content'] = [
+        dict(type='text', text='다음 특징을 비교하라.'),
+        dict(
+            type='statements',
+            items=[
+                dict(id='(가):', text='선태식물 특징'),
+                dict(id='ㄱ.', text='균류 특징'),
+                dict(id='(나)', text='양치식물 특징'),
+                dict(id='a', text='기본 기호'),
+            ],
+        ),
+    ]
+    save_bank(repo, path, bank)
+    cs, excluded = web_candidates(repo, parse_scope('1'))
+    assert not excluded and len(cs) == 1
+    html_body = cs[0]['problem_html']
+    assert '<li>(가): 선태식물 특징</li>' in html_body
+    assert '<li>ㄱ. 균류 특징</li>' in html_body
+    assert '<li>(나) 양치식물 특징</li>' in html_body
+    assert '<li>a. 기본 기호</li>' in html_body
+    assert ':.' not in html_body
+    assert '..' not in html_body
+    assert ').' not in html_body

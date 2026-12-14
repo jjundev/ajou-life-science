@@ -144,6 +144,16 @@ def assessment_refs(repo: Path, scope: Scope) -> dict[str, dict]:
     return refs
 
 
+def _format_statement_item(item):
+    label = str(item['id']).strip()
+    text = item['text']
+    if not label:
+        return text
+    if label.endswith(('.', ':', ')', ']')):
+        return f'{label} {text}'
+    return f'{label}. {text}'
+
+
 def web_candidates(repo,scope):
     repo=Path(repo).resolve();out=[];exclusions=[]
     for ch, path, digest, _, assets, q in _web_rows(repo, scope, exclusions):
@@ -152,7 +162,7 @@ def web_candidates(repo,scope):
         for piece in q['original']['content']:
             if piece['type']=='text':body.append('<p>'+html.escape(piece['text'])+'</p>')
             elif piece['type']=='statements':
-                body.append('<ul>'+''.join('<li>'+html.escape(x['id']+'. '+x['text'])+'</li>' for x in piece['items'])+'</ul>')
+                body.append('<ul>'+''.join('<li>'+html.escape(_format_statement_item(x))+'</li>' for x in piece['items'])+'</ul>')
             elif piece['type']=='figure':
                 asset=assets[piece['asset_id']]['exam'];p=local(path.parent,asset['path'])
                 body.append(f'<img src="{html.escape(p.relative_to(repo).as_posix())}" alt="{html.escape(asset["alt"])}">')
