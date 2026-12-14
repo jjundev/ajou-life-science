@@ -59,3 +59,42 @@ def test_both_exam_pages_share_fonts_and_bind_them_to_review(repo):
     (css.parent / 'woff2/Pretendard-Regular.woff2').unlink()
     assert any('공용 자원' in error and 'Pretendard-Regular' in error
                for error in check_set(exam, require_reviews=True))
+
+
+def test_report_integrity(repo,tmp_path):
+    from exam_build import load,dump
+    from test_config import prepare,build
+    run=prepare(repo,tmp_path,2,0)
+    html,pack=build(run)
+    src=html.parent/'.pack/v1'
+    path=src/'selection-report.md'
+    original=path.read_text()
+    assert original==(run/'selection-report.md').read_text()
+    assert '일치 2문항' in original
+    for changed in (original.replace('일치 2문항','일치 0문항'),original+original):
+        path.write_text(changed)
+        assert any('보고서' in e for e in check_set(html))
+    path.write_text(original)
+    assert check_set(html)==[]
+    for value in (1,2.0):
+        altered=dict(pack,plan_audit=dict(pack['plan_audit'],matched=value))
+        dump(src/'pack.json',altered)
+        assert any('계획' in e for e in check_set(html))
+    dump(src/'pack.json',pack)
+    manifest=load(src/'source-manifest.json')
+    manifest.pop('past_pdf_paths')
+    manifest.pop('past_pdf_chapters')
+    dump(src/'source-manifest.json',manifest)
+    assert check_set(html)
+
+
+def test_review_invalidation(repo,tmp_path):
+    from exam_cli import main
+    from exam_check import completion_status
+    from test_config import prepare,build
+    run=prepare(repo,tmp_path,1,0)
+    html,_=build(run)
+    (repo/POLICY/'note-feedback.md').write_text('changed')
+    assert main(['check','--run',str(run),'--final'])==1
+    assert main(['status','--run',str(run)])==1
+    assert completion_status(html,None,dict(repairs_used=0))['status']=='unverified'

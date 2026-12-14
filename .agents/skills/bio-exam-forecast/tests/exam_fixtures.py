@@ -183,3 +183,28 @@ def make_v3_case(repo, scope, config):
                      for r in plans.values())
     return dict(policy=policy, quotas=quotas, topics=topics, rules=rules, profile=profile,
                 plans=plans, candidates=candidates, problems=problems)
+
+
+def make_v2_run(repo, run):
+    """Build a previous-generation run with its own manifest and policy."""
+    from exam_contract import parse_scope
+    from exam_sources import inventory
+    from exam_trends import policy_template
+    scope = parse_scope('1~6')
+    manifest = inventory(repo, scope)
+    for key in ('past_pdf_paths', 'past_pdf_chapters'):
+        manifest.pop(key, None)
+    policy = policy_template(repo, scope, manifest, version=2)
+    policy['reason'] = 'TEST ONLY no targets'
+    for o in policy['observations']:
+        ch = o['chapter']
+        o['finding'] = 'TEST ONLY'
+        policy['criteria'].append(dict(id=f'r{ch}', chapter=ch, observation_id=o['id'],
+                                       criterion='대상 구별', format='any', apply=True,
+                                       target=None, reason='TEST ONLY'))
+    dump(run/'run.json', dict(repo=str(repo),scope=scope.label,repairs_used=0,state='prepared'))
+    dump(run/'source-manifest.json', manifest)
+    dump(run/'policy-summary.json', policy)
+    dump(run/'candidates.json', make_candidates(repo))
+    shutil.copyfile(repo/'scope.json', run/'scope.json')
+    (run/'policy-notes.md').write_text('TEST ONLY v2')

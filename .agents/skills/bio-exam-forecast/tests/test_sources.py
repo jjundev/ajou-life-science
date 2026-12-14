@@ -119,3 +119,20 @@ def test_assessment_refs_rejects_cross_chapter_id_collision(repo):
         assessment_refs(repo, parse_scope('1~2'))
     for detail in (key, '웹과제/1장/questions.json', '웹과제/2장/questions.json'):
         assert detail in str(error.value)
+
+
+def test_new_pdf_after_prepare(repo):
+    import unicodedata
+    folder=repo/'23, 24 소스'
+    manifest=inventory(repo,parse_scope('4'))
+    folder.mkdir()
+    (folder/'14강.pdf').write_text('TEST ONLY')
+    assert_fresh(repo,manifest)
+    (folder/unicodedata.normalize('NFD','4강 합본.pdf')).write_text('TEST ONLY')
+    with pytest.raises(ExamError):
+        assert_fresh(repo,manifest)
+    assert manifest['past_pdf_chapters']==[4] and manifest['past_pdf_paths']==[]
+    assert_fresh(repo,dict(sources=manifest['sources']))
+    fresh=inventory(repo,parse_scope('4'))
+    assert len(fresh['past_pdf_paths'])==1
+    assert_fresh(repo,fresh)

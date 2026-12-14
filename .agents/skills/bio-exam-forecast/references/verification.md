@@ -1,6 +1,6 @@
 # 문제 검토와 불변성
 
-`check`는 구조를, `check --final`은 현재 입력에 묶인 검토 완료를 검사한다. 구조 성공을 학술 검증으로 보고하지 않는다. question-review.json은 build 시 모두 not_run이다. 현재 input_hash는 pack/blueprint/scope/policy/candidates/manifest/report/N cards/두 문제 HTML/presentations.json/vendor/assets에 묶인다. 원본 근거는 별도 freshness로 검사한다. MD 수정·삭제·부재 파일 신규 등장 시 이전 pass로 진행하지 않는다.
+`check`는 구조를, `check --final`은 현재 입력에 묶인 검토 완료를 검사한다. 구조 성공을 학술 검증으로 보고하지 않는다. question-review.json은 build 시 모두 not_run이다. 현재 input_hash는 pack/blueprint/scope/policy/candidates/manifest/report/N cards/두 문제 HTML/presentations.json/vendor/assets에 묶인다. 원본 근거는 별도 freshness로 검사한다. MD 수정·삭제·부재 파일 신규 등장이나 범위 내 원본 PDF 추가 시 이전 pass로 진행하지 않는다. 새 RUN에서 원본부터 다시 확인한다.
 
 네 검토 모두 status=pass, reviewer, 구체적 evidence, items의 p1~pN 각각 비어 있지 않은 근거가 필요하다.
 
@@ -8,9 +8,9 @@ N은 실제 문항 수다. 0문항 형식은 목차·본문·채점 요약에서
 
 새 버전은 [공통 계약](dual-html.md)의 두 문제판을 모두 확인한다. `reviews.browser.presentations.practice`와 `.exam` 각각 status=pass, reviewer, evidence가 필요하다. 학술·독립 풀이 검토는 공통 원본에 한 번 수행하고, 표시 일치와 브라우저 동작은 두 판 각각 확인한다. 아래 자동 이동·전체 제출·입력 잠금 기준은 시험형에 적용한다. 연습형은 기존 복습문제의 객관식 비이동·즉시 판정·보기별 설명·다시 풀기·애매함 표시를 확인한다. 단답형은 입력 후 `답 확인`으로 판정·입력 잠금, `다시 풀기`로 초기화하며 마지막 문항의 복기 프롬프트에 함께 포함되는지 확인한다. 추가 기능 바·시험식 전체 결과가 없고 새로고침 시 모두 초기화되는지도 검사한다.
 
-- source_visual: 발문·수치·조건·보기 순서·원본 그림/PDF 페이지, 분석/공식 답 구별. PDF는 필요한 실제 페이지를 렌더해 읽는다.
+- source_visual: 발문·수치·조건·보기 순서·원본 그림/PDF 페이지, 응시 선택·분석 답·공식 답 구별. 같은 문항이 다른 평가에 실렸거나 조건·보기만 바뀐 경우 같은 가족인지 사람이 판정한다. 근거로 기록한 날짜가 응시일인지 캡처일인지 확인한다. PDF는 필요한 실제 페이지를 렌더해 읽는다.
 - content_scope_style: 모든 보기의 required_chapters, included topic, 최신 policy-notes/style_basis의 실제 적용, 난이도·오답의 타당성, 중복 개념 과집중·문항 간 답 노출.
-- independent: 별도 검토자가 blind HTML과 학습 근거로 처음부터 다시 푼 답/판단. 원 정답·해설·pack/blueprint/style_basis/출처는 제공하지 않는다. SVG·표·래스터 그림은 그대로 둔다. 다시 푼 결과와 제작자의 답을 컨트롤러가 대조한다.
+- independent: 별도 검토자가 blind HTML과 학습 근거로 처음부터 다시 푼 답/판단. 최초 계획·선정 보고서·문항별 인용 근거·원 정답·해설·pack/blueprint/style_basis/출처는 제공하지 않는다. SVG·표·래스터 그림은 그대로 둔다. 다시 푼 결과와 제작자의 답을 컨트롤러가 대조한다.
 - browser: [확정 화면·동작 양식](exam-ui.md)에 따라 아래 항목을 1280x900/375x812, light/dark에서 실제 확인한다.
   - N문항 접근, 보기·표·그림·수식·단답 입력 표시. 본문·목차·풀이 패널의 `pN. 개념 요약` 일치와 가로 넘침 없음.
   - `다시 풀기`는 상단 툴바에 하나. 객관식 선택 후 즉시 다음 문항, 이전 이동 후 답 보존, 수정 후 재이동, 마지막 객관식→첫 단답형 이동. 단답형 입력 중 자동 이동·자동 제출 없음.
@@ -28,4 +28,6 @@ blind 명령은 새 출력 폴더로 실행한다. 문제용 그림만 복사하
 
 새 연습형·시험형의 Pretendard·KaTeX는 `복습노트/_shared/`의 버전별 공용 자원을 사용한다. 두 HTML의 검토 입력 해시와 해설 인계에는 이 자원 파일의 해시가 포함된다. 이전 시험 버전은 팩 내부의 `vendor/`를 계속 사용한다.
 
-새 정책은 최종 N문항에서 장별 기준별 번호와 난이도 분포를 재계산해 selection-report.md와 대조한다. content_scope_style 검토에서 원본 관찰, 기출 PDF, 실제 보기·허용답, 최소 추론 단계와 application을 대조한다. 표본을 시험 비율로 오인하거나 발문만 바꿔 개념 판별로 센 경우 수정한다. 미반영·목표 이탈 사유의 타당성도 확인한다.
+v2부터 최종 N문항에서 장별 기준별 번호와 난이도 분포를 재계산해 selection-report.md와 대조한다. content_scope_style 검토에서 원본 관찰, 기출 PDF, 실제 보기·허용답, 최소 추론 단계와 application을 대조한다. 표본을 시험 비율로 오인하거나 발문만 바꿔 개념 판별로 센 경우 수정한다. 미반영·목표 이탈 사유의 타당성도 확인한다.
+
+v3에서는 `check`가 발행본의 정책과 문항, 원본 목록으로 계획별 차이와 실제 집계를 다시 계산하고 `pack.json`의 `plan_audit` 및 보고서의 계획·경향 본문과 대조한다. 검토자는 최초 계획과 최종 문항 번호를 직접 따라가며 대체 사유, 실제 장 귀속, 근거의 의미와 과집중을 확인한다. 각 보기의 선택·제외 이유가 발문과 일치하는지, 관찰한 오답과 새 설계를 구별했는지 확인한다. 부정형은 참인 진술도 선택 대상에서 빠질 수 있다. 단답 허용 표현과 대표 오답을 대조하고, 다른 문항이나 개념 요약에서 답이 드러나지 않는지 확인한다.

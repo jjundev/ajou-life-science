@@ -236,10 +236,40 @@ def fingerprint(c):
     value=unicodedata.normalize('NFC',re.sub(r'\s+',' ',re.sub(r'<ul class="choices">.*?</ul>','',c['problem_html'],flags=re.S))).strip()
     return digest([value,sorted(o['text'].strip() for o in c['options'])])
 
+def _policy_errors(pack, problems):
+    policy = pack.get('policy_summary', {})
+    if not isinstance(policy, dict):
+        return ['정책 형식 오류']
+    version = policy.get('version')
+    if 'version' in policy or 'trend_version' in pack:
+        if (type(version) is not int or version not in (2, 3)
+                or type(pack.get('trend_version')) is not int or pack['trend_version'] != version):
+            return ['정책·경향 버전 불일치']
+    fields = {'plan', 'evidence', 'patterns', 'conflicts'}
+    if version != 3:
+        bindings = {'primary_topic_id', 'evidence_ids', 'pattern_ids'}
+        if ('plan_audit' in pack or fields.intersection(policy)
+                or any('plan_id' in p or bindings.issubset(p) for p in problems)):
+            return ['이전 정책에 v3 계획 혼재']
+        return []
+    if (not all(isinstance(policy.get(k), list) for k in fields)
+            or not isinstance(pack.get('plan_audit'), dict) or not pack['plan_audit']):
+        return ['v3 계획·감사 누락']
+    ids = [row['id'] for row in policy['plan']]
+    linked = [p.get('plan_id') for p in problems]
+    if (not all(_design_text(key) for key in ids + linked) or len(set(ids)) != len(ids)
+            or len(set(linked)) != len(linked) or not set(linked).issubset(ids)):
+        return ['v3 plan_id 누락·중복·불일치']
+    if any(p.get('hold_reason') or p.get('answer_status') == 'unresolved' for p in problems):
+        return ['보류 또는 미확인 정답']
+    return []
+
+
 def validate_pack(pack):
     errors=[]
     try:
         scope=Scope(tuple(pack['scope']));problems=pack['problems']
+        errors.extend(_policy_errors(pack, problems))
         if pack.get('schema_version')!=1 or pack.get('profile')!='exam' or pack.get('range')!=scope.label: errors.append('pack identity')
         if not scope.chapters or scope.chapters!=tuple(range(scope.chapters[0],scope.chapters[-1]+1)) or scope.chapters[0]<1: errors.append('pack scope')
         if type(pack.get('version')) is not int or pack['version']<1: errors.append('version')

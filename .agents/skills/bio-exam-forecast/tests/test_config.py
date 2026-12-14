@@ -3,7 +3,7 @@ import pytest
 from exam_build import dump, load
 from exam_cli import main
 from exam_contract import ExamConfig, ExamError, parse_scope, payload, validate_pack
-from exam_fixtures import approve_questions, make_candidates, ROOT
+from exam_fixtures import approve_questions, ROOT
 from exam_selection import allocate_quotas, select_candidates, source_targets, TARGETS
 from exam_sources import past_short_draft, sha
 from test_cli import authored
@@ -98,7 +98,7 @@ def test_originals_reallocate_and_report(repo,tmp_path):
     pdf.parent.mkdir()
     pdf.write_bytes(b'TEST ONLY')
     run = prepare(repo,tmp_path,3,2,'--past-only')
-    rows = make_candidates(repo,(1,))
+    rows = [c for c in load(run/'candidates.json') if c['primary_chapter']==1]
     ref = dict(path=pdf.relative_to(repo).as_posix(),role='past_pdf',sha256=sha(pdf),locator='p1')
     for c in rows[1:4]:
         c.update(mode='original',origin='past',transformation='',source_refs=[ref],
@@ -112,11 +112,20 @@ def test_originals_reallocate_and_report(repo,tmp_path):
     assert pack['shortages'][0]['missing'] == 1
     assert all(p['origin']=='past' and p['mode']=='original' for p in pack['problems'])
     assert '"past": 4' in (path.parent/'.pack/v1/selection-report.md').read_text()
+    audit = pack['plan_audit']
+    assert audit['shortages'] == dict(mcq=0,short=1)
+    assert audit['by_chapter']['1'] == ['p1','p2','p3','p4']
+    assert audit['substituted'] and audit['missing']==1
+    assert audit == load(run/'selection.json')['plan_audit']
     pack['problems'][0]['origin']='new'
     assert validate_pack(pack)
     dump(run/'candidates.json',rows[4:20])
     assert main(['select','--run',str(run)]) == 1
+    assert load(run/'run.json')['state'] == 'shortage'
     assert main(['build','--run',str(run)]) == 1
+    dump(run/'candidates.json',rows)
+    assert main(['select','--run',str(run)]) == 0
+    assert main(['build','--run',str(run)]) == 0
 
 
 def test_both_originals_and_duplicate_filter(six_chapter_candidates,topics):

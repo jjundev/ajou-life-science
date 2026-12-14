@@ -47,6 +47,17 @@ def _bank_paths(repo,path,bank):
                 add(e['path'],'bank_evidence',base)
     return paths
 
+def _past_pdf_paths(repo, chapters):
+    folder = local(repo, '23, 24 소스')
+    paths = []
+    for pdf in folder.glob('*'):
+        name = unicodedata.normalize('NFC', pdf.name)
+        match = re.match(r'(\d+)강', name)
+        if match and int(match[1]) in chapters and pdf.suffix.lower() == '.pdf' and pdf.is_file():
+            paths.append(unicodedata.normalize('NFC', pdf.relative_to(repo).as_posix()))
+    return sorted(paths)
+
+
 def inventory(repo,scope):
     repo=Path(repo).resolve();rows={};warnings=[]
     def add(relative,role,required=False):
@@ -62,12 +73,9 @@ def inventory(repo,scope):
                 bank=bank_model().load_bank(path,complete=True,repo_root=repo)
                 for rel,role in _bank_paths(repo,path,bank):add(rel,role,True)
             except ValueError as exc:warnings.append(str(exc))
-    past=local(repo,'23, 24 소스')
-    if past.is_dir():
-        for pdf in sorted(past.glob('*.pdf')):
-            match=re.match(r'(\d+)강',unicodedata.normalize('NFC',pdf.name))
-            if match and int(match[1]) in scope.chapters:
-                add(pdf.relative_to(repo).as_posix(),'past_pdf')
+    pdfs = _past_pdf_paths(repo, scope.chapters)
+    for relative in pdfs:
+        add(relative, 'past_pdf')
     # Discover teaching material; explicit used refs are added by write_pack.
     for folder in ('강의노트','STT','교과서','기출','복습노트','장마감'):
         base=local(repo,folder)
@@ -75,9 +83,22 @@ def inventory(repo,scope):
             for p in sorted(base.rglob('*')):
                 if p.is_file() and p.suffix.lower() in ('.md','.pdf','.html'):
                     add(p.relative_to(repo).as_posix(),'teaching')
-    return dict(sources=list(rows.values()),warnings=warnings)
+    return dict(sources=list(rows.values()), warnings=warnings,
+                past_pdf_chapters=list(scope.chapters), past_pdf_paths=pdfs)
 
-def assert_fresh(repo,manifest):
+def assert_fresh(repo,manifest,*,scope=None):
+    if scope is not None or 'past_pdf_chapters' in manifest or 'past_pdf_paths' in manifest:
+        chapters = manifest.get('past_pdf_chapters')
+        paths = manifest.get('past_pdf_paths')
+        if (not isinstance(chapters, list) or not chapters or any(type(c) is not int for c in chapters)
+                or (scope is not None and chapters != list(scope.chapters))
+                or not isinstance(paths, list) or not all(isinstance(p, str) for p in paths)):
+            raise ExamError('기출 PDF 범위·경로 목록 누락 또는 불일치')
+        recorded = sorted(unicodedata.normalize('NFC', p) for p in paths)
+        sources = sorted(unicodedata.normalize('NFC', row['path']) for row in manifest['sources']
+                         if row['role'] == 'past_pdf' and row['status'] == 'present')
+        if recorded != sources or recorded != _past_pdf_paths(Path(repo).resolve(), chapters):
+            raise ExamError('기출 PDF 목록 변경: prepare부터 다시 실행하세요')
     for old in manifest['sources']:
         current=snapshot(repo,old['path'],old['role'])
         if current!=old:raise ExamError('근거 변경: '+old['path'])

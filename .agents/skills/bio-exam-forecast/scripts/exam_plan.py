@@ -2,7 +2,7 @@
 from collections import Counter
 
 from exam_contract import ExamConfig, ExamError, actual_counts, design_errors
-from exam_trends import filled, links
+from exam_trends import compile_profile, coverage, filled, links, validate_policy
 
 FORMATS = ('mcq', 'short')
 TIERS = 'SABCD'
@@ -201,3 +201,58 @@ def audit_plan(problems: tuple[dict,...], plans: dict, rules: dict, profile: dic
                 missing=counts['missing'], shortages=shortages, by_chapter=by_chapter,
                 by_criterion=by_criterion, tiers={k:len(v) for k,v in topics.items()},
                 recent=_recent_report(plans, profile, recent), levels=levels), errors
+
+
+def render_audit(report: dict) -> str:
+    """Stable publication order for both the run and the versioned report."""
+    def names(values):
+        return ', '.join(values) or '없음'
+
+    status = dict(matched='일치', substituted='대체', missing='미배정')
+    labels = dict(chapter='장', topic='주 토픽', criteria='기준', level='수준',
+                  distractor_patterns='오답 패턴')
+    shortages = report['shortages']
+    lines = ['', '## 사전 출제계획 대조', '',
+             f"일치 {report['matched']}문항 · 대체 {report['substituted']}문항 · 미배정 {report['missing']}문항",
+             f"부족 객관식 {shortages['mcq']}문항 · 단답형 {shortages['short']}문항", '']
+    for row in report['rows']:
+        target = f"{row['plan_id']} ({row['expected_chapter']}장)"
+        actual = f"{row['problem_id']} ({row['actual_chapter']}장)" if row['problem_id'] else '없음'
+        line = f"- {target} → {actual} · {status[row['status']]}"
+        if row['differences']:
+            line += ' · 차이 ' + names(labels[k] for k in row['differences'])
+        if row['status'] != 'matched':
+            line += ' · ' + (row['reason'] or '사유 필요')
+        lines.append(line)
+    lines.extend(['', '### 실제 배정과 근거', ''])
+    for ch in sorted(report['by_chapter'], key=int):
+        levels = report['levels'][ch]
+        distribution = ' / '.join(f"{k}단계 {levels[k]}문항" for k in ('1','2','3'))
+        lines.append(f"- {ch}장 · {names(report['by_chapter'][ch])} · {distribution}")
+    for key in sorted(report['by_criterion']):
+        lines.append(f"- 기준 {key} · {names(report['by_criterion'][key])}")
+    lines.append('- 고유 주 토픽 · ' + ' / '.join(f"{k} {report['tiers'][k]}개" for k in TIERS))
+    recent = report['recent']
+    rate = '해당 없음' if recent['ratio'] is None else f"{recent['ratio']:.1%}"
+    lines.append(f"- 최신 패턴 · 목표 {names(recent['target'])} · 실제 {names(recent['actual'])} · 달성률 {rate}")
+    for key in sorted(recent['evidence']):
+        lines.append(f"  - {key} · 근거 {names(recent['evidence'][key])}")
+    return '\n'.join(lines) + '\n'
+
+
+def policy_inputs(repo, scope, manifest, policy, topics, config, quotas):
+    """The selector and the two publication checks consume the same validated inputs."""
+    rules = validate_policy(repo, scope, manifest, policy, config.total)
+    if policy['version'] == 2:
+        return dict(rules=rules)
+    profile = compile_profile(repo, scope, manifest, policy, topics)
+    plans = validate_plan(policy, quotas, topics, rules, profile)
+    return dict(rules=rules, profile=profile, plans=plans)
+
+
+def policy_report(problems, policy, config, *, rules, plans=None, profile=None):
+    trends, gaps = coverage(problems, rules, policy)
+    if policy['version'] == 2:
+        return None, trends, gaps
+    audit, errors = audit_plan(problems, plans, rules, profile, config)
+    return audit, render_audit(audit) + trends, gaps + errors
