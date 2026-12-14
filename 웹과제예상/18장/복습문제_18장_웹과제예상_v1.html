@@ -1440,8 +1440,11 @@ body:not(.at-end) .review-export-bar { display:none; }
     ['ambiguous', '출제 모호'],
   ];
   const KIND = {review:'복습문제', exam:'시험 예상문제'};
-  const GROUP_RULE = '2. 다시 볼 문항을 개념별로 묶고, 반복되거나 선행 개념인 묶음부터 다뤄.';
-  const DEEP_RULE = '2. 오답·애매함·미응답 문항이 없어. 아래 맞힌 문항이 다룬 개념을 조건을 바꾼 변형 질문으로 하나씩 확인해서, 실제로 이해했는지 찍었는지 가려 줘.';
+  const TRIAGE_THRESHOLD = 6;
+  const GROUP_RULE = '다시 볼 문항을 개념별로 묶고, 반복되거나 선행 개념인 묶음부터 다뤄.';
+  const TRIAGE_RULE = '다시 볼 문항을 개념별로 묶어 우선순위 목록을 먼저 보여 주고, ① 전체 진행 ② 최우선 3개 묶음 압축 ③ 혼동 쌍 비교표 먼저 중 내가 고르게 한 뒤 시작해.';
+  const DEEP_RULE = '오답·애매함·미응답 문항이 없어. 아래 맞힌 문항이 다룬 개념을 조건을 바꾼 변형 질문으로 하나씩 확인해서, 실제로 이해했는지 찍었는지 가려 줘.';
+  const EXAM_GUESS_RULE = '이 시험형 기록에는 "애매함 표시"가 없어. 첫 턴에 아래 "맞힌 문항" 중 찍었거나 헷갈렸던 번호가 있는지 한 번 물어보고, 있으면 다시 볼 묶음에 포함해.';
 
   function countBy(items) {
     const counts = {correct:0, unsure:0, incorrect:0, unanswered:0, ambiguous:0, pending:0};
@@ -1481,22 +1484,29 @@ body:not(.at-end) .review-export-bar { display:none; }
   function buildReviewPrompt(record) {
     const items = record.items || [];
     const range = record.range;
+    const isExam = record.kind === 'exam';
     const review = items.filter(item => item.status !== 'correct');
     const correct = items.filter(item => item.status === 'correct');
+    const isTriage = review.length >= TRIAGE_THRESHOLD;
+    const scopeRule = !review.length ? DEEP_RULE : isTriage ? TRIAGE_RULE : GROUP_RULE;
+    const rules = [
+      '먼저 기록에서 보이는 핵심 진단을 짧게 공유해. 확인된 사실(내 선택, 정답)과 네 가설을 구분하고, 정답률만으로 이해도를 단정하지 마.',
+      scopeRule,
+      '한 번에 한 개념만 겨냥한 질문을 하나씩 내. 객관식 질문은 보기를 숫자로 달고 "모르겠다"와 "답은 골랐지만 찍었거나 확신이 없다"를 별도 번호로 넣어(나는 숫자만 답해도 되고, 1줄 이유를 붙이면 그 추론을 우선 진단해). 단, 단답형·용어·기전 핵심을 확인하는 질문은 먼저 보기 없이 핵심어·1줄로 직접 답하게 하고, 내가 "보기 줘"라고 하면 숫자 보기로 전환해.',
+      '원래 문항을 그대로 다시 묻지 말고, 조건이나 비교 대상을 한 가지만 바꾼 새 질문으로 확인해.',
+      '내가 틀리거나 확신이 없으면 맞는 부분과 잘못 연결한 핵심 차이만 2~3줄로 짚고, 바로 재질문하지 마. 그 개념을 재확인 대기열에 넣었다가 다른 개념 1~2개를 다룬 뒤에 조건을 바꾼 질문으로 다시 확인해(남은 개념이 1개뿐이면 다음 턴에 역질문·부정형으로 확인). 이 지연 재확인을 독립적으로 맞혔을 때만 "교정 완료"로 기록하고, 설명 직후 맞힌 것은 원래 알던 것으로 치지 마.',
+      `"출제 모호" 문항은 내 오개념의 증거로 쓰지 마. 해설은 진단 근거로만 쓰고, 이 범위(${range}) 수업 밖 내용으로 넓히지 마.`,
+      '"자기채점 대기" 단답형은 먼저 내 답이 정답·허용답과 같은 뜻인지 판정해 줘.',
+    ];
+    if (isExam && review.length && correct.length) rules.push(EXAM_GUESS_RULE);
+    rules.push('모든 묶음을 다루거나 내가 그만하자고 하면 다음 네 항목으로 정리해 줘: 교정 완료(지연 재확인 통과) / 아직 불안정(다시 볼 개념) / 내 함정 패턴 → 시험장 행동 규칙(조건-행동 1줄씩) / 내일 1분 셀프 테스트 3문항(정답은 맨 아래 분리).');
     const out = [
       '# 생명과학 복기 요청',
       '',
       `너는 내 생명과학 튜터야. 아래는 내가 방금 푼 ${KIND[record.kind] || KIND.review}(${range})의 풀이 기록이야. 이 기록을 출발점으로 내 약한 개념을 찾아 대화로 보완 학습을 진행해 줘.`,
       '',
       '## 진행 규칙',
-      '1. 먼저 기록에서 보이는 핵심 진단을 짧게 공유해. 확인된 사실(내 선택, 정답)과 네 가설을 구분하고, 정답률만으로 이해도를 단정하지 마.',
-      review.length ? GROUP_RULE : DEEP_RULE,
-      '3. 한 번에 한 개념만 겨냥한 질문을 하나씩 내. 보기는 숫자로 달고, "모르겠다"와 "답은 골랐지만 찍었거나 확신이 없다"를 별도 숫자 보기로 넣어. 나는 숫자만 답해도 돼.',
-      '4. 원래 문항을 그대로 다시 묻지 말고, 조건이나 비교 대상을 한 가지만 바꾼 새 질문으로 확인해.',
-      '5. 내가 틀리거나 확신이 없으면 맞는 부분과 잘못 연결한 부분을 짚고, 표현을 바꾼 재확인 질문을 한 번 더 내. 설명을 본 뒤 맞힌 것은 "코칭 후 이해"로 기록하고 원래 알던 것으로 치지 마.',
-      `6. "출제 모호" 문항은 내 오개념의 증거로 쓰지 마. 해설은 진단 근거로만 쓰고, 이 범위(${range}) 수업 밖 내용으로 넓히지 마.`,
-      '7. "자기채점 대기" 단답형은 먼저 내 답이 정답·허용답과 같은 뜻인지 판정해 줘.',
-      '8. 모든 묶음을 다루거나 내가 그만하자고 하면 다음 다섯 항목으로 정리해 줘: 내가 어려웠던 부분 / 코칭한 부분 / 학습한 부분 / 아직 어려운 부분 / 복습해야 할 부분.',
+      ...rules.map((rule, i) => `${i + 1}. ${rule}`),
       '',
       '## 기록 요약',
       `- 자료: ${record.documentId}`,
@@ -1513,11 +1523,13 @@ body:not(.at-end) .review-export-bar { display:none; }
       });
     }
     if (correct.length) {
-      out.push('## 확신 있게 맞힌 문항');
+      out.push(isExam ? '## 맞힌 문항 (시험형: 찍기·애매함 미구분)' : '## 확신 있게 맞힌 문항');
       correct.forEach(item => out.push(`- ${item.id}. ${item.title}`));
       out.push('');
     }
-    out.push('준비됐으면 핵심 진단부터 공유하고 첫 질문을 내 줘.');
+    out.push(isTriage
+      ? '준비됐으면 핵심 진단과 개념 묶음 우선순위를 공유하고 진행 방식을 물어봐 줘.'
+      : '준비됐으면 핵심 진단부터 공유하고 첫 질문을 내 줘.');
     return out.join('\n') + '\n';
   }
 

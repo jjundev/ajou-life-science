@@ -66,8 +66,11 @@ def test_results_prompt_and_review_roundtrip(repo, width, scheme):
         expect(page.locator('#prompt-status')).to_have_text('복기 프롬프트를 복사했어요. AI 채팅에 붙여 넣으세요.')
         copied=page.evaluate('window.__copied')
         assert '시험 예상문제(' in copied
-        review=copied[copied.index('## 다시 볼 문항'):copied.index('## 확신 있게 맞힌 문항')]
-        correct=copied[copied.index('## 확신 있게 맞힌 문항'):]
+        assert '이 시험형 기록에는 "애매함 표시"가 없어.' in copied
+        assert '우선순위 목록을 먼저 보여 주고' in copied
+        correct_heading='## 맞힌 문항 (시험형: 찍기·애매함 미구분)'
+        review=copied[copied.index('## 다시 볼 문항'):copied.index(correct_heading)]
+        correct=copied[copied.index(correct_heading):]
         assert '#### p2.' in section(review,'### 오답')
         assert '#### p2. p2.' not in copied
         assert '보기:\n- [A] ' in section(review,'### 오답') and '내 답: [A] / 정답: [' in review

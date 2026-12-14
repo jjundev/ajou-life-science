@@ -70,12 +70,31 @@ test('입력 원문 보존', () => {
   assert.ok(out.includes(`내 답: "${raw}"`));
 });
 
-test('kind와 범위 표기', () => {
-  assert.ok(api.buildReviewPrompt({...record, kind:'exam', range:'1장-6장'}).includes('방금 푼 시험 예상문제(1장-6장)의 풀이 기록'));
+test('kind와 범위 표기 및 신규 규칙(지연 재확인·하이브리드·종료 4항목·트리아지·시험형 찍기 확인)', () => {
+  const examOut = api.buildReviewPrompt({...record, kind:'exam', range:'1장-6장'});
+  assert.ok(examOut.includes('방금 푼 시험 예상문제(1장-6장)의 풀이 기록'));
+  assert.ok(examOut.includes('## 맞힌 문항 (시험형: 찍기·애매함 미구분)\n'));
+  assert.ok(!examOut.includes('## 확신 있게 맞힌 문항'));
+  assert.ok(examOut.includes('8. 이 시험형 기록에는 "애매함 표시"가 없어.'));
+  assert.ok(examOut.includes('9. 모든 묶음을 다루거나'));
+
   const out = api.buildReviewPrompt(record);
   assert.ok(out.startsWith('# 생명과학 복기 요청\n\n너는 내 생명과학 튜터야. 아래는 내가 방금 푼 복습문제(0929)의 풀이 기록이야.'));
+  assert.ok(out.includes('먼저 보기 없이 핵심어·1줄로 직접 답하게 하고'));
+  assert.ok(out.includes('바로 재질문하지 마. 그 개념을 재확인 대기열에 넣었다가'));
   assert.ok(out.includes('이 범위(0929) 수업 밖 내용으로 넓히지 마.'));
+  assert.ok(!out.includes('이 시험형 기록에는 "애매함 표시"가 없어.'));
+  assert.ok(out.includes('8. 모든 묶음을 다루거나 내가 그만하자고 하면 다음 네 항목으로 정리해 줘: 교정 완료(지연 재확인 통과) / 아직 불안정(다시 볼 개념) / 내 함정 패턴 → 시험장 행동 규칙(조건-행동 1줄씩) / 내일 1분 셀프 테스트 3문항(정답은 맨 아래 분리).'));
   assert.equal(out.trimEnd().split('\n').pop(), '준비됐으면 핵심 진단부터 공유하고 첫 질문을 내 줘.');
+
+  const many = Array.from({length: 6}, (_, i) => mcq(`p${i + 1}`, 'incorrect', '1'));
+  const triageOut = api.buildReviewPrompt({...record, items: [...many, mcq('p7', 'correct', '2')]});
+  assert.ok(triageOut.includes('2. 다시 볼 문항을 개념별로 묶어 우선순위 목록을 먼저 보여 주고'));
+  assert.equal(triageOut.trimEnd().split('\n').pop(), '준비됐으면 핵심 진단과 개념 묶음 우선순위를 공유하고 진행 방식을 물어봐 줘.');
+
+  const examAllCorrect = api.buildReviewPrompt({...record, kind:'exam', items:[mcq('p1', 'correct', '2')]});
+  assert.ok(!examAllCorrect.includes('이 시험형 기록에는 "애매함 표시"가 없어.'));
+  assert.ok(examAllCorrect.includes('## 맞힌 문항 (시험형: 찍기·애매함 미구분)\n'));
 });
 
 function fakeWin({clipboard, exec}) {
