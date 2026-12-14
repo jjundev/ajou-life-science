@@ -96,3 +96,18 @@ def evidence_case(repo):
     policy = dict(version=3, observations=observations, evidence=rows, conflicts=[],
                   patterns=[dict(id='pat', axis='stem', label='비교', evidence_ids=['a','b'])])
     return scope, manifest, policy
+
+
+def design_case(repo, fmt: str) -> tuple[dict, dict]:
+    candidate = copy.deepcopy(next(c for c in make_candidates(repo, (1,)) if c['format'] == fmt))
+    candidate.update(evidence_ids=['a'], pattern_ids=['observed-pattern'])
+    profile = {'patterns': {'observed-pattern': dict(axis='distractor', status='single', evidence_ids=['a'])}}
+    if fmt == 'mcq':
+        analysis = dict(confusion='합성 역할 혼동', plausible_reason='각 역할이 비슷하다',
+                        rejection_reason='발문의 조건과 일치하지 않는다', ambiguity_check='조건을 확인했다')
+        candidate['distractors'] = {
+            'A': dict(analysis, origin='observed', pattern_id='observed-pattern'),
+            'C': dict(analysis, origin='authored', pattern_id=None),
+            'D': dict(analysis, origin='authored', pattern_id=None),
+        }
+    return candidate, profile
