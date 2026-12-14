@@ -129,3 +129,37 @@ def test_both_originals_and_duplicate_filter(six_chapter_candidates,topics):
     result = select_candidates(rows+[dup],parse_scope('1~6'),topics,config=ExamConfig(8,0,True))
     assert sorted(p['origin'] for p in result.problems) == ['past','web']
     assert result.shortages[0]['missing'] == 6
+
+
+def test_original_mutation(repo):
+    from exam_sources import inventory, verified_originals, web_candidates
+    from test_sources import four_options, save_bank
+
+    save_bank(repo, *four_options(repo))
+    scope = parse_scope('1')
+    manifest = inventory(repo, scope)
+    rows, _ = web_candidates(repo, scope)
+    assert list(verified_originals(repo,scope,manifest,rows)) == rows
+    mutated = rows[0]
+    mutated['options'].reverse()
+    mutated['problem_html'] = (mutated['problem_html'].split('<ul class="choices">')[0]
+                               + '<ul class="choices">'
+                               + ''.join(f'<li>{o["text"]}</li>' for o in mutated['options']) + '</ul>')
+    mutated['original_payload_sha256'] = payload(mutated)
+    assert not list(verified_originals(repo,scope,manifest,[mutated]))
+
+
+def test_no_pdf_quota(repo):
+    from exam_fixtures import make_v3_case
+    from exam_sources import inventory
+    from test_selection import choose
+    from test_sources import four_options, save_bank
+
+    save_bank(repo, *four_options(repo, 18))
+    scope, config = parse_scope('17~18'), ExamConfig(10,5)
+    assert not any(s['role'] == 'past_pdf' for s in inventory(repo,scope)['sources'])
+    case = make_v3_case(repo, scope, config)
+    case['candidates'] = [c for c in case['candidates'] if c['origin'] != 'past']
+    result = choose(case, config)
+    assert [r["total"] for r in result.quotas.values()] == [8,7]
+    assert not result.shortages

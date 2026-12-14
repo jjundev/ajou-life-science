@@ -146,3 +146,32 @@ def test_past_moved_and_missing(repo):
     assert report['levels']['18']['2'] == 2
     assert report['tiers']['D'] == 1
     assert audit(case, case['problems'], config)[1]
+
+
+def test_past_plan_reallocation(repo):
+    from exam_contract import payload
+    from exam_sources import sha, verified_originals
+    from test_selection import choose
+
+    scope, config = parse_scope('17~18'), ExamConfig(2,0,True)
+    pdf = repo / '23, 24 소스/18강.pdf'
+    pdf.parent.mkdir()
+    pdf.write_text('TEST ONLY')
+    case = make_v3_case(repo, scope, config)
+    rows = [c for c in case['candidates'] if c['primary_chapter'] == 18 and c['format'] == 'mcq'][:2]
+    for i, c in enumerate(rows):
+        ref = dict(role='past_pdf', path=pdf.relative_to(repo).as_posix(), sha256=sha(pdf), locator=f'p{i+1}')
+        c.update(origin='past', mode='original', transformation='', source_refs=[ref],
+                 original_payload_sha256=payload(c))
+    case['candidates'] = list(verified_originals(repo, scope, inventory(repo, scope), rows))
+    result = choose(case, config)
+    assert {p["plan_id"] for p in result.problems} == {"C17-mcq-01","C18-mcq-01"}
+    report, errors = audit(case, result.problems, config)
+    assert not errors and not result.shortages
+    assert report["substituted"] == 1
+    assert report["matched"] == 1
+    assert report["by_criterion"]["r17"] == []
+    assert report["by_criterion"]["r18"] == ['p1','p2']
+    result = choose(dict(case, candidates=[]), config)
+    assert not result.problems
+    assert result.shortages[0]['missing'] == 2
