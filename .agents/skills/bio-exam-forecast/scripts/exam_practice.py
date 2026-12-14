@@ -72,4 +72,9 @@ def render_practice(exam, pack):
         NOTE_HREF='', TOC=toc, PARTS=parts,
         FOOTER='연습용 구성입니다.', SCRIPTS=scripts)
     text = re.sub(r'\{\{([A-Z_]+)\}\}', lambda match:values[match[1]], template)
-    return review_interaction.install(text, names(pack)['practice'])
+    text = review_interaction.install(text, names(pack)['practice'])
+    # Existing practice files are checked against a byte-for-byte rerender.
+    if pack.get('trend_version') == 3 and pack['counts']['short']:
+        script = (Path(__file__).resolve().parents[1] / 'assets/practice-short.js').read_text(encoding='utf-8')
+        text = text.replace('</body>', '<script>' + script + '</script></body>')
+    return text

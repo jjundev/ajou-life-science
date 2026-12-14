@@ -27,3 +27,58 @@ def test_isolated_plan_loader():
     probe = "import sys; sys.path.insert(0,sys.argv[1]); import mpe_exam; mpe_exam.exam_api(); assert 'exam_plan' in sys.modules"
     proc = subprocess.run([sys.executable,"-I","-c",probe,str(explain_scripts)],capture_output=True,text=True)
     assert proc.returncode == 0, proc.stderr
+
+
+@pytest.mark.parametrize('answer,grade', [('합성 답', '자동 일치'), ('aa', '자기채점 대기')])
+def test_practice_short_return_reset_and_reload(repo, tmp_path, answer, grade):
+    from pathlib import Path
+    from playwright.sync_api import sync_playwright
+    from exam_build import load
+    from exam_cli import main
+    from test_cli import authored
+
+    run = tmp_path / 'run'
+    args = ['--run', str(run)]
+    assert main(['prepare', '--repo', str(repo), '--scope', '18', '--mcq', '0', '--short', '1', *args]) == 0
+    authored(repo, run)
+    for command in ('select', 'build'):
+        assert main([command, *args]) == 0
+    exam = Path(load(run / 'run.json')['question_html'])
+    practice = exam.with_name(exam.name.replace('_v', '_연습형_v'))
+    other = exam.parent / '문제해설_18장_시험예상_v1.html'
+    other.write_text(f'<meta charset="utf-8"><a href="{practice.name}#p1">돌아가기</a>')
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(practice.as_uri() + '#p1')
+        field = page.locator('#p1 input')
+        status = page.locator('#p1 .review-status')
+
+        def round_trip():
+            page.locator('#open-explanation').click()
+            page.get_by_text('돌아가기').click()
+            page.locator('#p1.review-ready').wait_for()
+
+        field.fill(answer)
+        round_trip()
+        assert field.input_value() == answer and field.is_enabled()
+        assert status.inner_text() == ''
+        page.locator('#p1 .check-answer').click()
+        assert page.locator('#progress-n').text_content() == '1'
+        page.locator('#solved-btn').click()
+        round_trip()
+        assert page.locator('#progress-n').text_content() == '0'
+        assert field.input_value() == answer and field.is_disabled()
+        assert status.inner_text() == grade
+        page.locator('#p1 .review-reset').click()
+        round_trip()
+        assert field.input_value() == '' and field.is_enabled()
+        assert status.inner_text() == ''
+        field.fill(answer)
+        field.press('Enter')
+        assert status.inner_text() == grade
+        page.reload()
+        assert field.input_value() == '' and field.is_enabled()
+        assert status.inner_text() == ''
+        browser.close()
