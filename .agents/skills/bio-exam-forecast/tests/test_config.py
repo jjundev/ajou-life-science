@@ -3,7 +3,7 @@ import pytest
 from exam_build import dump, load
 from exam_cli import main
 from exam_contract import ExamConfig, ExamError, parse_scope, payload, validate_pack
-from exam_fixtures import approve_questions, make_candidates, ROOT
+from exam_fixtures import approve_questions, ROOT
 from exam_selection import allocate_quotas, select_candidates, source_targets, TARGETS
 from exam_sources import past_short_draft, sha
 from test_cli import authored
@@ -93,12 +93,13 @@ def test_dynamic_exam(repo,tmp_path,m,s,monkeypatch):
         assert main([command,'--run',str(run)]) == 1
 
 
-def test_originals_reallocate_and_report(repo,tmp_path):
-    pdf = repo/'23, 24 소스/1강 합본.pdf'
+@pytest.mark.parametrize('suffix', ['pdf', 'PDF'])
+def test_originals_reallocate_and_report(repo,tmp_path,suffix):
+    pdf = repo/f'23, 24 소스/1강 합본.{suffix}'
     pdf.parent.mkdir()
     pdf.write_bytes(b'TEST ONLY')
     run = prepare(repo,tmp_path,3,2,'--past-only')
-    rows = make_candidates(repo,(1,))
+    rows = [c for c in load(run/'candidates.json') if c['primary_chapter']==1]
     ref = dict(path=pdf.relative_to(repo).as_posix(),role='past_pdf',sha256=sha(pdf),locator='p1')
     for c in rows[1:4]:
         c.update(mode='original',origin='past',transformation='',source_refs=[ref],
@@ -112,11 +113,20 @@ def test_originals_reallocate_and_report(repo,tmp_path):
     assert pack['shortages'][0]['missing'] == 1
     assert all(p['origin']=='past' and p['mode']=='original' for p in pack['problems'])
     assert '"past": 4' in (path.parent/'.pack/v1/selection-report.md').read_text()
+    audit = pack['plan_audit']
+    assert audit['shortages'] == dict(mcq=0,short=1)
+    assert audit['by_chapter']['1'] == ['p1','p2','p3','p4']
+    assert audit['substituted'] and audit['missing']==1
+    assert audit == load(run/'selection.json')['plan_audit']
     pack['problems'][0]['origin']='new'
     assert validate_pack(pack)
     dump(run/'candidates.json',rows[4:20])
     assert main(['select','--run',str(run)]) == 1
+    assert load(run/'run.json')['state'] == 'shortage'
     assert main(['build','--run',str(run)]) == 1
+    dump(run/'candidates.json',rows)
+    assert main(['select','--run',str(run)]) == 0
+    assert main(['build','--run',str(run)]) == 0
 
 
 def test_both_originals_and_duplicate_filter(six_chapter_candidates,topics):
@@ -129,3 +139,37 @@ def test_both_originals_and_duplicate_filter(six_chapter_candidates,topics):
     result = select_candidates(rows+[dup],parse_scope('1~6'),topics,config=ExamConfig(8,0,True))
     assert sorted(p['origin'] for p in result.problems) == ['past','web']
     assert result.shortages[0]['missing'] == 6
+
+
+def test_original_mutation(repo):
+    from exam_sources import inventory, verified_originals, web_candidates
+    from test_sources import four_options, save_bank
+
+    save_bank(repo, *four_options(repo))
+    scope = parse_scope('1')
+    manifest = inventory(repo, scope)
+    rows, _ = web_candidates(repo, scope)
+    assert list(verified_originals(repo,scope,manifest,rows)) == rows
+    mutated = rows[0]
+    mutated['options'].reverse()
+    mutated['problem_html'] = (mutated['problem_html'].split('<ul class="choices">')[0]
+                               + '<ul class="choices">'
+                               + ''.join(f'<li>{o["text"]}</li>' for o in mutated['options']) + '</ul>')
+    mutated['original_payload_sha256'] = payload(mutated)
+    assert not list(verified_originals(repo,scope,manifest,[mutated]))
+
+
+def test_no_pdf_quota(repo):
+    from exam_fixtures import make_v3_case
+    from exam_sources import inventory
+    from test_selection import choose
+    from test_sources import four_options, save_bank
+
+    save_bank(repo, *four_options(repo, 18))
+    scope, config = parse_scope('17~18'), ExamConfig(10,5)
+    assert not any(s['role'] == 'past_pdf' for s in inventory(repo,scope)['sources'])
+    case = make_v3_case(repo, scope, config)
+    case['candidates'] = [c for c in case['candidates'] if c['origin'] != 'past']
+    result = choose(case, config)
+    assert [r["total"] for r in result.quotas.values()] == [8,7]
+    assert not result.shortages

@@ -4,11 +4,10 @@ import re
 from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote,urlsplit
-from exam_contract import ExamConfig,ExamError,Scope,validate_pack,payload
+from exam_contract import ExamConfig,ExamError,Scope,validate_pack,payload,digest
 from exam_sources import verified_originals,assert_fresh,sha,local,web_candidates
-from exam_build import load,blueprint,question_input_hash,initial_question_review,REVIEW_NAMES,BINDINGS,card_html,exam_shared_files
-from exam_trends import validate_policy,coverage
-from exam_selection import allocate_quotas
+from exam_build import load,blueprint,question_input_hash,initial_question_review,REVIEW_NAMES,BINDINGS,card_html,exam_shared_files,publication_report
+from exam_selection import REPORT_PREFIX, allocate_quotas
 from exam_dom import parse,inner,outer
 
 def locate(question):
@@ -40,7 +39,10 @@ def check_set(html,*,require_reviews=False):
  errors=[]
  try:
   html=Path(html).resolve();repo,src=locate(html);pack=load(src/'pack.json');manifest=load(src/'source-manifest.json')
-  errors.extend(validate_pack(pack));assert_fresh(repo,manifest)
+  errors.extend(validate_pack(pack))
+  if errors:return errors
+  scope=Scope(tuple(pack['scope']))
+  assert_fresh(repo,manifest,scope=scope if pack.get('trend_version')==3 else None)
   if pack['range']!=html.parent.name or src.name!=f'v{pack["version"]}':errors.append('pack 범위/버전 불일치')
   if load(src/'scope.json')!=pack['scope_data']:errors.append('scope/pack 불일치')
   if (src/'blueprint.md').read_text(encoding='utf-8')!=blueprint(pack):errors.append('blueprint 불일치')
@@ -58,13 +60,21 @@ def check_set(html,*,require_reviews=False):
     row=source_rows.get(ref['path'])
     if not row or row['status']!='present' or row['sha256']!=ref['sha256']:errors.append('근거 manifest 불일치: '+ref['path'])
   policy=pack.get('policy_summary',{})
-  if 'trend_version' in pack or 'version' in policy:
-   rules=validate_policy(repo,Scope(tuple(pack['scope'])),manifest,policy,config.total)
-   report,gaps=coverage(pack['problems'],rules,policy)
+  if 'version' in policy:
+   audit,report,gaps=publication_report(repo,scope,manifest,pack,config)
    errors.extend(gaps)
-   if not (src/'selection-report.md').read_text(encoding='utf-8').endswith(report):
+   stored=(src/'selection-report.md').read_text(encoding='utf-8')
+   if audit is not None:
+    if digest(pack['plan_audit'])!=digest(audit):errors.append('출제계획 감사 불일치')
+    # The summary must start immediately after the fixed introduction.
+    if not stored.startswith(REPORT_PREFIX+'{'):
+     errors.append('선정 보고서 머리말 불일치')
+    else:
+     _,end=json.JSONDecoder().raw_decode(stored,len(REPORT_PREFIX))
+     if stored[end:]!='\n'+report:errors.append('계획·경향 보고서 불일치')
+   elif not stored.endswith(report):
     errors.append('장별 경향 보고서 불일치')
-  q=allocate_quotas(Scope(tuple(pack['scope'])),config)
+  q=allocate_quotas(scope,config)
   actual=Counter((p['primary_chapter'],p['format']) for p in pack['problems'])
   for ch,quota in q.items():
    for fmt in ('mcq','short'):
@@ -110,7 +120,7 @@ def check_set(html,*,require_reviews=False):
     for mode in ('practice','exam'):
      r=modes.get(mode,{})
      if r.get('status')!='pass' or not r.get('reviewer') or not r.get('evidence'):errors.append('미완료 풀이형 브라우저 검토: '+mode)
- except (OSError,ValueError,KeyError,TypeError,IndexError,StopIteration) as exc:errors.append(str(exc))
+ except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError,StopIteration) as exc:errors.append(str(exc))
  return errors
 
 def completion_status(question_html,explanation_html,workflow):

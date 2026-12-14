@@ -9,8 +9,8 @@ import shutil
 from pathlib import Path
 from exam_contract import actual_counts,ExamError,Scope,digest,validate_pack
 from exam_sources import ROOT,sha,local,snapshot,assert_fresh,_module
-from exam_trends import validate_policy,coverage
-from exam_selection import source_targets,selection_report
+from exam_plan import policy_inputs, policy_report
+from exam_selection import allocate_quotas, source_targets,selection_report
 
 ASSETS=Path(__file__).resolve().parents[1]/'assets'
 web_assets = _module('bio_web_assets', ROOT/'.agents/skills/bio-problem-explain/scripts/bio_web_assets.py')
@@ -36,6 +36,13 @@ def init_version(repo,scope):
 def blueprint(pack):
  return '| ID | 후보 | 장 | 형식 | 가족 | 정답 |\n|---|---|---|---|---|---|\n'+''.join(f'| {p["id"]} | {p["candidate_id"]} | {p["primary_chapter"]} | {p["format"]} | {p["family_id"]} | {json.dumps(p["answer"],ensure_ascii=False)} |\n' for p in pack['problems'])
 
+def publication_report(repo, scope, manifest, pack, config):
+    policy = pack['policy_summary']
+    topics = {t['id']: t for t in pack['scope_data']['topics']}
+    inputs = policy_inputs(repo, scope, manifest, policy, topics, config, allocate_quotas(scope, config))
+    return policy_report(pack['problems'], policy, config, **inputs)
+
+
 def write_pack(src,selection,scope_data,manifest,policy_notes,policy_summary):
  src=Path(src)
  config=selection.config
@@ -51,15 +58,17 @@ def write_pack(src,selection,scope_data,manifest,policy_notes,policy_summary):
   p.setdefault('concept_summary', ' · '.join(dict.fromkeys(topics[t] for t in p['topic_ids'])))
   problems.append(p)
  pack=dict(schema_version=1,profile='exam',scope=list(scope.chapters),range=scope.label,version=int(src.name[1:]),config=vars(config),counts=actual_counts(problems),shortages=list(selection.shortages),targets=[dict(format=k[0],origin=k[1],mode=k[2],target=v) for k,v in source_targets(config).items()],policy_summary=policy_summary,problems=problems,scope_data=scope_data,source_manifest='source-manifest.json')
- errors=validate_pack(pack)
- if errors:raise ExamError('\n'.join(errors))
  report=selection_report(selection)
  if 'version' in policy_summary:
-  rules=validate_policy(src.parents[3],scope,manifest,policy_summary,config.total)
-  extra,gaps=coverage(problems,rules,policy_summary)
+  pack['trend_version']=policy_summary['version']
+  if pack['trend_version']==3:
+   assert_fresh(src.parents[3],manifest,scope=scope)
+  audit,extra,gaps=publication_report(src.parents[3],scope,manifest,pack,config)
   if gaps:raise ExamError('\n'.join(gaps))
+  if audit is not None:pack['plan_audit']=audit
   report+=extra
-  pack['trend_version']=2
+ errors=validate_pack(pack)
+ if errors:raise ExamError('\n'.join(errors))
  dump(src/'pack.json',pack);dump(src/'scope.json',scope_data);dump(src/'candidates.json',[dict({k:v for k,v in p.items() if k not in ('id','candidate_id')},id=p['candidate_id']) for p in problems]);dump(src/'source-manifest.json',manifest)
  (src/'policy-notes.md').write_text(policy_notes,encoding='utf-8');(src/'blueprint.md').write_text(blueprint(pack),encoding='utf-8');(src/'selection-report.md').write_text(report,encoding='utf-8')
  return pack
@@ -156,7 +165,7 @@ def render_exam(repo,src):
  if src.name!=f'v{pack["version"]}' or src.parent.parent.name!=scope.label:raise ExamError('manifest 범위/버전 경로 불일치')
  errors=validate_pack(pack)
  if errors:raise ExamError('\n'.join(errors))
- assert_fresh(repo,manifest)
+ assert_fresh(repo,manifest,scope=scope if pack.get('trend_version')==3 else None)
  try:
   web_assets.verified_files(repo)
  except ValueError as exc:

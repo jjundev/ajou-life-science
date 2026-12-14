@@ -44,3 +44,20 @@ source-manifest는 sources[{path,role,status:present|missing,sha256:null 또는 
 ```
 
 style_basis의 각 항목은 criterion_id에 기준 id를 쓰고 criterion은 그 기준과, path·sha256·locator는 연결된 관찰과 일치시킨다. format은 mcq/short/any 중 하나이며 primary_chapter와 형식에 맞는 적용 기준만 허용한다. application은 문항별로 직접 쓴다. 기존 버전 없는 정책의 발행본은 기존 계약으로 검증한다.
+
+## 사전 출제계획과 결과 대조 (policy_summary.version 3)
+
+v2의 관찰·기준·목표를 유지하고 [근거와 경향](authoring.md)의 `evidence`, `patterns`, `conflicts`와 `plan` 목록을 추가한다. 후보 원문을 검토하거나 새 문제를 쓰기 전에 배정된 모든 행을 채운다. 객관식부터 장·순번 오름차순으로 생성된 ID와 장, 형식을 보존한다. 0문항인 장은 계획 행이 없다.
+
+`plan`의 한 행 예시
+
+```json
+{"id":"C17-mcq-01","chapter":17,"format":"mcq","topic_id":"t17-competition","priority_tier":"B","evidence_ids":["e17-web","e17-lecture"],"criterion_ids":["r17-effect"],"target_level":2,"reasoning":"두 종의 개체 수 변화를 각각 읽고 종 사이의 관계를 판별한다.","distractor_patterns":["reverse-effect"],"deviation_reason":""}
+```
+
+- `topic_id`는 해당 장의 포함 토픽이다. `priority_tier`는 이 토픽의 전체 근거로 계산한 등급과 일치해야 한다. `evidence_ids`에는 이 토픽의 근거를 한 건 이상 연결한다. 예시에서는 평가와 강의 강조가 B를 뒷받침한다.
+- `criterion_ids`는 같은 장·형식에 적용할 기준을 한 개 이상 담는다. `target_level`은 정수 1~3이고 `reasoning`에는 판단 과정을 적는다. `distractor_patterns`에는 연결된 근거에서 관찰한 오답 패턴 ID만 넣는다. 미관찰·단답형은 빈 목록을 쓴다.
+- 후보의 `primary_topic_id`는 `topic_ids` 중 주 장 소속이다. `evidence_ids`에는 해당 주 토픽의 근거를, `pattern_ids`에는 그 근거와 연결된 실제 적용 패턴을 넣는다. 신규·변형 객관식의 오답 패턴은 실제 보기 분석과 일치해야 한다. 표본 없음은 인용할 수 없다.
+- 선정된 복사본의 `plan_id`로 발행 순서의 p1~pN과 최초 계획을 연결한다. 주 장, 주 토픽, 필수 기준, 수준, 필수 오답 패턴 순서로 차이를 기록한다. `matched`는 일치, `substituted`는 대체, `missing`은 미배정이다. 대체는 계획의 `deviation_reason`에 구체적인 사유가 필요하다. 중복·미연결·형식·범위 오류를 사유로 면제할 수 없다.
+- 기출 전용의 같은 형식 장 이동과 실제 원문 부족에는 각각 재배정·부족 사유가 자동 기록된다. 이동분은 실제 장·기준에만 집계한다. 일반 모드 부족이나 합계 0은 발행할 수 없다. 모든 모드에서 기준 미반영·목표 이탈은 기존 기준별 사유 검사도 통과해야 한다.
+- 감사 결과의 일치와 대체 합계는 실제 문항 수이며 여기에 형식별 부족분을 더하면 계획 수가 된다. 실제 장·적용 기준별 번호, 등급별 고유 주 토픽 수, 장별 난이도 분포를 집계한다. 최신 패턴 목표는 계획 근거와 연결된 최신 패턴의 고유 ID 집합이며 오답 영역은 명시한 패턴만 포함한다. 실제는 후보의 적용 패턴에 연결된 후보 근거가 최신일 때만 센다. 달성 비율은 목표 중 실제 반영된 비율이며 분모가 0이면 null(해당 없음)이다.

@@ -5,10 +5,11 @@ import sys
 from pathlib import Path
 from exam_contract import ExamConfig,ExamError,parse_scope,Selection,digest
 from exam_sources import verified_originals,inventory,assert_fresh,web_candidates,past_candidates,local
-from exam_selection import select_candidates,selection_report
+from exam_selection import allocate_quotas,select_candidates,selection_report
 from exam_build import dump,load,init_version,write_pack,build_exam
 from exam_check import check_set,completion_status
-from exam_trends import policy_template,validate_policy,coverage
+from exam_trends import policy_template
+from exam_plan import plan_rows,policy_inputs,policy_report
 from exam_blind import write_blind
 
 def _budget(run,workflow):
@@ -27,13 +28,26 @@ def _author_hash(run):
     config=ExamConfig(**load(run/'run.json').get('config',{}))
     return digest([vars(config)]+[(name,(run/name).read_text(encoding='utf-8')) for name in ('selection.json','candidates.json','scope.json','policy-notes.md','policy-summary.json','source-manifest.json')])
 
-def _read(run):
-    run=Path(run).resolve();w=load(run/'run.json');_budget(run,w)
+def _read(run, *, reselect=False):
+    run=Path(run).resolve();w=load(run/'run.json')
+    if reselect:
+        # Invalidate before any fallible read, including freshness checks. Restoring
+        # the old bytes after a failure must not resurrect a prior selection.
+        w.update(state='prepared',question_html=None,needs_new_version=True)
+        w.pop('selection_input_hash',None)
+        dump(run/'run.json',w)
+    _budget(run,w)
     repo=Path(w['repo'])
     if not repo.is_absolute() or not repo.is_dir():raise ExamError('repo 절대 경로 필요')
-    assert_fresh(repo,load(run/'source-manifest.json'))
+    manifest=load(run/'source-manifest.json')
+    version=w.get('policy_version',2)
+    if (type(version) is not int or version not in (2,3)
+            or (version!=3 and 'past_pdf_chapters' in manifest)):
+        raise ExamError('실행 정책 버전 누락 또는 불일치')
+    scope=parse_scope(w['scope'])
+    assert_fresh(repo,manifest,scope=scope if version==3 else None)
     if w.get('src'):
-        src=Path(w['src']);root=local(repo,'시험예상/'+parse_scope(w['scope']).label)/'.pack'
+        src=Path(w['src']);root=local(repo,'시험예상/'+scope.label)/'.pack'
         if src.resolve().parent!=root.resolve():raise ExamError('src 경로 불일치')
     return run,w,repo
 
@@ -57,19 +71,29 @@ def main(argv=None):
             if run.is_symlink() or (run.exists() and (not run.is_dir() or any(run.iterdir()))):raise ExamError('RUN은 새 빈 폴더여야 합니다')
             manifest=inventory(repo,scope);web,excluded=web_candidates(repo,scope)
             run.mkdir(parents=True,exist_ok=True);dump(run/'source-manifest.json',manifest);dump(run/'candidates.json',web+past_candidates(repo,scope));dump(run/'exclusions.json',excluded)
-            dump(run/'scope.json',dict(chapters=list(scope.chapters),topics=[]));dump(run/'policy-summary.json',policy_template(repo,scope,manifest))
+            policy=policy_template(repo,scope,manifest,version=3)
+            policy['plan']=plan_rows(allocate_quotas(scope,config))
+            dump(run/'scope.json',dict(chapters=list(scope.chapters),topics=[]));dump(run/'policy-summary.json',policy)
             (run/'policy-notes.md').write_text('',encoding='utf-8')
-            dump(run/'repair-history.json',[]);dump(run/'run.json',dict(config=vars(config),repo=str(repo),scope=scope.label,repairs_used=0,src=None,question_html=None,state='prepared'))
+            dump(run/'repair-history.json',[]);dump(run/'run.json',dict(policy_version=3,config=vars(config),repo=str(repo),scope=scope.label,repairs_used=0,src=None,question_html=None,state='prepared'))
             print(run);return 0
-        run,w,repo=_read(args.run)
+        run,w,repo=_read(args.run,reselect=args.command=='select')
         if args.command=='repair':record_repair(run,args.reason);return 0
         scope=parse_scope(w['scope'])
         config=ExamConfig(**w.get('config',{}))
         if args.command in ('check','blind','status') and w.get('question_html'):
-            if config!=ExamConfig(**load(Path(w['src'])/'pack.json').get('config',{})):
+            if w.get('policy_version')==3 and w.get('selection_input_hash')!=_author_hash(run):
+                raise ExamError('저작 입력 변경: select부터 다시 실행하세요')
+            pack=load(Path(w['src'])/'pack.json')
+            if w.get('policy_version',2)!=pack.get('trend_version',2):
+                raise ExamError('실행·발행 정책 버전 불일치')
+            if config!=ExamConfig(**pack.get('config',{})):
                 raise ExamError('설정 변경: select부터 다시 실행하세요')
         if args.command=='select':
             scope_data=load(run/'scope.json');policy=load(run/'policy-summary.json')
+            if (not isinstance(policy,dict) or policy.get('version')!=w.get('policy_version',2)
+                    or (policy.get('version')==2 and 'plan' in policy)):
+                raise ExamError('실행·저작 정책 버전 불일치')
             if scope_data['chapters']!=list(scope.chapters) or not scope_data['topics'] or not (run/'policy-notes.md').read_text(encoding='utf-8').strip() or not policy.get('reason'):raise ExamError('scope/정책 읽기·적용 저작 필요')
             previous=[];folder=local(repo,'시험예상/'+scope.label)/'.pack'
             if folder.exists():
@@ -78,16 +102,17 @@ def main(argv=None):
                 for f in sorted(folder.glob('v*/pack.json')):
                     if f.parent.resolve() not in owned:previous.extend(load(f)['problems'])
             manifest=load(run/'source-manifest.json')
-            rules=validate_policy(repo,scope,manifest,policy,config.total)
+            topics={t['id']:t for t in scope_data['topics']}
+            inputs=policy_inputs(repo,scope,manifest,policy,topics,config,allocate_quotas(scope,config))
             candidates=load(run/'candidates.json')
             if config.past_only:
                 candidates=verified_originals(repo,scope,manifest,candidates)
-            result=select_candidates(candidates,scope,{t['id']:t for t in scope_data['topics']},previous=tuple(previous),rules=rules,config=config)
-            report,gaps=coverage(result.problems,rules,policy)
+            result=select_candidates(candidates,scope,topics,previous=tuple(previous),config=config,**inputs)
+            audit,report,gaps=policy_report(result.problems,policy,config,**inputs)
             (run/'selection-report.md').write_text(selection_report(result)+report,encoding='utf-8')
-            dump(run/'selection.json',dict(problems=result.problems,quotas=result.quotas,shortages=result.shortages,deviations=result.deviations))
-            w['question_html']=None
-            w['needs_new_version']=True
+            selected=dict(problems=result.problems,quotas=result.quotas,shortages=result.shortages,deviations=result.deviations)
+            if audit is not None:selected['plan_audit']=audit
+            dump(run/'selection.json',selected)
             if result.shortages and config.past_only:
                 print('검증된 원문 부족:',result.shortages,file=sys.stderr)
             if not result.problems or (result.shortages and not config.past_only):w['state']='shortage';dump(run/'run.json',w);raise ExamError(str(result.shortages))
@@ -111,7 +136,7 @@ def main(argv=None):
         elif args.command=='blind':print(write_blind(question,args.out))
         elif args.command=='status':print(json.dumps(completion_status(question,Path(args.explanation) if args.explanation else None,w),ensure_ascii=False,indent=2))
         return 0
-    except (OSError,ValueError,KeyError,TypeError) as exc:
+    except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
         print(str(exc),file=sys.stderr);return 1
 
 if __name__=='__main__':raise SystemExit(main())

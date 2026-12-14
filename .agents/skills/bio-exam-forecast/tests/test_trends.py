@@ -47,6 +47,7 @@ def test_tie_and_distinct_coverage(repo, tmp_path, topics):
     policy = read(run / 'policy-summary.json')
     policy['criteria'].append(dict(policy['criteria'][0], id='rare', format='mcq', criterion='경계'))
     rules = validate_policy(repo, scope, read(run / 'source-manifest.json'), policy)
+    # Exercise the legacy tie-breaker independently of v3 plan matching.
     rows = make_candidates(repo)
     base = select_candidates(rows, scope, topics)
     ids = {p['id'] for p in base.problems}
@@ -76,6 +77,7 @@ def test_gap_and_report_integrity(repo, tmp_path):
     policy['criteria'][0]['target'] = [1, 2]
     dump(path, policy)
     assert main(['select','--run',str(run)]) == 1
+    assert read(run / 'run.json')['state'] == 'policy_gap'
     assert (run / 'selection-report.md').read_text().count('사유 필요') == 2
     assert main(['build','--run',str(run)]) == 1
     for r in policy['criteria']:

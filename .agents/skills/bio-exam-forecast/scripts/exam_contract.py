@@ -37,7 +37,7 @@ class ExamConfig:
                        and r['locator'] == c.get('candidate_id', c['id']) for r in refs)
         if c['origin'] == 'past':
             return any(r['role'] == 'past_pdf' and re.fullmatch(
-                rf"23, 24 소스/{c['primary_chapter']}강[^/]*[.]pdf",
+                rf"23, 24 소스/{c['primary_chapter']}강[^/]*[.](?i:pdf)",
                 unicodedata.normalize('NFC', r['path'])) for r in refs)
         return False
 
@@ -151,15 +151,125 @@ def validate_candidate(c, scope, topics):
     else: need(bool(c.get('transformation','').strip()),'transformation')
     return errors
 
+
+def _design_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _distractor_errors(c, profile, original):
+    errors = []
+    distractors = c.get('distractors', {})
+    option_ids = {option['id'] for option in c['options']}
+    # A distractor is an option the question does not ask the reader to select.
+    expected_ids = option_ids - {c['answer']['option_id']}
+    if not isinstance(distractors, dict):
+        return ['distractors must be an object']
+    if distractors.keys() - expected_ids:
+        errors.append('distractors must refer to options other than the answer key')
+    if not original and expected_ids - distractors.keys():
+        errors.append('distractors must cover every option other than the answer key')
+
+    patterns = profile.get('patterns', {})
+    pattern_ids = c.get('pattern_ids', [])
+    evidence_ids = c.get('evidence_ids', [])
+    rationale_fields = ('confusion', 'plausible_reason', 'rejection_reason', 'ambiguity_check')
+    for option_id, entry in distractors.items():
+        if not isinstance(entry, dict):
+            errors.append(f'distractor {option_id} must be an object')
+            continue
+        for field in rationale_fields:
+            if not _design_text(entry.get(field)):
+                errors.append(f'distractor {option_id} {field} required')
+
+        origin = entry.get('origin')
+        pattern_id = entry.get('pattern_id')
+        if origin == 'authored':
+            if 'pattern_id' not in entry or pattern_id is not None:
+                errors.append(f'authored distractor {option_id} requires null pattern_id')
+        elif origin == 'observed':
+            pattern = patterns.get(pattern_id, {}) if _design_text(pattern_id) else {}
+            if (pattern.get('axis') != 'distractor' or pattern.get('status') not in ('single', 'repeated')
+                    or not isinstance(pattern_ids, list) or pattern_id not in pattern_ids
+                    or not isinstance(evidence_ids, list)
+                    or not any(evidence_id in evidence_ids for evidence_id in pattern['evidence_ids'])):
+                errors.append(f'observed distractor {option_id} requires a candidate-linked distractor pattern')
+        else:
+            errors.append(f'distractor {option_id} origin must be observed or authored')
+    return errors
+
+
+def _rejected_answer_errors(c, original):
+    rejected = c.get('rejected_answers', [])
+    if not isinstance(rejected, list):
+        return ['rejected_answers must be a list']
+    if not rejected:
+        return [] if original else ['rejected_answers must include a representative wrong answer and reason']
+
+    answer = c['answer']
+    case_sensitive = answer.get('case_sensitive', True)
+    accepted = {normalize_short(text, case_sensitive=case_sensitive)
+                for text in [answer['canonical'], *answer.get('accepted', [])]}
+    errors = []
+    for wrong in rejected:
+        if not isinstance(wrong, dict) or not all(_design_text(wrong.get(key)) for key in ('text', 'reason')):
+            errors.append('rejected_answers require nonempty text and reason')
+        elif normalize_short(wrong['text'], case_sensitive=case_sensitive) in accepted:
+            errors.append('rejected answer conflicts with a canonical or accepted answer')
+    return errors
+
+
+def design_errors(c: dict, profile: dict) -> list[str]:
+    """Check v3 answer design after the base candidate contract is validated."""
+    original = c['mode'] == 'original'
+    errors = []
+    if original and c.get('original_payload_sha256') != payload(c):
+        errors.append('original payload mismatch')
+    if c['format'] == 'mcq':
+        errors.extend(_distractor_errors(c, profile, original))
+    elif c['format'] == 'short':
+        errors.extend(_rejected_answer_errors(c, original))
+    return [f'{c.get("id", "?")}: {error}' for error in errors]
+
+
 def fingerprint(c):
     # Order-insensitive choices detect copied questions even when options are shuffled.
     value=unicodedata.normalize('NFC',re.sub(r'\s+',' ',re.sub(r'<ul class="choices">.*?</ul>','',c['problem_html'],flags=re.S))).strip()
     return digest([value,sorted(o['text'].strip() for o in c['options'])])
 
+def _policy_errors(pack, problems):
+    policy = pack.get('policy_summary', {})
+    if not isinstance(policy, dict):
+        return ['정책 형식 오류']
+    version = policy.get('version')
+    if 'version' in policy or 'trend_version' in pack:
+        if (type(version) is not int or version not in (2, 3)
+                or type(pack.get('trend_version')) is not int or pack['trend_version'] != version):
+            return ['정책·경향 버전 불일치']
+    fields = {'plan', 'evidence', 'patterns', 'conflicts'}
+    if version != 3:
+        bindings = {'primary_topic_id', 'evidence_ids', 'pattern_ids'}
+        if ('plan_audit' in pack or fields.intersection(policy)
+                or any('plan_id' in p or bindings.issubset(p) for p in problems)):
+            return ['이전 정책에 v3 계획 혼재']
+        return []
+    if (not all(isinstance(policy.get(k), list) for k in fields)
+            or not isinstance(pack.get('plan_audit'), dict) or not pack['plan_audit']):
+        return ['v3 계획·감사 누락']
+    ids = [row['id'] for row in policy['plan']]
+    linked = [p.get('plan_id') for p in problems]
+    if (not all(_design_text(key) for key in ids + linked) or len(set(ids)) != len(ids)
+            or len(set(linked)) != len(linked) or not set(linked).issubset(ids)):
+        return ['v3 plan_id 누락·중복·불일치']
+    if any(p.get('hold_reason') or p.get('answer_status') == 'unresolved' for p in problems):
+        return ['보류 또는 미확인 정답']
+    return []
+
+
 def validate_pack(pack):
     errors=[]
     try:
         scope=Scope(tuple(pack['scope']));problems=pack['problems']
+        errors.extend(_policy_errors(pack, problems))
         if pack.get('schema_version')!=1 or pack.get('profile')!='exam' or pack.get('range')!=scope.label: errors.append('pack identity')
         if not scope.chapters or scope.chapters!=tuple(range(scope.chapters[0],scope.chapters[-1]+1)) or scope.chapters[0]<1: errors.append('pack scope')
         if type(pack.get('version')) is not int or pack['version']<1: errors.append('version')
