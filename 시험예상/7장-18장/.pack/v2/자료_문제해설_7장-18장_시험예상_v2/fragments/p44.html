@@ -1,0 +1,56 @@
+<div class="layer eli5" data-explanation="understand">
+  <h4>무엇을 묻나요?</h4>
+  <p>주어진 개체군 크기 그래프에서 로지스트형 생장(S자 곡선)을 따를 때, 개체군 크기 $N$이 $600$인 지점의 실제 개체당 성장률 $r$ 값을 구해요. 웹과제 원문의 공식 답은 미확인 상태이지만 로지스트 모형 식으로 유일하게 계산돼요.</p>
+</div>
+<div class="layer formal" data-explanation="recall">
+  <h4>이 문제를 봤을 때 떠올릴 개념과 공식</h4>
+  <p>그림의 두 곡선(‘지수적 생장’과 ‘로지스트형 생장’)과 수평선 $N = 600$이 단서예요. 지수적 생장(exponential growth)은 자원 제한이 없을 때 개체당 성장률이 최댓값 $r_{\max}$로 일정해 $\frac{dN}{dt} = r_{\max}N$을 따라요.</p>
+  <p>반면 자원이 제한되는 로지스트 모형(logistic model)에서는 환경 수용 능력(carrying capacity, $K$)까지 남은 여력 비율 $\frac{K - N}{K}$만큼 개체당 성장률이 줄어들어 실제 개체당 성장률이 $r = r_{\max}\frac{K - N}{K}$, 전체 성장 속도는 $\frac{dN}{dt} = rN = r_{\max}N\frac{K - N}{K}$가 돼요. 판단 기준은 그래프에서 수평 점근선 $K$와 지수식의 $r_{\max}$를 읽은 뒤, 묻는 값이 전체 속도 $\frac{dN}{dt}$가 아니라 실제 개체당 성장률 $r$임을 확인해 대입하는 거예요.</p>
+  <p>관련 정리노트: <a href="../../복습노트/1208/정리노트_1208_Populations_and_Communities.html#s2-growth-models">지수 성장 모형과 로지스트 성장 모형</a></p>
+</div>
+<div class="layer formal" data-explanation="start">
+  <h4>첫 줄 잡기</h4>
+  <p>그래프에서 지수적 생장 식이 $\frac{dN}{dt} = 1.2N$이므로 $r_{\max} = 1.2$이고, 로지스트형 생장 곡선이 수렴하는 수평선이 $N = 600$이므로 환경 수용 능력 $K = 600$이에요. 이를 실제 개체당 성장률 식에 대입해요.</p>
+  $$r = r_{\max}\frac{K - N}{K} = 1.2 \times \frac{600 - 600}{600}$$
+</div>
+<div class="layer formal" data-explanation="solve">
+  <h4>왜 이렇게 푸는지 함께 따라가요</h4>
+  <div data-subpart="main">
+    <p>A. 맞아요. $N = K = 600$이면 남은 수용 여력 비율 $\frac{K - N}{K} = \frac{600 - 600}{600} = 0$이므로 실제 개체당 성장률 $r = 1.2 \times 0 = 0$이에요.</p>
+    <p>B. 틀려요. $1.2$는 지수적 생장 식 $\frac{dN}{dt} = 1.2N$의 계수인 최대 내재성장률 $r_{\max}$예요. 로지스트형 생장에서는 $N$이 $0$에 매우 가까울 때만 $r$이 $1.2$에 근접하고, $N = 600$에서는 $0$이 돼요.</p>
+    <p>C. 틀려요. 남은 수용 여력 비율 $\frac{K - N}{K}$는 $N = 0$일 때 $1$이고 $N = 600$일 때는 $0$이에요. 실제 $r$ 값도 $1$이 아니에요.</p>
+    <p>D. 틀려요. $720$은 지수적 생장 식에 $N = 600$을 그대로 곱한 전체 성장 속도 $\frac{dN}{dt} = 1.2 \times 600 = 720$이에요. 로지스트형 조건과 다를 뿐 아니라 개체당 성장률 $r$과 전체 속도 $\frac{dN}{dt}$를 혼동한 값이에요.</p>
+    <p>E. 틀려요. $60$은 개체당 최대치인 $r_{\max} = 1.2$보다도 훨씬 크며, 수용 능력 $K = 600$에 도달한 지점의 성장률 $0$과 맞지 않아요.</p>
+    <p>따라서 답은 <strong>A</strong>예요.</p>
+  </div>
+</div>
+<div class="layer formal" data-explanation="verify">
+  <h4>완성 답과 검산</h4>
+  <div data-subpart="main">
+    <p>답 <strong>A</strong>. 그래프의 기하학적 기울기로 다시 확인해 봐요. $N = 600$ 수평선 위에서는 세대수가 지나도 개체군 크기가 더 이상 변하지 않으므로 곡선의 접선 기울기 $\frac{dN}{dt} = rN = 0$이에요. $N = 600 \gt 0$이므로 곱이 $0$이 되려면 반드시 $r = 0$(출생률 $b$와 사망률 $d$가 같음)이어야 해요.</p>
+  </div>
+</div>
+<div class="layer warn" data-explanation="pitfall">
+  <h4>세 기호 $r$, $r_{\max}$, $\frac{dN}{dt}$를 구별해요</h4>
+  <p>지수 곡선에 적힌 $1.2$만 보고 $r = 1.2$(B)로 답하거나, $1.2 \times 600 = 720$(D)을 계산하기 쉬워요. $r_{\max}$는 제한이 없을 때의 상수, $r$은 현재 $N$에서의 실제 개체당 성장률, $\frac{dN}{dt} = rN$은 개체군 전체의 변화 속도라는 구분을 먼저 확인해요.</p>
+</div>
+<div class="layer formal" data-explanation="retry">
+  <h4>스스로 다시 확인해요</h4>
+  <ul>
+    <li>같은 그래프($K = 600$, $r_{\max} = 1.2$)에서 $N = 300$일 때의 실제 개체당 성장률 $r$과 전체 성장 속도 $\frac{dN}{dt}$를 각각 구해 비교해 보세요.</li>
+  </ul>
+</div>
+<div class="sum" hidden>
+  <div class="summary-group">
+    <h4>첫 줄</h4>
+    <p>수평 점근선에서 $K = 600$, 지수식에서 $r_{\max} = 1.2$를 읽고 $r = r_{\max}\frac{K - N}{K}$에 $N = 600$을 대입해요.</p>
+  </div>
+  <div class="summary-group">
+    <h4>판단 기준</h4>
+    <p>$N = K$에 도달하면 남은 여력 비율 $\frac{K - N}{K} = 0$이므로 실제 개체당 성장률 $r = 0$이에요.</p>
+  </div>
+  <div class="summary-group">
+    <h4>답</h4>
+    <p>A ($0$)</p>
+  </div>
+</div>
