@@ -62,9 +62,13 @@ def _v3_pool(candidates, scope, topics, config, previous_generated, rules, profi
             continue
         errors = validate_candidate(c, scope, topics)
         # Drafts may omit their bindings. Fully reviewed rows must explain them.
-        if errors and all(e.startswith((f'{key}: style_basis', f'{key}: source_refs')) for e in errors):
-            raise ExamError(' / '.join(errors))
-        if errors or not config.allows(c):
+        if errors:
+            reviewed = not any(e.startswith(f'{key}: unreviewed ') for e in errors)
+            binding_error = any(e.startswith((f'{key}: style_basis', f'{key}: source_refs')) for e in errors)
+            if reviewed and binding_error:
+                raise ExamError(' / '.join(errors))
+            continue
+        if not config.allows(c):
             continue
         if c['mode'] == 'generated' and stem_fingerprint(c) in previous_generated:
             continue
@@ -136,10 +140,13 @@ def _match_plans(valid, facts, plans, family, previous_families, quotas, targets
         assigned[slot] = c
         owners[family[c['family_id']]] = slot
 
-    def assign(slot, visited, flexible=False):
+    def assign(slot, visited, flexible=False, *, preserve_chapters=False):
+        # A previously matched chapter stays fixed on the first overflow search.
+        matched = slot in assigned and assigned[slot]['primary_chapter'] == plans[slot]['chapter']
+        can_move = flexible and not (preserve_chapters and matched)
         # Avoid disturbing an earlier match when an independent family is available.
         occupied = []
-        for _, c in sorted(ranked(slot, flexible)):
+        for _, c in sorted(ranked(slot, can_move)):
             group = family[c['family_id']]
             if group in visited:
                 continue
@@ -151,7 +158,7 @@ def _match_plans(valid, facts, plans, family, previous_families, quotas, targets
             if group in visited:
                 continue
             visited.add(group)
-            if assign(owners[group], visited, flexible):
+            if assign(owners[group], visited, flexible, preserve_chapters=preserve_chapters):
                 put(slot, c)
                 return True
         return False
@@ -169,9 +176,10 @@ def _match_plans(valid, facts, plans, family, previous_families, quotas, targets
     for slot in sorted(plans, key=scarcity):
         assign(slot, set())
     if past_only:
-        for slot in plans:
-            if slot not in assigned:
-                assign(slot, set(), True)
+        for preserve in (True, False):
+            for slot in plans:
+                if slot not in assigned:
+                    assign(slot, set(), flexible=True, preserve_chapters=preserve)
 
     changed = True
     while changed:

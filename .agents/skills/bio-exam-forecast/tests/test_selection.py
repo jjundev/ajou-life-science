@@ -253,3 +253,36 @@ def test_duplicate_alias_cannot_hide_previous_family(repo):
     result = choose(case, config)
     assert result.problems[0]['id'] == 'alias'
     assert any(d.get('candidate_id') == 'alias' for d in result.deviations)
+
+
+@pytest.mark.parametrize('second_mcq, moved', [('HI', {'C3-mcq-01'}),
+                                              ('H', {'C3-mcq-01', 'C1-short-01'})])
+def test_past_reallocation_preserves_existing_chapters(repo, second_mcq, moved):
+    config = ExamConfig(3,3,True)
+    case = make_v3_case(repo, parse_scope('1~3'), config)
+    rows = []
+    # G ranks first for chapter 3, but releasing it would also move chapter 1's short.
+    for ch, groups in enumerate([('GF', 'G'), (second_mcq, 'IK'), ('', 'J')], 1):
+        for fmt, families in zip(('mcq', 'short'), groups):
+            candidates = [c for c in case['candidates'] if c['primary_chapter'] == ch and c['format'] == fmt]
+            for c, family in zip(candidates, families):
+                ref = dict(path=f'23, 24 소스/{ch}강.pdf', role='past_pdf', locator=c['id'], sha256='test')
+                c.update(family_id=family, source_refs=[ref])
+                rows.append(original(c, c['id']))
+    result = choose(dict(case, candidates=rows), config)
+    assert len(result.problems) == 6 and not result.shortages
+    assert {p['plan_id'] for p in result.problems
+            if p['primary_chapter'] != case['plans'][p['plan_id']]['chapter']} == moved
+    assert result == choose(dict(case, candidates=list(reversed(rows))), config)
+
+
+@pytest.mark.parametrize('field', ['source_refs', 'style_basis'])
+def test_reviewed_mixed_evidence_errors(repo, field):
+    config = ExamConfig(1,0)
+    case = make_v3_case(repo, parse_scope('1'), config)
+    bad = dict(case['candidates'][0], selection_reason='', **{field: []})
+    case['candidates'] = [bad]
+    with pytest.raises(ExamError, match=f"{bad['id']}: {field}"):
+        choose(case, config)
+    bad['review']['source']['status'] = 'not_run'
+    assert not choose(case, config).problems
