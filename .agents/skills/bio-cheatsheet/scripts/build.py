@@ -42,7 +42,13 @@ SEARCH_SNIPPET = """  <style id="cs-search-style">
     .cs-search-empty { padding: 10px; font-size: var(--fs-small); color: var(--ink-2); text-align: center; }
     .cs-hit { animation: cs-flash 1.6s ease-out; }
     @keyframes cs-flash { 0%, 30% { background: color-mix(in srgb, var(--accent) 22%, transparent); } 100% { background: transparent; } }
-    @media (max-width: 600px) { .cs-search-wrap { flex: 1 1 130px; } .cs-search-list { left: auto; width: min(92vw, 340px); } }
+    @media (max-width: 600px) {
+      /* 좁은 화면에서는 검색창 대신 상단 바를 기준으로 결과를 가운데 놓는다. */
+      .cs-search-wrap { position: static; flex: 1 1 130px; min-width: 0; }
+      .cs-search-list { width: min(92vw, 340px); min-width: 0; margin-inline: auto; }
+    }
+    @media (max-width: 440px) { .topbar-inner .brand { display: none; } }
+    @media (max-width: 352px) { .pager-inner .btn { min-width: 0; padding-inline: var(--s2); } }
     html:not(.js) .cs-search-wrap { display: none; }
     @media print { .cs-search-wrap { display: none !important; } }
   </style>
