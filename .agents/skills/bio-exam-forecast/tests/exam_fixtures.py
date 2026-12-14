@@ -208,3 +208,99 @@ def make_v2_run(repo, run):
     dump(run/'candidates.json', make_candidates(repo))
     shutil.copyfile(repo/'scope.json', run/'scope.json')
     (run/'policy-notes.md').write_text('TEST ONLY v2')
+
+
+def acceptance_bank(repo, chapter, count):
+    """One synthetic assessment per chapter. Sign only after fixing all source bytes."""
+    from exam_sources import bank_model, sha
+    from test_sources import four_options
+
+    path, bank = four_options(repo, chapter)
+    assessment = f'web-test-ch{chapter:02d}'
+    bank['assessment'].update(id=assessment, expected_question_count=count, max_points=count)
+    template = bank['questions'].pop()
+    for number in range(1, count + 1):
+        q = copy.deepcopy(template)
+        q.update(id=f'{assessment}:q{number:02d}', number=number)
+        q['original']['content'][0]['text'] = f'{chapter}장 표본 {number}의 유전 정보 저장 물질은?'
+        bank['questions'].append(q)
+    raw = path.parent / bank['sources'][0]['path']
+    dump(raw, [q['original'] for q in bank['questions']])
+    bank['sources'][0]['sha256'] = sha(raw)
+    model = bank_model()
+    for q in bank['questions']:
+        payload = model.question_payload(bank, q, path.parent, repo_root=repo)
+        q['review'] = dict(status='verified', payload_sha256=model.canonical_digest(payload),
+                           notes='TEST ONLY synthetic bank')
+    dump(path, bank)
+    return model.load_bank(path, complete=True, repo_root=repo)
+
+
+def acceptance_sources(repo, chapters, config):
+    banks = {}
+    for ch in chapters:
+        if 12 <= ch <= 15:
+            # Only the path, page locator and content hash are consumed by the selector.
+            pdf = repo / f'23, 24 소스/{ch}강.pdf'
+            pdf.parent.mkdir(exist_ok=True)
+            pdf.write_bytes(f'TEST ONLY chapter {ch} p1:q1'.encode())
+        if ch >= 12:
+            count = {17: 10, 18: 8}[ch] if config.past_only else 1
+            banks[ch] = acceptance_bank(repo, ch, count)
+    return banks
+
+
+def author_acceptance(repo, run, banks):
+    from exam_build import load
+    from exam_sources import snapshot
+    from test_cli import authored
+
+    drafts = load(run / 'candidates.json')
+    case = authored(repo, run)
+    policy, candidates = case['policy'], case['candidates']
+    policy['plan'][0]['reasoning'] = 'TEST_ONLY_PLAN_SECRET'
+    for ch, bank in banks.items():
+        topic = f't{ch}'
+        references = []
+        for q in bank['questions']:
+            row = ev(q['id'], 'web', chapter=ch, topic_id=topic, locator=q['id'],
+                     assessment_id=bank['assessment']['id'], date=bank['assessment']['date'],
+                     date_kind='capture')
+            references.append((row, snapshot(repo, f'웹과제/{ch}장/questions.json', 'bank')))
+        pdf = snapshot(repo, f'23, 24 소스/{ch}강.pdf', 'past_pdf')
+        has_pdf = pdf['status'] == 'present'
+        if has_pdf:
+            references.append((ev(f'past{ch}', 'past', chapter=ch, topic_id=topic, locator='p1:q1'), pdf))
+        for row, source in references:
+            policy['evidence'].append(row)
+            obs = {k: row[k] for k in ('chapter', 'kind', 'locator', 'assessment_id', 'series', 'date', 'date_kind')}
+            policy['observations'].append(dict(source, **obs, id=row['observation_id'], finding='TEST ONLY'))
+            policy['criteria'].append(dict(case['rules'][f'r{ch}'][0], id='ref-' + row['id'],
+                                           observation_id=row['observation_id'], apply=False))
+        evidence = [f'e{ch}', bank['questions'][0]['id']]
+        if has_pdf:
+            evidence.append(f'past{ch}')
+        for plan in policy['plan']:
+            if plan['chapter'] == ch:
+                plan.update(priority_tier='A' if has_pdf else 'C', evidence_ids=evidence)
+        for c in candidates:
+            if c['primary_chapter'] == ch:
+                c['evidence_ids'] = evidence
+                if not has_pdf and c['origin'] == 'past':
+                    c['origin'] = 'web'
+
+    if load(run / 'run.json')['config']['past_only']:
+        # Keep the CLI's verified original text, options, key, references and payload.
+        examples = {c['primary_chapter']: c for c in candidates if c['format'] == 'mcq'}
+        diagnostics = {q['id']: q['analysis']['option_diagnostics']
+                       for bank in banks.values() for q in bank['questions']}
+        for draft in drafts:
+            ch = draft['primary_chapter']
+            for field in ('topic_ids', 'primary_topic_id', 'required_chapters', 'review', 'level',
+                          'types', 'selection_reason', 'style_basis', 'pattern_ids'):
+                draft[field] = examples[ch][field]
+            draft['evidence_ids'] = [f'e{ch}', draft['id']]
+            draft['option_explanations'] = {k: v['explanation'] for k, v in diagnostics[draft['id']].items()}
+        candidates = drafts
+    dump(run / 'candidates.json', candidates)
+    dump(run / 'policy-summary.json', policy)

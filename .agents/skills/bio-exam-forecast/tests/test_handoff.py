@@ -82,3 +82,22 @@ def test_practice_short_return_reset_and_reload(repo, tmp_path, answer, grade):
         assert field.input_value() == '' and field.is_enabled()
         assert status.inner_text() == ''
         browser.close()
+
+
+def test_shared_repair_budget(repo, tmp_path, monkeypatch):
+    from exam_fixtures import ROOT
+    from exam_build import load
+    from exam_cli import main
+    from exam_contract import ExamConfig
+    from test_acceptance import accept_case
+
+    out = accept_case(repo, tmp_path, "17", ExamConfig(1, 0))
+    run = out["run"]
+    for reason in ("question", "explanation"):
+        assert main(["repair", "--run", str(run), "--reason", reason]) == 0
+    monkeypatch.syspath_prepend(str(ROOT / ".agents/skills/bio-problem-explain/scripts"))
+    from mpe_cli import main as explain
+    assert explain(["extract", "--repo", str(repo), "--target", str(out["exam"]),
+                    "--run", str(tmp_path/"retry")]) == 0
+    assert main(["repair", "--run", str(run), "--reason", "third"]) == 1
+    assert load(run/"run.json")["repairs_used"] == 2
