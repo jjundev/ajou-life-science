@@ -65,3 +65,34 @@ def approve_questions(html):
  for value in rev['reviews']['browser'].get('presentations',{}).values():
   value.update(status='pass',reviewer='TEST ONLY',evidence='TEST ONLY synthetic browser review')
  dump(src/'question-review.json',rev)
+
+
+def ev(id: str, kind: str, **fields) -> dict:
+    assessed = kind in ('web', 'past')
+    row = dict(id=id, observation_id='o-' + id, topic_id='t1', kind=kind, chapter=1,
+               assessment_id='a-' + id if assessed else None,
+               series={'web': 'web', 'past': 'final'}.get(kind),
+               family_id='f-' + id if assessed else None,
+               date=None, date_kind='unknown' if assessed else None,
+               emphasis=None, locator=id)
+    return {**row, **fields}
+
+
+def evidence_case(repo):
+    from exam_contract import parse_scope
+    from exam_sources import inventory
+    pdf = repo / '23, 24 소스/1강.pdf'
+    pdf.parent.mkdir(exist_ok=True)
+    pdf.write_text('TEST ONLY')
+    scope = parse_scope('1')
+    manifest = inventory(repo, scope)
+    sources = {s['path']: s for s in manifest['sources']}
+    rows = [ev('a', 'past', date='2023', date_kind='assessment', locator='p1:q1'),
+            ev('b', 'past', date='2024', date_kind='assessment', locator='p2:q1')]
+    observations = [dict(sources['23, 24 소스/1강.pdf'], id=r['observation_id'],
+                         chapter=1, kind='past', finding='검토한 원문',
+                         **{k:r[k] for k in ('locator','assessment_id','series','date','date_kind')})
+                    for r in rows]
+    policy = dict(version=3, observations=observations, evidence=rows, conflicts=[],
+                  patterns=[dict(id='pat', axis='stem', label='비교', evidence_ids=['a','b'])])
+    return scope, manifest, policy

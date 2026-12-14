@@ -7,7 +7,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
-from exam_contract import ExamError,payload
+from exam_contract import ExamError, Scope, payload
 
 ROOT=Path(__file__).resolve().parents[4]
 POLICY='.agents/skills/bio-review-pack/references/'
@@ -86,34 +86,58 @@ def draft(id_,chapter,origin,problem_html,options,answer,refs,steps):
     c=dict(id=id_,family_id=id_,format='mcq',origin=origin,mode='original',primary_chapter=chapter,required_chapters=[],topic_ids=[],level=1,priority=[False]*5,types=[],selection_reason='',problem_html=problem_html,options=options,answer=answer,source_refs=refs,style_basis=[],solution_steps=steps,rejected_answers=[],minimum_steps=max(1,len(steps)),transformation='',review={k:dict(status='not_run',evidence='') for k in ('scope','key','source','style','family')})
     c['original_payload_sha256']=payload(c);return c
 
-def web_candidates(repo,scope):
-    repo=Path(repo).resolve();out=[];exclusions=[]
+def _web_rows(repo, scope, exclusions):
+    repo=Path(repo).resolve()
     for ch in scope.chapters:
         path=local(repo,f'웹과제/{ch}장/questions.json')
         if not path.is_file():continue
         try:bank=bank_model().load_bank(path,complete=True,repo_root=repo)
         except ValueError as exc:
             exclusions.append(dict(path=str(path),reason=str(exc)));continue
+        if bank['assessment']['chapter'] != ch:
+            exclusions.append(dict(path=str(path), reason='문제은행 장 불일치'))
+            continue
+        digest = sha(path)
         assets={a['id']:a for a in bank['assets']}
         for q in bank['questions']:
-            analysis=q['analysis']; official=q['observations']['official_answer']
-            if analysis['grading']!='single' or analysis.get('issues') or len(q['original']['options']) not in (4,5):
+            analysis=q['analysis']
+            if analysis['answer_status']=='unresolved' or analysis['grading']!='single' or analysis.get('issues') or len(q['original']['options']) not in (4,5):
                 exclusions.append(dict(id=q['id'],reason='모호한 정답/원문 문제 또는 보기 수'));continue
-            body=[]
-            for piece in q['original']['content']:
-                if piece['type']=='text':body.append('<p>'+html.escape(piece['text'])+'</p>')
-                elif piece['type']=='statements':
-                    body.append('<ul>'+''.join('<li>'+html.escape(x['id']+'. '+x['text'])+'</li>' for x in piece['items'])+'</ul>')
-                elif piece['type']=='figure':
-                    asset=assets[piece['asset_id']]['exam'];p=local(path.parent,asset['path'])
-                    body.append(f'<img src="{html.escape(p.relative_to(repo).as_posix())}" alt="{html.escape(asset["alt"])}">')
-                else: raise ExamError('미지원 원문 content: '+piece['type'])
-            options=q['original']['options']
-            body.append('<ul class="choices">'+''.join('<li>'+html.escape(o['text'])+'</li>' for o in options)+'</ul>')
-            refs=[dict(path=path.relative_to(repo).as_posix(),sha256=sha(path),locator=q['id'],role='bank')]
-            c=draft(q['id'],ch,'web',''.join(body),options,dict(kind='choice',option_id=analysis['answer_option_id']),refs,[html.escape(analysis['reason'])])
-            c['answer_status']=analysis['answer_status'];c['official_answer']=official
-            c['source_concept_ids']=analysis['concept_ids'];out.append(c)
+            yield ch, path, digest, bank['assessment'], assets, q
+
+
+def assessment_refs(repo: Path, scope: Scope) -> dict[str, dict]:
+    root = Path(repo).resolve()
+    refs = {}
+    for ch, path, digest, assessment, _, q in _web_rows(root, scope, []):
+        analysis = q['analysis']
+        refs[q['id']] = dict(
+            chapter=ch, assessment_id=assessment['id'], date=assessment['date'],
+            path=path.relative_to(root).as_posix(), sha256=digest, locator=q['id'],
+            answer_status=analysis['answer_status'], official_answer=q['observations']['official_answer'],
+            option_diagnostics=analysis['option_diagnostics'])
+    return refs
+
+
+def web_candidates(repo,scope):
+    repo=Path(repo).resolve();out=[];exclusions=[]
+    for ch, path, digest, _, assets, q in _web_rows(repo, scope, exclusions):
+        analysis=q['analysis']; official=q['observations']['official_answer']
+        body=[]
+        for piece in q['original']['content']:
+            if piece['type']=='text':body.append('<p>'+html.escape(piece['text'])+'</p>')
+            elif piece['type']=='statements':
+                body.append('<ul>'+''.join('<li>'+html.escape(x['id']+'. '+x['text'])+'</li>' for x in piece['items'])+'</ul>')
+            elif piece['type']=='figure':
+                asset=assets[piece['asset_id']]['exam'];p=local(path.parent,asset['path'])
+                body.append(f'<img src="{html.escape(p.relative_to(repo).as_posix())}" alt="{html.escape(asset["alt"])}">')
+            else: raise ExamError('미지원 원문 content: '+piece['type'])
+        options=q['original']['options']
+        body.append('<ul class="choices">'+''.join('<li>'+html.escape(o['text'])+'</li>' for o in options)+'</ul>')
+        refs=[dict(path=path.relative_to(repo).as_posix(),sha256=digest,locator=q['id'],role='bank')]
+        c=draft(q['id'],ch,'web',''.join(body),options,dict(kind='choice',option_id=analysis['answer_option_id']),refs,[html.escape(analysis['reason'])])
+        c['answer_status']=analysis['answer_status'];c['official_answer']=official
+        c['source_concept_ids']=analysis['concept_ids'];out.append(c)
     return out,exclusions
 
 def past_candidates(repo,scope):
