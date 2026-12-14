@@ -23,11 +23,15 @@ def casefold_map():
 def dump(path,value):
  path=Path(path);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 def load(path):return json.loads(Path(path).read_text(encoding='utf-8'))
-def init_version(repo,scope):
- folder=local(repo,'시험예상/'+scope.label);packdir=folder/'.pack';packdir.mkdir(parents=True,exist_ok=True)
- numbers=[int(p.name[1:]) for p in packdir.iterdir() if re.fullmatch(r'v[1-9]\d*',p.name)]
+def next_version(repo,scope):
+ folder=local(repo,'시험예상/'+scope.label);packdir=folder/'.pack'
+ numbers=[int(p.name[1:]) for p in packdir.glob('v*') if re.fullmatch(r'v[1-9]\d*',p.name)]
  numbers += [int(m[1]) for p in folder.glob('*.html') if (m:=re.search(r'_v(\d+)\.html$',p.name))]
- version=max(numbers,default=0)+1
+ return max(numbers,default=0)+1
+
+def init_version(repo,scope):
+ version=next_version(repo,scope)
+ packdir=local(repo,'시험예상/'+scope.label)/'.pack';packdir.mkdir(parents=True,exist_ok=True)
  while True:
   src=packdir/f'v{version}'
   try:src.mkdir();return src

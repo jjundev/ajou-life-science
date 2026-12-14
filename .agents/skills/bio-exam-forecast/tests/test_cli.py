@@ -68,7 +68,7 @@ def test_reselect_rebuild_uses_corrected_authoring(repo,tmp_path):
  assert main(['build','--run',str(run)])==0
  current=json.loads((run/'run.json').read_text());p=Path(current['question_html'])
  assert 'CORRECTED SOLUTION' in p.read_text()
- assert p!=oldpath and oldpath.read_bytes()==oldbytes
+ assert p==oldpath and p.read_bytes()!=oldbytes
  assert current['repairs_used']==1
 
 def test_current_run_versions_do_not_make_false_shortages(repo,tmp_path):
@@ -79,7 +79,8 @@ def test_current_run_versions_do_not_make_false_shortages(repo,tmp_path):
  for i in range(3):
   assert main(['select','--run',str(run)])==0
   assert main(['build','--run',str(run)])==0
- assert json.loads((run/'run.json').read_text())['question_html'].endswith('_v3.html')
+ assert json.loads((run/'run.json').read_text())['question_html'].endswith('_v1.html')
+ assert not list(repo.glob('시험예상/**/*.html'))
 
 
 def test_v3_default_and_legacy(repo,tmp_path):

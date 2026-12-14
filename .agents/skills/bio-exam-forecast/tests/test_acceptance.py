@@ -40,7 +40,7 @@ def publish_explanation(repo, exam, run):
         assert explain(['publish', *args]) == 0
 
 
-def accept_case(repo: Path, tmp_path: Path, scope: str, config: ExamConfig) -> dict:
+def accept_case(repo: Path, tmp_path: Path, scope: str, config: ExamConfig, *, finalize=True) -> dict:
     banks = acceptance_sources(repo, parse_scope(scope).chapters, config)
     run = tmp_path / 'run'
     args = ['--run', str(run)]
@@ -61,6 +61,16 @@ def accept_case(repo: Path, tmp_path: Path, scope: str, config: ExamConfig) -> d
     assert main(['check', *args, '--final']) == 0
     publish_explanation(repo, exam, tmp_path / 'explain')
     explanation = exam.parent / explanation_name(pack)
+    assert not list(repo.glob('시험예상/**/*.html'))
+    if finalize:
+        assert main(['publish', *args, '--explanation', str(explanation)]) == 0
+        assert not exam.exists()
+        exam = Path(load(run/'run.json')['question_html'])
+        practice = exam.parent / practice.name
+        explanation = exam.parent / explanation.name
+        assert len(list(exam.parent.glob('*.html'))) == 3
+        assert main(['select', *args]) == 1
+        assert main(['repair', *args, '--reason', 'late']) == 1
     with redirect_stdout(StringIO()) as output:
         assert main(['status', *args, '--explanation', str(explanation)]) == 0
     return dict(pack=pack, practice=practice, exam=exam, blind=blind, explanation=explanation,
@@ -232,3 +242,41 @@ def check_attempt(page, mode, problems):
     expect(status).to_have_text('')
     if first['format'] == 'short':
         assert card.locator('input').input_value() == ''
+
+
+def test_second_set_and_publication_rollback(repo, tmp_path, monkeypatch):
+    import exam_publish
+    banks = acceptance_sources(repo, [17], ExamConfig(1, 0))
+    run = tmp_path / 'second'
+    args = ['--run', str(run)]
+    folder = repo / '시험예상/17장'
+    folder.mkdir(parents=True, exist_ok=True)
+    previous = folder / '시험예상문제_17장_v1.html'
+    previous.write_text('prior edition')
+    assert main(['prepare', '--repo', str(repo), '--scope', '17', '--mcq', '1', '--short', '0', *args]) == 0
+    author_acceptance(repo, run, banks)
+    for command in ('select', 'build', 'select', 'build'):
+        assert main([command, *args]) == 0
+    question = Path(load(run/'run.json')['question_html'])
+    assert question.name.endswith('_v2.html')
+    approve_questions(question)
+    explanation = question.parent / explanation_name(load(Path(load(run/'run.json')['src'])/'pack.json'))
+    command = ['publish', *args, '--explanation', str(explanation)]
+    assert main(command) == 1
+    assert list(folder.glob('*.html')) == [previous]
+    publish_explanation(repo, question, tmp_path/'explain')
+    original = exam_publish.completion_status
+    def fail_after_copy(path, *rest):
+        if path.parent == folder:
+            assert path.is_file()
+            return {'status': 'partial'}
+        return original(path, *rest)
+    with monkeypatch.context() as patch:
+        patch.setattr(exam_publish, 'completion_status', fail_after_copy)
+        assert main(command) == 1
+    assert list(folder.glob('*.html')) == [previous]
+    assert not (folder/'.pack/v2').exists()
+    assert main(command) == 0
+    assert previous.read_text() == 'prior edition'
+    assert len(list(folder.glob('*_v2.html'))) == 3
+    assert not question.exists()

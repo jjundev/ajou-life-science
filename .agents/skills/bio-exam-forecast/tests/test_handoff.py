@@ -91,7 +91,8 @@ def test_shared_repair_budget(repo, tmp_path, monkeypatch):
     from exam_contract import ExamConfig
     from test_acceptance import accept_case
 
-    out = accept_case(repo, tmp_path, "17", ExamConfig(1, 0))
+    out = accept_case(repo, tmp_path, "17", ExamConfig(1, 0), finalize=False)
+    assert out["status"]["status"] == "ready_to_publish"
     run = out["run"]
     for reason in ("question", "explanation"):
         assert main(["repair", "--run", str(run), "--reason", reason]) == 0

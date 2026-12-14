@@ -2,6 +2,7 @@
 import argparse
 import json
 import sys
+import uuid
 from pathlib import Path
 from exam_contract import ExamConfig,ExamError,parse_scope,Selection,digest
 from exam_sources import verified_originals,inventory,assert_fresh,web_candidates,past_candidates,local
@@ -11,6 +12,7 @@ from exam_check import check_set,completion_status
 from exam_trends import policy_template
 from exam_plan import plan_rows,policy_inputs,policy_report
 from exam_blind import write_blind
+from exam_publish import draft_root, start_revision, publish
 
 def _budget(run,workflow):
     path=Path(run)/'repair-history.json';history=load(path) if path.exists() else []
@@ -30,6 +32,7 @@ def _author_hash(run):
 
 def _read(run, *, reselect=False):
     run=Path(run).resolve();w=load(run/'run.json')
+    if w.get('state')=='published' and reselect:raise ExamError('발행 완료. 새 세트는 prepare부터 시작하세요')
     if reselect:
         # Invalidate before any fallible read, including freshness checks. Restoring
         # the old bytes after a failure must not resurrect a prior selection.
@@ -48,6 +51,10 @@ def _read(run, *, reselect=False):
     assert_fresh(repo,manifest,scope=scope if version==3 else None)
     if w.get('src'):
         src=Path(w['src']);root=local(repo,'시험예상/'+scope.label)/'.pack'
+        if w.get('draft_id') and w['state']!='published':
+            root=draft_root(repo,w)/scope.label/'.pack'
+            if type(w['edition']) is not int or w['edition']<1:raise ExamError('초안 버전 오류')
+            if src.name!=f"v{w['edition']}" or root.resolve()!=root:raise ExamError('초안 경로 불일치')
         if src.resolve().parent!=root.resolve():raise ExamError('src 경로 불일치')
     return run,w,repo
 
@@ -58,11 +65,11 @@ def main(argv=None):
     p.add_argument('--mcq',type=int,default=ExamConfig.mcq)
     p.add_argument('--short',type=int,default=ExamConfig.short)
     p.add_argument('--past-only',action='store_true',help='시험 기출·웹과제 원문만 사용')
-    for name in ('select','build','check','blind','status','repair'):
+    for name in ('select','build','check','blind','status','publish','repair'):
         p=sub.add_parser(name);p.add_argument('--run',required=True)
         if name=='check':p.add_argument('--final',action='store_true')
         if name=='blind':p.add_argument('--out',required=True)
-        if name=='status':p.add_argument('--explanation')
+        if name in ('status','publish'):p.add_argument('--explanation',required=name=='publish')
         if name=='repair':p.add_argument('--reason',required=True)
     args=parser.parse_args(argv)
     try:
@@ -77,13 +84,14 @@ def main(argv=None):
             exclusions=dict(excluded_chapters=sorted(args.exclude)) if args.exclude else {}
             dump(run/'scope.json',dict(chapters=list(scope.chapters),topics=[],**exclusions));dump(run/'policy-summary.json',policy)
             (run/'policy-notes.md').write_text('',encoding='utf-8')
-            dump(run/'repair-history.json',[]);dump(run/'run.json',dict(policy_version=3,config=vars(config),repo=str(repo),scope=scope.label,repairs_used=0,src=None,question_html=None,state='prepared',**exclusions))
+            dump(run/'repair-history.json',[]);dump(run/'run.json',dict(draft_id=uuid.uuid4().hex,policy_version=3,config=vars(config),repo=str(repo),scope=scope.label,repairs_used=0,src=None,question_html=None,state='prepared',**exclusions))
             print(run);return 0
         run,w,repo=_read(args.run,reselect=args.command=='select')
+        if w['state']=='published' and args.command in ('repair','publish','build'):raise ExamError('이미 발행된 세트')
         if args.command=='repair':record_repair(run,args.reason);return 0
         scope=parse_scope(w['scope'],exclude=w.get('excluded_chapters',[]))
         config=ExamConfig(**w.get('config',{}))
-        if args.command in ('check','blind','status') and w.get('question_html'):
+        if args.command in ('check','blind','status','publish') and w.get('question_html'):
             if w.get('policy_version')==3 and w.get('selection_input_hash')!=_author_hash(run):
                 raise ExamError('저작 입력 변경: select부터 다시 실행하세요')
             pack=load(Path(w['src'])/'pack.json')
@@ -128,7 +136,7 @@ def main(argv=None):
             data=load(run/'selection.json');selection=Selection(tuple(data['problems']),data['quotas'],tuple(data['shortages']),tuple(data['deviations']),config)
             # Re-selection is required after any authoring input changes.
             if not w.get('src') or w.get('needs_new_version'):
-                src=init_version(repo,scope);w['src']=str(src)
+                src=start_revision(repo,scope,w,run) if w.get('draft_id') else init_version(repo,scope);w['src']=str(src)
                 w.setdefault('owned_versions',[]).append(str(src));dump(run/'run.json',w)
                 write_pack(src,selection,load(run/'scope.json'),load(run/'source-manifest.json'),(run/'policy-notes.md').read_text(encoding='utf-8'),load(run/'policy-summary.json'))
             p=build_exam(repo,Path(w['src']));w.update(question_html=str(p),state='built',needs_new_version=False);dump(run/'run.json',w);print(p);return 0
@@ -137,8 +145,16 @@ def main(argv=None):
         if args.command=='check':
             errors=check_set(question,require_reviews=args.final)
             if errors:raise ExamError('\n'.join(errors))
+        elif args.command=='publish':
+            if not w.get('draft_id'):raise ExamError('이전 RUN은 기존 발행 절차를 사용하세요')
+            print(publish(run,w,repo,scope,Path(args.explanation).resolve()))
         elif args.command=='blind':print(write_blind(question,args.out))
-        elif args.command=='status':print(json.dumps(completion_status(question,Path(args.explanation) if args.explanation else None,w),ensure_ascii=False,indent=2))
+        elif args.command=='status':
+            explanation=args.explanation or w.get('explanation_html')
+            report=completion_status(question,Path(explanation) if explanation else None,w)
+            if w.get('draft_id') and w['state']!='published' and report['status']=='complete':
+                report['status']='ready_to_publish'
+            print(json.dumps(report,ensure_ascii=False,indent=2))
         return 0
     except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError) as exc:
         print(str(exc),file=sys.stderr);return 1

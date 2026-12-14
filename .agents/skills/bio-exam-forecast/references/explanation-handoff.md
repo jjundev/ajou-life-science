@@ -16,8 +16,8 @@ exam adapter는 실제 p1~pN과 해당하는 모든 short_answer 모델을 전�
 
 최초 검토 이후 오류가 있으면 문제 RUN의 `exam_cli.py repair --run RUN --reason ...`를 먼저 기록한다. repair-history와 run.repairs_used를 같이 보존한다. 두 단계 합계 최대2회이며 새 해설 RUN은 이 예산을 초기화하지 않는다.
 
-- 문제 오류: RUN의 candidates/scope/policy를 수정하고 select/build로 새 버전을 예약한다. 같은 RUN이 소유한 수정 전 초안들은 과거 신규 출제 이력에서 제외하여 재선정 시 거짓 부족을 막는다. 이전 버전은 보존한다. build/check → 문제 네 검토 → 새 EXPLAIN_RUN extract부터 진행. 완료된 버전은 덮어쓰지 않는다.
+- 문제 오류: RUN의 candidates/scope/policy를 수정하고 같은 RUN에서 select/build로 같은 번호의 초안을 다시 만든다. 같은 RUN이 소유한 수정 전 초안들은 과거 신규 출제 이력에서 제외하여 재선정 시 거짓 부족을 막는다. 이전 버전은 보존한다. build/check → 문제 네 검토 → 새 EXPLAIN_RUN extract부터 진행. 완료된 버전은 덮어쓰지 않는다.
 - 해설만 오류: 기존 조각을 수정 → 해설 build/check → 네 해설 검토를 모두 다시 수행 → publish. 오래된 review를 재사용하지 않는다.
 - 두 번 후 미해결: 더 반복하지 않고 partial/unverified로 보고한다. 검증된 문제를 보존한다.
 
-최종 `status --run RUN --explanation ABS_HTML`이 complete일 때 연습형·시험형·공통 상세 해설의 HTML 3개와 각각의 상태를 전달한다. partial은 두 문제판만 검증됨, unverified는 어느 문제판이든 검증 미완료다. repair-history 삭제/수동 예산 초기화는 금지한다.
+해설 publish 후 문제 CLI의 `publish --run RUN --explanation ABS_초안_해설_HTML`을 실행한다. 성공하면 초안이 정리된다. run.json의 explanation_html을 사용해 최종 `status --run RUN --explanation ABS_HTML`이 complete일 때 연습형·시험형·공통 상세 해설의 HTML 3개와 각각의 상태를 전달한다. partial은 두 문제판만 검증됨, unverified는 어느 문제판이든 검증 미완료다. repair-history 삭제/수동 예산 초기화는 금지한다.
