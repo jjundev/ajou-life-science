@@ -225,3 +225,26 @@ def test_original_bank_family_selection_and_reaudit(repo, tmp_path):
     selected = load(run / 'selection.json')['problems']
     assert [p['id'].split(':')[-1] for p in selected] == ['q01','q03']
     assert any('가족' in e for e in errors)
+
+def test_excluded_chapters_roundtrip(repo,tmp_path):
+ run=tmp_path/'run'
+ assert main(['prepare','--repo',str(repo),'--scope','1~6','--exclude','2','4','--run',str(run)])==0
+ scope=parse_scope('1~6',exclude=[2,4])
+ assert scope.chapters==(1,3,5,6)
+ data=load(run/'scope.json')
+ assert data['excluded_chapters']==[2,4]
+ case=make_v3_case(repo,scope,ExamConfig())
+ dump(run/'scope.json',dict(data,topics=list(case['topics'].values())))
+ dump(run/'candidates.json',case['candidates'])
+ (run/'policy-notes.md').write_text('TEST ONLY exclusions')
+ dump(run/'policy-summary.json',case['policy'])
+ for command in ('select','build','check'):
+  assert main([command,'--run',str(run)])==0
+ pack=load(Path(load(run/'run.json')['src'])/'pack.json')
+ assert {p['primary_chapter'] for p in pack['problems']}==set(scope.chapters)
+ assert len(pack['problems'])==75
+ question=Path(load(run/'run.json')['question_html'])
+ for page in question.parent.glob('시험예상문제*.html'):
+  assert '2·4장 제외' in page.read_text()
+ del pack['scope_data']['excluded_chapters']
+ assert 'pack scope' in validate_pack(pack)

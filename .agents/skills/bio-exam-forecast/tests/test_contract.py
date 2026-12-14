@@ -31,3 +31,8 @@ def test_option_text_and_active_markup_rejected(six_chapter_candidates,topics):
  assert validate_candidate(c,parse_scope('1~6'),topics)
  c=copy.deepcopy(six_chapter_candidates[0]);c['problem_html']+='<script>window.answer="B"</script>'
  assert validate_candidate(c,parse_scope('1~6'),topics)
+
+@pytest.mark.parametrize('excluded',[[1],[6],[7],[2,2],['3'],[3.0],None])
+def test_exclusion_requires_unique_interior_chapters(excluded):
+ with pytest.raises(ExamError):
+  parse_scope('1~6',exclude=excluded)

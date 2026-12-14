@@ -158,6 +158,9 @@ def exam_sections(pack, cards):
         toc.append(f'<a href="#exam-{fmt}">{label} {numbers}</a>')
         parts.append(f'<section id="exam-{fmt}"><h2>{label}</h2>' + ''.join(cards[start:end]) + '</section>')
         start = end
+    excluded = pack['scope_data'].get('excluded_chapters')
+    if excluded:
+        labels.append('·'.join(map(str, excluded)) + '장 제외')
     return ' · '.join(labels), ''.join(toc), ''.join(parts)
 
 def render_exam(repo,src):

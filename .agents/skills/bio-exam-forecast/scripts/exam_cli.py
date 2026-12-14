@@ -44,7 +44,7 @@ def _read(run, *, reselect=False):
     if (type(version) is not int or version not in (2,3)
             or (version!=3 and 'past_pdf_chapters' in manifest)):
         raise ExamError('실행 정책 버전 누락 또는 불일치')
-    scope=parse_scope(w['scope'])
+    scope=parse_scope(w['scope'],exclude=w.get('excluded_chapters',[]))
     assert_fresh(repo,manifest,scope=scope if version==3 else None)
     if w.get('src'):
         src=Path(w['src']);root=local(repo,'시험예상/'+scope.label)/'.pack'
@@ -54,6 +54,7 @@ def _read(run, *, reselect=False):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='command',required=True)
     p=sub.add_parser('prepare');p.add_argument('--repo',required=True);p.add_argument('--scope',required=True);p.add_argument('--run',required=True)
+    p.add_argument('--exclude',type=int,nargs='+',default=[],help='범위 안에서 제외할 장 번호')
     p.add_argument('--mcq',type=int,default=ExamConfig.mcq)
     p.add_argument('--short',type=int,default=ExamConfig.short)
     p.add_argument('--past-only',action='store_true',help='시험 기출·웹과제 원문만 사용')
@@ -67,19 +68,20 @@ def main(argv=None):
     try:
         if args.command=='prepare':
             config=ExamConfig(args.mcq,args.short,args.past_only)
-            repo=Path(args.repo).resolve();scope=parse_scope(args.scope);run=Path(args.run).absolute()
+            repo=Path(args.repo).resolve();scope=parse_scope(args.scope,exclude=args.exclude);run=Path(args.run).absolute()
             if run.is_symlink() or (run.exists() and (not run.is_dir() or any(run.iterdir()))):raise ExamError('RUN은 새 빈 폴더여야 합니다')
             manifest=inventory(repo,scope);web,excluded=web_candidates(repo,scope)
             run.mkdir(parents=True,exist_ok=True);dump(run/'source-manifest.json',manifest);dump(run/'candidates.json',web+past_candidates(repo,scope));dump(run/'exclusions.json',excluded)
             policy=policy_template(repo,scope,manifest,version=3)
             policy['plan']=plan_rows(allocate_quotas(scope,config))
-            dump(run/'scope.json',dict(chapters=list(scope.chapters),topics=[]));dump(run/'policy-summary.json',policy)
+            exclusions=dict(excluded_chapters=sorted(args.exclude)) if args.exclude else {}
+            dump(run/'scope.json',dict(chapters=list(scope.chapters),topics=[],**exclusions));dump(run/'policy-summary.json',policy)
             (run/'policy-notes.md').write_text('',encoding='utf-8')
-            dump(run/'repair-history.json',[]);dump(run/'run.json',dict(policy_version=3,config=vars(config),repo=str(repo),scope=scope.label,repairs_used=0,src=None,question_html=None,state='prepared'))
+            dump(run/'repair-history.json',[]);dump(run/'run.json',dict(policy_version=3,config=vars(config),repo=str(repo),scope=scope.label,repairs_used=0,src=None,question_html=None,state='prepared',**exclusions))
             print(run);return 0
         run,w,repo=_read(args.run,reselect=args.command=='select')
         if args.command=='repair':record_repair(run,args.reason);return 0
-        scope=parse_scope(w['scope'])
+        scope=parse_scope(w['scope'],exclude=w.get('excluded_chapters',[]))
         config=ExamConfig(**w.get('config',{}))
         if args.command in ('check','blind','status') and w.get('question_html'):
             if w.get('policy_version')==3 and w.get('selection_input_hash')!=_author_hash(run):
@@ -94,6 +96,8 @@ def main(argv=None):
             if (not isinstance(policy,dict) or policy.get('version')!=w.get('policy_version',2)
                     or (policy.get('version')==2 and 'plan' in policy)):
                 raise ExamError('실행·저작 정책 버전 불일치')
+            if scope_data.get('excluded_chapters',[]) != w.get('excluded_chapters',[]):
+                raise ExamError('제외 장 변경: prepare부터 다시 실행하세요')
             if scope_data['chapters']!=list(scope.chapters) or not scope_data['topics'] or not (run/'policy-notes.md').read_text(encoding='utf-8').strip() or not policy.get('reason'):raise ExamError('scope/정책 읽기·적용 저작 필요')
             previous=[];folder=local(repo,'시험예상/'+scope.label)/'.pack'
             if folder.exists():

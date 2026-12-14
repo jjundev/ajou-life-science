@@ -61,13 +61,17 @@ class Selection:
     deviations: tuple[dict, ...]
     config: ExamConfig = ExamConfig()
 
-def parse_scope(text):
+def parse_scope(text, *, exclude=()):
     text=unicodedata.normalize('NFC',text)
     m=re.fullmatch(r'\s*([1-9]\d*)\s*장?\s*(?:[~～-]\s*([1-9]\d*)\s*장?\s*)?',text)
     if not m: raise ExamError('단일 장 또는 연속 범위를 입력하세요: 1장~6장')
     a,b=int(m[1]),int(m[2] or m[1])
     if b<a: raise ExamError('역순 범위')
-    return Scope(tuple(range(a,b+1)))
+    if (not isinstance(exclude, (list, tuple))
+            or any(type(ch) is not int or not a < ch < b for ch in exclude)
+            or len(set(exclude)) != len(exclude)):
+        raise ExamError('제외할 장은 범위 양 끝 사이의 장 번호로 한 번씩 지정하세요')
+    return Scope(tuple(ch for ch in range(a,b+1) if ch not in exclude))
 
 def normalize_short(value, *, case_sensitive=True):
     value=unicodedata.normalize('NFC',value).strip()
@@ -271,7 +275,11 @@ def validate_pack(pack):
         scope=Scope(tuple(pack['scope']));problems=pack['problems']
         errors.extend(_policy_errors(pack, problems))
         if pack.get('schema_version')!=1 or pack.get('profile')!='exam' or pack.get('range')!=scope.label: errors.append('pack identity')
-        if not scope.chapters or scope.chapters!=tuple(range(scope.chapters[0],scope.chapters[-1]+1)) or scope.chapters[0]<1: errors.append('pack scope')
+        data=pack['scope_data']
+        expected=parse_scope(pack['range'], exclude=data.get('excluded_chapters', []))
+        if (scope != expected or any(type(ch) is not int for ch in scope.chapters)
+                or data.get('chapters') != pack['scope']):
+            errors.append('pack scope')
         if type(pack.get('version')) is not int or pack['version']<1: errors.append('version')
         config = ExamConfig(**pack.get('config', {}))
         counts = actual_counts(problems)
