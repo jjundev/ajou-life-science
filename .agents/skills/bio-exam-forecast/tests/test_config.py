@@ -93,8 +93,9 @@ def test_dynamic_exam(repo,tmp_path,m,s,monkeypatch):
         assert main([command,'--run',str(run)]) == 1
 
 
-def test_originals_reallocate_and_report(repo,tmp_path):
-    pdf = repo/'23, 24 소스/1강 합본.pdf'
+@pytest.mark.parametrize('suffix', ['pdf', 'PDF'])
+def test_originals_reallocate_and_report(repo,tmp_path,suffix):
+    pdf = repo/f'23, 24 소스/1강 합본.{suffix}'
     pdf.parent.mkdir()
     pdf.write_bytes(b'TEST ONLY')
     run = prepare(repo,tmp_path,3,2,'--past-only')

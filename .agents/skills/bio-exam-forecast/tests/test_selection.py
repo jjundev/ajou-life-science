@@ -286,3 +286,54 @@ def test_reviewed_mixed_evidence_errors(repo, field):
         choose(case, config)
     bad['review']['source']['status'] = 'not_run'
     assert not choose(case, config).problems
+
+
+def test_previous_fingerprint_without_current_original(repo):
+    config = ExamConfig(1,0)
+    case = make_v3_case(repo, parse_scope('1'), config)
+    prev = case['candidates'][0]
+    alias = dict(prev, id='a', family_id='alias')
+    case.update(previous=(prev,), candidates=[alias, dict(case['candidates'][3], id='z')])
+    assert choose(case, config).problems[0]['id'] == 'z'
+    case['candidates'] = [alias]
+    assert any(d.get('candidate_id') == 'a' for d in choose(case, config).deviations)
+    for history in (dict(family_id='alias'), dict(family_id='alias', mode='generated'),
+                    dict(prev, family_id='alias', options=[dict(id='A')])):
+        case['previous'] = [history]
+        assert any(d.get('candidate_id') == 'a' for d in choose(case, config).deviations)
+
+
+@pytest.mark.parametrize('field', ['evidence_ids', 'distractors', 'criterion_id'])
+def test_reviewed_binding_errors_with_missing_reason(repo, field):
+    config = ExamConfig(1,0)
+    case = make_v3_case(repo, parse_scope('1'), config)
+    bad = dict(case['candidates'][0], selection_reason='')
+    case['candidates'] = [bad]
+    if field == 'criterion_id':
+        bad['style_basis'][0]['criterion_id'] = 'bad'
+    else:
+        bad[field] = {} if field == 'distractors' else ['bad']
+    with pytest.raises(ExamError, match=f"{bad['id']}: .*{field}"):
+        choose(case, config)
+    bad['review'] = {}
+    assert not choose(case, config).problems
+
+
+def test_past_family_binds_only_matching_original_refs(repo):
+    config = ExamConfig(2,0)
+    case = make_v3_case(repo, parse_scope('1'), config)
+    first, second = case['candidates'][:2]
+    case['candidates'] = [first, second]
+    for n, c in enumerate(case['candidates'], 1):
+        original(c, c['id'])
+        ref = dict(path='23, 24 소스/1강.pdf', sha256='test', locator=f'p1:q{n}', role='past_pdf')
+        c['source_refs'] = [ref]
+        case['profile']['by_id'][c['id']] = dict(ref, topic_id='t1', chapter=1, kind='past', family_id='shared')
+        c['evidence_ids'] = [first['id']]
+    assert len(choose(case, config).problems) == 1
+    ref = second['source_refs'][0]
+    for field in ('path', 'sha256', 'locator'):
+        second['source_refs'] = [dict(ref, **{field: 'other'})]
+        assert len(choose(case, config).problems) == 2
+    second.update(mode='variant', transformation='TEST ONLY', source_refs=[ref])
+    assert len(choose(case, config).problems) == 2

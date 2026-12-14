@@ -71,7 +71,8 @@ def test_report_integrity(repo,tmp_path):
     original=path.read_text()
     assert original==(run/'selection-report.md').read_text()
     assert '일치 2문항' in original
-    for changed in (original.replace('일치 2문항','일치 0문항'),original+original):
+    forged = original.replace('{', '## 사전 출제계획 대조\n일치 0문항\n{', 1)
+    for changed in (original.replace('일치 2문항','일치 0문항'),original+original,forged):
         path.write_text(changed)
         assert any('보고서' in e for e in check_set(html))
     path.write_text(original)

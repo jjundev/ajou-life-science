@@ -1,6 +1,6 @@
 """Deterministic family matching; source mix is an auditable soft target."""
 from collections import Counter,defaultdict
-from exam_plan import TIERS, candidate_facts, plan_differences, plan_rows
+from exam_plan import TIERS, candidate_facts, family_identities, plan_differences, plan_rows
 from exam_trends import links
 from exam_contract import (ExamConfig, ExamError, Selection, actual_counts, fingerprint,
                            stem_fingerprint, validate_candidate)
@@ -29,12 +29,17 @@ def allocate_quotas(scope,config=ExamConfig()):
  for ch in order[:config.mcq-sum(mcq.values())]:mcq[ch]+=1
  return {ch:dict(total=totals[ch],mcq=mcq[ch],short=totals[ch]-mcq[ch]) for ch in scope.chapters}
 
-def _families(valid):
+def _families(valid, profile=None):
  # Union semantic family and exact duplicate identities, including cross-origin copies.
  parent={c['family_id']:c['family_id'] for c in valid}
  def find(x):
   while parent[x]!=x:parent[x]=parent[parent[x]];x=parent[x]
   return x
+ if profile is not None:
+  for c, identities in family_identities(valid, profile):
+   for alias in identities:
+    parent.setdefault(alias, alias)
+    parent[find(alias)] = find(c['family_id'])
  seen={}
  for c in sorted(valid,key=lambda c:c['id']):
   fp=fingerprint(c);f=find(c['family_id'])
@@ -46,7 +51,22 @@ def _families(valid):
   stem=stem_fingerprint(c);family=find(c['family_id'])
   if stem in generated_stems:parent[family]=find(generated_stems[stem])
   else:generated_stems[stem]=family
- return {key:find(key) for key in parent}
+ return {key:find(key) for key in parent}, seen
+
+
+def _reused_families(previous, families, by_fingerprint):
+    reused = set()
+    for p in previous:
+        if p['family_id'] in families:
+            reused.add(families[p['family_id']])
+        # Older history may carry family metadata without a complete payload.
+        options = p.get('options')
+        if (isinstance(p.get('problem_html'), str) and isinstance(options, list)
+                and all(isinstance(o, dict) and isinstance(o.get('text'), str) for o in options)):
+            match = by_fingerprint.get(fingerprint(p))
+            if match is not None:
+                reused.add(families[match])
+    return {key for key, group in families.items() if group in reused}
 
 
 def _v3_pool(candidates, scope, topics, config, previous_generated, rules, profile):
@@ -67,6 +87,11 @@ def _v3_pool(candidates, scope, topics, config, previous_generated, rules, profi
             binding_error = any(e.startswith((f'{key}: style_basis', f'{key}: source_refs')) for e in errors)
             if reviewed and binding_error:
                 raise ExamError(' / '.join(errors))
+            # Missing authoring metadata cannot mask independent evidence or design errors.
+            metadata = ('selection_reason required', 'family_id required', 'priority', 'types',
+                        'solution steps', 'minimum_steps', 'transformation')
+            if reviewed and all(e.removeprefix(f'{key}: ') in metadata for e in errors):
+                candidate_facts(c, rules, profile)
             continue
         if not config.allows(c):
             continue
@@ -205,22 +230,22 @@ def select_candidates(candidates,scope,topics,*,previous=(),rules=None,config=Ex
  quotas=allocate_quotas(scope,config)
  targets=source_targets(config)
  previous=tuple(previous)
- previous_families={p['family_id'] for p in previous}
- previous_generated={stem_fingerprint(p) for p in previous if p['mode']=='generated'}
+ previous_generated={stem_fingerprint(p) for p in previous
+                     if p.get('mode')=='generated' and isinstance(p.get('problem_html'), str)}
  if plans is not None:
   if rules is None or set(plans) != {row['id'] for row in plan_rows(quotas)}:
    raise ExamError('v3 적용 기준과 최초 배정의 계획 ID 필요')
   valid,facts=_v3_pool(candidates,scope,topics,config,previous_generated,rules,profile)
-  families=_families(valid)
-  reused={families[k] for k in previous_families if k in families}
-  previous_families={k for k,group in families.items() if group in reused}
+  families,by_fingerprint=_families(valid,profile)
+  previous_families=_reused_families(previous,families,by_fingerprint)
   selected=_match_plans(valid,facts,plans,families,previous_families,quotas,targets,config.past_only)
   return _result(selected,scope,quotas,targets,previous_families,config,v3=True)
  valid=[c for c in candidates if not validate_candidate(c,scope,topics) and config.allows(c) and not (c['mode']=='generated' and stem_fingerprint(c) in previous_generated)]
  criteria={c['id']:links(c,rules) for c in valid} if rules else {}
  def uncovered(c,covered):
   return -len(criteria[c['id']]-covered) if rules else 0
- families=_families(valid)
+ families,_=_families(valid)
+ previous_families={p['family_id'] for p in previous}
  def rank(c):return tuple(-int(x) for x in c['priority'])+(c['family_id'] in previous_families,c['id'])
  pools=defaultdict(list)
  for c in sorted(valid,key=rank):pools[c['primary_chapter'],c['format']].append(c)
@@ -295,9 +320,12 @@ def _result(selected,scope,quotas,targets,previous_families,config,*,v3=False):
   if c['family_id'] in previous_families:deviations.append(dict(candidate_id=c['id'],reason='이전 버전 가족 재사용'))
  return Selection(selected,quotas,tuple(shortages),tuple(deviations),config)
 
+REPORT_PREFIX = '# 선정 보고\n\n기본 배합은 생성 정책이며 실제 출제 확률이 아니다.\n\n'
+
+
 def selection_report(selection):
  import json
- return '# 선정 보고\n\n기본 배합은 생성 정책이며 실제 출제 확률이 아니다.\n\n'+json.dumps(dict(requested=vars(selection.config),actual=actual_counts(selection.problems),
+ return REPORT_PREFIX+json.dumps(dict(requested=vars(selection.config),actual=actual_counts(selection.problems),
   sources={origin:sum(p['origin']==origin for p in selection.problems) for origin in ('past','web','new')},
   chapters={str(ch):actual_counts([p for p in selection.problems if p['primary_chapter']==int(ch)]) for ch in selection.quotas},
   quotas=selection.quotas,shortages=selection.shortages,deviations=selection.deviations),ensure_ascii=False,indent=2)+'\n'

@@ -37,7 +37,7 @@ class ExamConfig:
                        and r['locator'] == c.get('candidate_id', c['id']) for r in refs)
         if c['origin'] == 'past':
             return any(r['role'] == 'past_pdf' and re.fullmatch(
-                rf"23, 24 소스/{c['primary_chapter']}강[^/]*[.]pdf",
+                rf"23, 24 소스/{c['primary_chapter']}강[^/]*[.](?i:pdf)",
                 unicodedata.normalize('NFC', r['path'])) for r in refs)
         return False
 

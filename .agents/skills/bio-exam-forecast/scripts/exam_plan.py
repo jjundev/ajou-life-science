@@ -131,6 +131,29 @@ def _recent_report(plans, profile, actual):
                 ratio=len(target & actual) / len(target) if target else None)
 
 
+def family_identities(problems, profile):
+    """Only an original's own source location supplies a second family name."""
+    def location(row):
+        return row['path'], row['sha256'], row['locator']
+
+    sources = {(e['kind'], location(e)): e['family_id'] for e in profile['by_id'].values()
+               if e.get('kind') in ('web', 'past') and e.get('family_id')}
+    for p in problems:
+        ids = {p['family_id']}
+        if p.get('mode') == 'original':
+            origin = p.get('origin')
+            for ref in p.get('source_refs', []):
+                if origin == 'web':
+                    if ref['role'] != 'bank' or ref['locator'] != p.get('candidate_id', p.get('id')):
+                        continue
+                elif origin != 'past' or ref['role'] != 'past_pdf':
+                    continue
+                family = sources.get((origin, location(ref)))
+                if family:
+                    ids.add(family)
+        yield p, ids
+
+
 def audit_plan(problems: tuple[dict,...], plans: dict, rules: dict, profile: dict,
                config: ExamConfig) -> tuple[dict,list[str]]:
     errors, rows = [], []
@@ -144,7 +167,11 @@ def audit_plan(problems: tuple[dict,...], plans: dict, rules: dict, profile: dic
     seen = set()
     if actual_counts(plans.values()) != {fmt:getattr(config, fmt) for fmt in FORMATS}:
         errors.append('요청과 계획 형식별 수 불일치')
-    for n, p in enumerate(problems, 1):
+    families = set()
+    for n, (p, identities) in enumerate(family_identities(problems, profile), 1):
+        if families.intersection(identities):
+            errors.append(f'p{n}: 원문 또는 후보 가족 중복')
+        families.update(identities)
         key = p.get('plan_id')
         pid = f'p{n}'
         cid = p.get('candidate_id', p.get('id'))

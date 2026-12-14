@@ -190,3 +190,38 @@ def test_built_run_rejects_changed_policy(repo,tmp_path):
     dump(run/'policy-summary.json',policy)
     for command in ('check','status','build'):
         assert main([command,'--run',str(run)])==1
+
+
+def test_original_bank_family_selection_and_reaudit(repo, tmp_path):
+    from exam_check import check_set
+    from exam_fixtures import acceptance_sources, author_acceptance
+
+    run = tmp_path / 'run'
+    args = ['--run', str(run)]
+    banks = acceptance_sources(repo, (17,), ExamConfig(2,0,True))
+    assert main(['prepare', '--repo', str(repo), '--scope', '17', '--mcq', '2',
+                 '--short', '0', '--past-only', *args]) == 0
+    author_acceptance(repo, run, banks)
+
+    def merge(policy):
+        q1, q2 = [e for e in policy['evidence'] if e['kind'] == 'web'][:2]
+        q2['family_id'] = q1['family_id']
+
+    for command in ('select', 'build', 'check'):
+        assert main([command, *args]) == 0
+    workflow = load(run / 'run.json')
+    path = Path(workflow['src']) / 'pack.json'
+    pack = load(path)
+    assert [p['candidate_id'].split(':')[-1] for p in pack['problems']] == ['q01','q02']
+    merge(pack['policy_summary'])
+    dump(path, pack)
+    errors = check_set(Path(workflow['question_html']))
+
+    policy = load(run / 'policy-summary.json')
+    merge(policy)
+    dump(run / 'policy-summary.json', policy)
+    for command in ('select', 'build', 'check'):
+        assert main([command, *args]) == 0
+    selected = load(run / 'selection.json')['problems']
+    assert [p['id'].split(':')[-1] for p in selected] == ['q01','q03']
+    assert any('가족' in e for e in errors)

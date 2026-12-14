@@ -7,7 +7,7 @@ from urllib.parse import unquote,urlsplit
 from exam_contract import ExamConfig,ExamError,Scope,validate_pack,payload,digest
 from exam_sources import verified_originals,assert_fresh,sha,local,web_candidates
 from exam_build import load,blueprint,question_input_hash,initial_question_review,REVIEW_NAMES,BINDINGS,card_html,exam_shared_files,publication_report
-from exam_selection import allocate_quotas
+from exam_selection import REPORT_PREFIX, allocate_quotas
 from exam_dom import parse,inner,outer
 
 def locate(question):
@@ -66,9 +66,12 @@ def check_set(html,*,require_reviews=False):
    stored=(src/'selection-report.md').read_text(encoding='utf-8')
    if audit is not None:
     if digest(pack['plan_audit'])!=digest(audit):errors.append('출제계획 감사 불일치')
-    # Compare everything after the existing JSON summary, including extra sections.
-    _,end=json.JSONDecoder().raw_decode(stored,stored.index('{'))
-    if stored[end:]!='\n'+report:errors.append('계획·경향 보고서 불일치')
+    # The summary must start immediately after the fixed introduction.
+    if not stored.startswith(REPORT_PREFIX+'{'):
+     errors.append('선정 보고서 머리말 불일치')
+    else:
+     _,end=json.JSONDecoder().raw_decode(stored,len(REPORT_PREFIX))
+     if stored[end:]!='\n'+report:errors.append('계획·경향 보고서 불일치')
    elif not stored.endswith(report):
     errors.append('장별 경향 보고서 불일치')
   q=allocate_quotas(scope,config)
