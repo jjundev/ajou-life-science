@@ -12,7 +12,7 @@ description: 실제 생명과학 웹과제를 바탕으로 기존 노트·예상
 - `/bio-webquiz-feedback N장 [apply]`, `/bio-webquiz-feedback 7-9 [apply]` 또는 대화에서 명확한 장·범위를 사용한다. 범위는 양 끝을 포함하고 장 번호 순으로 처리한다. 장을 특정할 수 없을 때만 묻는다. `REPO`는 `웹과제/`와 `.agents/skills/`가 있는 저장소 루트다.
 - 기본 호출은 분석·변경안 작성과 자체 보고서 저장까지다. `apply` 인자나 “출제 경향에 반영해줘”처럼 지침 반영을 명시적으로 요청하면 먼저 [적용 절차](references/apply.md)를 읽는다. 이 절차에 따라 기존 보고서를 재사용하거나 필요한 판단을 새로 분석한 뒤 지침을 갱신한다.
 - 원본·정본 bank·학습 자료·`note-feedback.md`는 읽기 전용이다. 생성 스킬의 저작·생성 절차는 감사 근거로 읽는다.
-- 원문 등록은 [web-quiz-extract](../web-quiz-extract/SKILL.md), 실제 이해 확인은 [bio-review-coach](../bio-review-coach/SKILL.md)의 별도 역할이다. 등록이나 진단을 자동으로 시작하지 않는다.
+- 원문 등록은 [bio-webquiz-extract](../bio-webquiz-extract/SKILL.md), 실제 이해 확인은 [bio-review-coach](../bio-review-coach/SKILL.md)의 별도 역할이다. 등록이나 진단을 자동으로 시작하지 않는다.
 
 ## 자료 확인
 

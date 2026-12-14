@@ -1,6 +1,6 @@
 ---
 name: bio-webquiz-capture
-description: "생명과학 웹과제 종료 후 Mac의 스크린샷에서 문제 영역을 잘라 중복을 제거하고 프로젝트에 장별 PDF로 저장한다. '오늘 본 9장 퀴즈 캡처 정리해줘', '7장·8장 웹과제 캡처 PDF로 저장', /bio-webquiz-capture 9 등에 사용한다. 문제은행 등록 요청은 web-quiz-extract를 사용한다."
+description: "생명과학 웹과제 종료 후 Mac의 스크린샷에서 문제 영역을 잘라 중복을 제거하고 프로젝트에 장별 PDF로 저장한다. '오늘 본 9장 퀴즈 캡처 정리해줘', '7장·8장 웹과제 캡처 PDF로 저장', /bio-webquiz-capture 9 등에 사용한다. 문제은행 등록 요청은 bio-webquiz-extract를 사용한다."
 ---
 
 # 웹과제 캡처 PDF

@@ -1,5 +1,5 @@
 ---
-name: web-quiz-extract
+name: bio-webquiz-extract
 description: 웹과제 완료 후 제공된 문제 스크린샷을 생명과학 저장소의 검증 가능한 웹과제 문제은행으로 등록할 때 사용한다. 이미 등록된 문제은행으로 복습팩을 만드는 요청에는 사용하지 않는다.
 ---
 
