@@ -17,7 +17,7 @@
 부품 견본: {SKILL}/assets/note-template.html 의 스타일과 클래스 규격.
 
 출력: {RUN}/sections/{NN}.html 파일 하나. 다른 파일은 만들지 않는다.
-- `<article class="topic" id="sec-{NN}" data-label="{라벨}">` 하나와 맨 끝 `<div class="sum" hidden>`(`.sum-lead` 해요체 1줄 + `dl.terms` 최대 4항목 + 필요 시 혼동 인접 구역 `<a href="#sec-XX">`)을 반드시 포함한다.
+- `<article class="topic" id="sec-{NN}" data-label="{라벨}">` 하나와 맨 끝 `<div class="sum" hidden>`(`.sum-lead` 해요체 1줄 + `dl.terms` 최대 4항목 + 필요 시 혼동 인접 구역 `<a href="#sec-XX">` + 맨 마지막 `<p class="define"><strong>정리노트 →</strong> …</p>` 현재 탭 상대 링크)을 반드시 포함한다.
 - 본문 구역(traps: true) 구조 및 분량 상한(엄수):
   1) `.layer.warn` (`<span class="layer-title">단어 → 즉시 연상</span>`): `table.pairs` 2~4행 (`나오는 단어·표현` | `떠올릴 것 · 고를 선지`(해요체) | `속지 말 것`(`<del>`)), 각 `<tr>` 직전 `<!-- 출처: … -->` 필수.
   2) `.layer.formal` (`<span class="layer-title">발문별 선지 판별</span>`): `table.compare` 2~5행 (`발문·내용 단서` | `묻는 것`(해요체) | `선지 판별 기준`(해요체)). 일반 `<ul>` 불릿 금지. 보조 부품(`ol.chain`, `p.define` 1줄, 그림 출제 구역 전용 컴팩트 SVG)은 정말 필요할 때만 최대 1개.

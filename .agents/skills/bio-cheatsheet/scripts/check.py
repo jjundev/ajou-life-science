@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
@@ -106,7 +107,39 @@ def _section_body_text(inner_clean: str, sum_blk: tuple[int, int, str] | None) -
     return text(body_part)
 
 
-def check_html(html: str, spec: dict) -> list[str]:
+def _check_relative_links(clean: str, html_dir: Path) -> list[str]:
+    """문서 내 상대 경로 HTML 링크의 대상 파일 및 #id 앵커 실존 여부를 확인한다."""
+    probs: list[str] = []
+    repo_root = Path(__file__).resolve().parents[4]
+    has_repo_notes = (repo_root / "복습노트").is_dir()
+    id_cache: dict[Path, set[str]] = {}
+
+    for raw_href in re.findall(r'href="([^"]+)"', clean):
+        if raw_href.startswith(("#", "http://", "https://", "mailto:", "javascript:", "data:")):
+            continue
+        rel_part, _, frag_part = raw_href.partition("#")
+        rel_path = unquote(rel_part)
+        frag = unquote(frag_part)
+        if not rel_path:
+            continue
+        target = (html_dir / rel_path).resolve()
+        if not target.exists() and has_repo_notes and rel_path.startswith("../../../"):
+            fallback = (repo_root / rel_path[len("../../../") :]).resolve()
+            if fallback.exists():
+                target = fallback
+        if not target.exists():
+            probs.append(f'깨진 상대 링크: href="{raw_href}" — 대상 파일이 없음')
+            continue
+        if frag and target.suffix.lower() == ".html":
+            if target not in id_cache:
+                target_clean = strip_comments(strip_code(target.read_text(encoding="utf-8", errors="ignore")))
+                id_cache[target] = set(re.findall(r'\bid="([^"]+)"', target_clean))
+            if frag not in id_cache[target]:
+                probs.append(f'깨진 상대 앵커 링크: href="{raw_href}" — 대상 파일에 id="{frag}"가 없음')
+    return probs
+
+
+def check_html(html: str, spec: dict, html_dir: Path | None = None) -> list[str]:
     probs: list[str] = []
 
     # 1. 구조
@@ -148,6 +181,9 @@ def check_html(html: str, spec: dict) -> list[str]:
     for target in re.findall(r'href="#([^"]+)"', clean):
         if target not in all_ids:
             probs.append(f'깨진 내부 링크: href="#{target}" — 문서에 해당 id가 없음')
+
+    if html_dir is not None:
+        probs.extend(_check_relative_links(clean, html_dir))
 
     # 토픽 라벨 순서 및 순번 id(sec-01, sec-02, …)
     raw_topics = topics_of(body_nocode)
@@ -320,10 +356,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("html", type=Path)
     ap.add_argument("spec", type=Path)
-    ap.add_argument("--no-files", action="store_true", help="하위 호환용(동작 변화 없음)")
+    ap.add_argument("--no-files", action="store_true", help="상대 경로 외부 파일·앵커 실존 검사를 건너뜀")
     a = ap.parse_args(argv)
     spec = json.loads(a.spec.read_text(encoding="utf-8"))
-    probs = check_html(a.html.read_text(encoding="utf-8"), spec)
+    html_dir = None if a.no_files else a.html.resolve().parent
+    probs = check_html(a.html.read_text(encoding="utf-8"), spec, html_dir=html_dir)
     for p in probs:
         print(p)
     print("OK" if not probs else f"위반 {len(probs)}건")

@@ -50,6 +50,7 @@
       <dt>감수 1분열 분리</dt><dd>상동염색체 분리</dd>
     </dl>
     <p class="define"><strong>혼동 주의 →</strong> <a href="#sec-04">감수분열 단계</a></p>
+    <p class="define"><strong>정리노트 →</strong> <a href="../../../복습노트/0922/정리노트_0922_Cell_Division_and_Heredity.html#s1-chromosomes">0922 염색체와 염색분체</a></p>
   </div>
 </article>
 ```
@@ -61,7 +62,7 @@
 - ⚙ **고정 구역(`traps: false`, `시험장 체크`·`용어 바꿔 부르기`)**: `.layer.formal`만 둔다(`.layer.warn`·`table.pairs` 금지).
   - `sec-01 시험장 체크`: 1줄 출제 요약(`p.define`) + 이 장에 자주 나오는 핵심 출제 유형 Top 4~6을 `table.compare` 또는 짧은 `ul.pts`로 적고 각 줄 끝에 `<a href="#sec-NN">구역 이름</a>`을 연결한다.
   - `sec-02 용어 바꿔 부르기`: 원천에서 실제 표기·번역 충돌이나 명칭 혼동이 확인된 쌍만 `table.compare` **최대 15행**으로 모은다(`시험 표기` | `같은 말·영어` | `떠올릴 1줄 단서`). 일반 개념 사전처럼 늘리지 않는다.
-- ⚙ **우측 라우터(`.sum`)**: 모든 구역 맨 끝(직계 자식)에 `<div class="sum" hidden>`을 둔다. 안에는 비어 있지 않은 `<p class="sum-lead">`(해요체 1줄 결론) + `<p class="panel-label">판별 단서</p>` + `<dl class="terms">`(⚙ **`<dt>` 최대 4개**, 짧은 어구)를 두고, 헷갈리는 인접 구역이 있으면 `<p class="define"><strong>혼동 주의 →</strong> <a href="#sec-NN">…</a></p>`로 연결한다. ⚙ 링크 대상 `#sec-NN`은 반드시 문서에 존재하는 `id`여야 한다.
+- ⚙ **우측 라우터(`.sum`)**: 모든 구역 맨 끝(직계 자식)에 `<div class="sum" hidden>`을 둔다. 안에는 비어 있지 않은 `<p class="sum-lead">`(해요체 1줄 결론) + `<p class="panel-label">판별 단서</p>` + `<dl class="terms">`(⚙ **`<dt>` 최대 4개**, 짧은 어구)를 두고, 헷갈리는 인접 구역이 있으면 `<p class="define"><strong>혼동 주의 →</strong> <a href="#sec-NN">…</a></p>`로 연결한다. 맨 마지막 줄에는 해당 구역의 근거 정리노트로 바로 이동하는 현재 탭 링크(`<p class="define"><strong>정리노트 →</strong> <a href="../../../복습노트/MMDD/정리노트_MMDD_….html#topic-id">MMDD 토픽 이름</a></p>`, `target` 속성 없음; `sec-01`·`sec-02` 고정 구역은 파일 루트 링크, 본문 구역은 대표 토픽 1~3개 앵커)를 둔다. ⚙ 내부 `#sec-NN` 링크와 상대 경로 정리노트 파일·`#id` 앵커는 모두 실제로 존재해야 한다.
 - ⚙ 각 `.layer.warn` / `.layer.formal`의 소제목은 `<h4>`가 아니라 `<span class="layer-title">…</span>`를 쓴다.
 - 부품은 템플릿(`assets/note-template.html`)에 정의된 클래스만 쓴다: `table.pairs`, `table.compare`, `ol.chain`, `p.define`, `ul.pts`(`sec-01` 전용), `figure.figure`. 새 CSS 클래스를 만들지 않는다.
 

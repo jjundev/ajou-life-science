@@ -260,5 +260,31 @@ class TestSvg(Base):
         self.assertFlags(self.fig(svg), "id 중복")
 
 
+class TestRelativeLinks(Base):
+    def _with_link(self, href: str) -> str:
+        return self.good.replace(
+            '<p class="define"><strong>혼동 주의 →</strong> <a href="#sec-02">용어 바꿔 부르기</a></p>',
+            f'<p class="define"><strong>혼동 주의 →</strong> <a href="#sec-02">용어 바꿔 부르기</a></p>\n'
+            f'<p class="define"><strong>정리노트 →</strong> <a href="{href}">정리노트</a></p>',
+            1,
+        )
+
+    def test_valid_relative_file_and_anchor(self):
+        note = self.tmp / "note.html"
+        note.write_text('<html><body><article id="s1-ok"><h3>OK</h3></article></body></html>', encoding="utf-8")
+        self.assertEqual(check.check_html(self._with_link("note.html"), self.spec, html_dir=self.tmp), [])
+        self.assertEqual(check.check_html(self._with_link("note.html#s1-ok"), self.spec, html_dir=self.tmp), [])
+
+    def test_missing_relative_file_flagged(self):
+        probs = check.check_html(self._with_link("missing.html"), self.spec, html_dir=self.tmp)
+        self.assertTrue(any("상대 링크" in p for p in probs), probs)
+
+    def test_missing_relative_anchor_flagged(self):
+        note = self.tmp / "note2.html"
+        note.write_text('<html><body><article id="s1-real"><h3>Real</h3></article></body></html>', encoding="utf-8")
+        probs = check.check_html(self._with_link("note2.html#s1-nope"), self.spec, html_dir=self.tmp)
+        self.assertTrue(any("상대 앵커 링크" in p for p in probs), probs)
+
+
 if __name__ == "__main__":
     unittest.main()
