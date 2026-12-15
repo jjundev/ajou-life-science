@@ -336,9 +336,17 @@ def check_artifacts(pack, artifacts):
                 target_ids = {n.attrs.get('id') for n in parse(path.read_text(encoding='utf-8')).find_all(lambda n: True)}
                 if unquote(url.fragment) not in target_ids:
                     errors.append('링크 앵커 없음: ' + href)
-        # Existing Markdown checker resolves links relative to stage; external course links
-        # use their intended destination instead (checked above and by browser on publication).
-        errors += [e for e in check_md(str(artifacts.html), str(artifacts.md)) if not e.startswith('링크 파일 없음:')]
+        # The Markdown checker resolves links from the staged MD. Course links (original problem,
+        # presentations, review notes) only exist beside the published MD, so a link the stage
+        # cannot reach must resolve from the MD's published folder (destination/side) instead.
+        published_md_dir = destination / side if side else destination
+        for error in check_md(str(artifacts.html), str(artifacts.md)):
+            if error.startswith('링크 파일 없음: '):
+                target = error.removeprefix('링크 파일 없음: ').partition('#')[0]
+                # normpath: the side folder may not exist before the first publication.
+                if Path(os.path.normpath(published_md_dir / unquote(target))).is_file():
+                    continue
+            errors.append(error)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         errors.append('산출 검사 실패: ' + str(exc))
     return errors

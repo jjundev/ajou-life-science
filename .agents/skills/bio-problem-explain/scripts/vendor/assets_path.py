@@ -67,7 +67,13 @@ def relocate(url: str, side: str = SIDE) -> str:
 
 
 def rebase_md(text: str, side: str = SIDE) -> str:
-    """폴더 루트 기준으로 쓰인 MD의 `](target)`을 `side/` 안 MD 기준으로 바꾼다."""
+    """폴더 루트 기준으로 쓰인 MD의 `](target)`을 `side/` 안 MD 기준으로 바꾼다.
+
+    `side`는 여러 단계일 수 있다(시험예상의 `.pack/vK`). 그 안의 MD에서 폴더 루트로
+    나가려면 단계 수만큼 `../`가 필요하다.
+    """
+    up = "../" * len([part for part in side.split("/") if part])
+
     def fix(m: re.Match) -> str:
         target = m.group(2)
         if _is_external(target):
@@ -76,7 +82,7 @@ def rebase_md(text: str, side: str = SIDE) -> str:
         if target.startswith(side + "/"):
             target = target[len(side) + 1:]
         else:
-            target = "../" + target
+            target = up + target
         return m.group(1) + target + m.group(3)
 
     return _MD_TARGET.sub(fix, text)

@@ -493,6 +493,9 @@
     .math-row.math-pan::-webkit-scrollbar { display:none; }
     .math-pan-hint { display:block; margin:var(--s1) 0 var(--s3); color:var(--ink-2); font:var(--fs-small)/1.5 var(--font); }
     table { display:block; max-width:100%; overflow-x:auto; }
+    /* body의 overflow-wrap:anywhere는 표의 최소 폭까지 줄여 4,200·합계 같은 셀 낱말을 쪼갠다.
+       셀은 낱말 단위로만 줄바꿈하고, 넘치면 위 table 자체가 가로로 스크롤된다. */
+    th, td { overflow-wrap: normal; }
     img, svg { max-width:100%; height:auto; }
   </style>
 </head>
@@ -1426,6 +1429,12 @@
           tocLinks[i] = link;
         });
         group.appendChild(list);
+      });
+      // 조립 도구가 화면 목록(.toc-list)을 직접 넣은 목차: 그 링크를 화면 순서에 맞춘다
+      toc.querySelectorAll('.toc-list a[href^="#"]').forEach((a) => {
+        const el = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+        const i = el ? screens.indexOf(el) : -1;
+        if (i > 0 && !tocLinks[i]) tocLinks[i] = a;
       });
 
       function indexFor(hash) {
