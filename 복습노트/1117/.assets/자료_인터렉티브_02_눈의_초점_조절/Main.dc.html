@@ -189,13 +189,13 @@ body{margin:0}
 </div>
 </div>
 <div class="sec">
-<h3 class="sec-title" id="eye-lens">수정체 두께</h3>
-<div class="opt" role="group" aria-labelledby="eye-lens">
-<sc-for list="{{thicknesses}}" as="t" hint-placeholder-count="2">
-<button class="btn" type="button" aria-pressed="{{t.pressed}}" onClick="{{t.pick}}">{{t.label}}</button>
+<h3 class="sec-title" id="eye-muscle">섬모체근 상태</h3>
+<div class="opt" role="group" aria-labelledby="eye-muscle">
+<sc-for list="{{muscles}}" as="m" hint-placeholder-count="2">
+<button class="btn" type="button" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}">{{m.label}}</button>
 </sc-for>
 </div>
-<p class="sub">물체 거리를 바꾼 뒤, 빛이 망막 위에 모이도록 수정체를 조절해 보세요.</p>
+<p class="sub">물체 거리를 고른 뒤, 섬모체근을 이완·수축해 빛이 망막 위에 모이게 맞춰 보세요.</p>
 </div>
 </div>
 </sc-if>
@@ -252,7 +252,7 @@ body{margin:0}
 <!-- SLOT:right -->
 <div class="sec">
 <div class="tiles">
-<sc-for list="{{eyeTiles}}" as="v" hint-placeholder-count="2">
+<sc-for list="{{eyeTiles}}" as="v" hint-placeholder-count="4">
 <div class="tile"><b>{{v.value}}</b><span>{{v.label}}</span></div>
 </sc-for>
 </div>
@@ -266,12 +266,16 @@ body{margin:0}
 <div class="sec">
 <h3 class="sec-title">범례</h3>
 <div class="legend">
+<div><span class="sw" style="background: {{legend.muscleContract}}"></span>섬모체근(수축)</div>
+<div><span class="sw" style="background: {{legend.muscleRelax}}"></span>섬모체근(이완)</div>
+<div><span class="sw" style="background: {{legend.ligamentTaut}}"></span>인대·팽팽(보충)</div>
+<div><span class="sw" style="background: {{legend.ligamentSlack}}"></span>인대·느슨(보충)</div>
+<div><span class="sw" style="background: {{legend.lens}}"></span>수정체</div>
 <div><span class="sw" style="background: {{legend.ray}}"></span>광선</div>
 <div><span class="sw" style="background: {{legend.retina}}"></span>망막</div>
-<div><span class="sw" style="background: {{legend.lens}}"></span>수정체</div>
 <div><span class="sw" style="background: {{legend.iris}}"></span>홍채</div>
 </div>
-<p class="sub">눈을 옆에서 자른 모형이에요. 거리와 굴절 각도는 설명용이에요.</p>
+<p class="sub">{{legendNote}}</p>
 </div>
 <!-- /SLOT:right -->
 
@@ -304,34 +308,66 @@ class Component extends DCLogic {
         event: '한 지점에서 온 빛이 망막 위 같은 점에 모여요.' }
     ];
     const stageAt = (f) => Math.min(stages.length - 1, Math.floor(f / 4));
+    const ringPhase = (f) => {
+      if (f <= 0.25) return '이완 상태';
+      if (f < 4.5) return '수축 진행';
+      if (f <= 5.5) return '수축 상태';
+      if (f < 9.75) return '이완 진행';
+      return '이완 복귀';
+    };
+    const ringContraction = (f) => {
+      const s = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+      if (f <= 4.5) return s(f / 4.5);
+      if (f <= 5.5) return 1;
+      return 1 - s((f - 5.5) / 4.5);
+    };
+    const ringEvent = (f) => {
+      const p = ringPhase(f);
+      if (p === '이완 상태' || p === '이완 복귀') {
+        return '섬모체근 고리가 넓게 이완해 방사형 인대가 수정체를 사방으로 팽팽하게 당겨요(교과서 보충). 수정체가 얇아져 먼 곳에 초점을 맞춰요.';
+      }
+      if (p === '수축 진행') {
+        return '섬모체근이 수축하며 고리 안지름이 줄어들어요. 수정체 쪽으로 가까워지면서 인대의 당기는 힘이 점차 느슨해져요(교과서 보충).';
+      }
+      if (p === '수축 상태') {
+        return '섬모체근 고리가 가장 좁아져 인대가 느슨하게 휘어요(교과서 보충). 당기는 힘이 풀린 수정체가 둥글고 두꺼워져 가까운 곳에 초점을 맞춰요.';
+      }
+      return '섬모체근이 다시 이완해 고리가 넓어져요. 인대가 다시 팽팽해지며 수정체를 양쪽으로 당겨 얇게 만들어요(교과서 보충).';
+    };
     const focusLabel = (st) => st.near === st.thick ? '망막 위' : st.near ? '망막 뒤' : '망막 앞';
     const compareEvent = (st) => {
       if (st.near === st.thick) {
-        return st.near ? '가까운 물체에서 퍼져 온 빛을 두꺼운 수정체가 망막에 모아요.'
-          : '먼 물체에서 거의 나란히 온 빛을 얇은 수정체가 망막에 모아요.';
+        return st.near
+          ? '섬모체근 수축 → 인대 느슨(교과서 보충) → 수정체가 두꺼워져 가까운 물체의 빛이 망막 위에 모여요.'
+          : '섬모체근 이완 → 인대 팽팽(교과서 보충) → 수정체가 얇아져 먼 물체의 빛이 망막 위에 모여요.';
       }
-      return st.near ? '빛이 망막에 먼저 닿아요. 점선은 광선이 계속 나아간다고 가정한 경로예요.'
-        : '광선이 망막 앞에서 모였다가 다시 퍼져 망막에 두 점으로 닿아요.';
+      return st.near
+        ? '섬모체근이 이완해 수정체가 얇은 상태예요. 가까운 물체의 빛이 덜 꺾여 초점이 망막 뒤(점선)에 놓여요.'
+        : '섬모체근이 수축해 수정체가 두꺼운 상태예요. 먼 물체의 빛이 너무 꺾여 망막 앞에서 모였다가 다시 퍼져요.';
     };
     const cam = { yaw: 0, pitch: 0, zoom: 1 };
     const eyeReminders = [
       { title: '동공은 빈 곳이에요', text: '홍채가 둘러싼 틈이 동공이에요. 그 사이로 빛이 지나가요.' },
       { title: '빛의 양을 조절하는 홍채', text: '강한 빛에서는 동공이 작아지고 약한 빛에서는 커져요.' },
-      { title: '초점을 맞추는 수정체', text: '섬모체근이 수정체를 조절해요. 가까운 곳을 볼 때 두꺼워지고 먼 곳을 볼 때 얇아져요.' }
+      { title: '초점을 맞추는 섬모체근·수정체', text: '섬모체근이 수축하면 수정체가 두꺼워지고(가까운 곳), 이완하면 얇아져요(먼 곳).' }
     ];
     return {
-      stages, stageAt, focusLabel, compareEvent,
+      stages, stageAt, ringPhase, ringContraction, ringEvent, focusLabel, compareEvent,
       MODES: [
         { key: 'path', label: '빛의 길', cam, fit: [21.2, 11.6], D: 60,
           autoSpin: false, rotatable: false,
           playback: { fmax: 16, rate: 1.5, label: (f) => stages[stageAt(f)].phase + ' · ' + f.toFixed(1) + ' / 16' },
           canvasLabel: (f) => '눈의 단면에서 보는 빛의 길. ' + stages[stageAt(f)].event },
-        { key: 'compare', label: '초점 비교', cam, fit: [21.2, 11.6], D: 60,
+        { key: 'compare', label: '초점 비교', cam, fit: [21.2, 13.0], D: 60,
           autoSpin: false, rotatable: false,
           playback: null,
           canvasLabel: () => (this.state.near ? '가까운 물체와 ' : '먼 물체와 ')
-            + (this.state.thick ? '두꺼운 수정체. ' : '얇은 수정체. ')
-            + '초점 위치는 ' + focusLabel(this.state) + '예요. ' + compareEvent(this.state) }
+            + (this.state.thick ? '섬모체근 수축(인대 느슨, 두꺼운 수정체). ' : '섬모체근 이완(인대 팽팽, 얇은 수정체). ')
+            + '초점 위치는 ' + focusLabel(this.state) + '예요. ' + compareEvent(this.state) },
+        { key: 'ring', label: '고리', cam, fit: [15.6, 13.4], D: 60,
+          autoSpin: false, rotatable: false,
+          playback: { fmax: 10, rate: 1.4, label: (f) => ringPhase(f) + ' · ' + f.toFixed(1) + ' / 10' },
+          canvasLabel: (f) => '정면에서 본 섬모체근 고리와 방사형 인대. ' + ringPhase(f) + '. ' + ringEvent(f) }
       ],
       STEPS: [
         { mode: 'path', f: 3.6, phase: stages[0].phase, c: '#038596', title: '각막에서 굴절', who: '각막',
@@ -341,29 +377,50 @@ class Component extends DCLogic {
         { mode: 'path', f: 11.6, phase: stages[2].phase, c: '#6862c1', title: '수정체에서 굴절', who: '수정체',
           text: '수정체가 빛을 더 꺾어요. 물체의 같은 지점에서 온 두 광선이 망막 위의 한 점을 향해요.' },
         { mode: 'path', f: 15.6, phase: stages[3].phase, c: '#b34a65', title: '망막에 모이기', who: '망막',
-          text: '물체의 한 점에서 온 광선이 망막의 한 점에 모여요. 물체의 여러 점에서 온 빛이 각각 모여 상을 이뤄요.' }
+          text: '물체의 한 점에서 온 광선이 망막의 한 점에 모여요. 물체의 여러 점에서 온 빛이 각각 모여 상을 이뤄요.' },
+        { mode: 'ring', f: 0, phase: '이완 상태', c: '#1d7a5f', title: '섬모체근 이완', who: '먼 곳 · 얇은 수정체',
+          text: '섬모체근 고리가 바깥쪽으로 넓게 풀려 있어요. 방사형 인대가 수정체를 사방에서 팽팽하게 당겨 수정체가 얇고 납작해요(교과서 보충).' },
+        { mode: 'ring', f: 2.5, phase: '수축 진행', c: '#cf382b', title: '고리가 안쪽으로 수축', who: '안지름 축소 · 인대 장력 감소',
+          text: '섬모체근이 수축하면 고리 안쪽 경계가 수정체 쪽으로 좁아져요. 근육과 수정체 사이 거리가 줄면서 인대의 당기는 힘이 풀려요(교과서 보충).' },
+        { mode: 'ring', f: 5.0, phase: '수축 상태', c: '#cf382b', title: '섬모체근 수축 완료', who: '가까운 곳 · 두꺼운 수정체',
+          text: '고리가 가장 좁아져 인대가 물결처럼 느슨해졌어요(교과서 보충). 당기는 힘이 줄어든 수정체는 탄성으로 둥글고 두꺼워져 가까운 곳에 초점을 맞춰요.' }
       ],
       MISTAKES: {
         path: eyeReminders,
         compare: [
-          { title: '가까운 곳은 두꺼운 수정체', text: '섬모체근(모양체근)이 수축하면 수정체가 두꺼워져 가까운 물체의 상이 망막에 맺혀요.' },
-          { title: '먼 곳은 얇은 수정체', text: '섬모체근이 이완하면 수정체가 얇아져 먼 물체의 상이 망막에 맺혀요.' },
-          { title: '망막 뒤 초점은 점선으로 표시', text: '실선은 망막에서 끝나요. 점선이 만나는 곳은 광선의 경로를 연장해 추정한 위치예요.' }
+          { title: '수축 ≠ 수정체가 얇아짐', text: '섬모체근(모양체근)이 수축하면 인대의 당기는 힘이 줄어(교과서 보충) 수정체가 두꺼워져요. 가까운 물체에 초점을 맞춰요.' },
+          { title: '이완 → 인대 팽팽 · 얇은 수정체', text: '섬모체근이 이완하면 인대가 수정체를 양쪽으로 당겨(교과서 보충) 수정체가 얇아져요. 먼 물체에 초점을 맞춰요.' },
+          { title: '망막 뒤 초점은 점선으로 표시', text: '실선은 망막에서 끝나요. 점선이 만나는 곳은 광선의 경로를 연장해 추정한 초점 위치예요.' }
+        ],
+        ring: [
+          { title: '근육 수축 = 고리가 오므라듦', text: '섬모체근은 수정체를 둘러싼 고리 모양 근육이에요. 수축하면 고리 안지름이 줄어들어 수정체 쪽으로 가까워져요(교과서 보충).' },
+          { title: '인대는 스스로 줄지 않아요', text: '고리가 좁아지면 사방에서 당기던 인대가 느슨해져요. 당기는 힘이 풀린 수정체가 탄성으로 두꺼워져요(교과서 보충).' },
+          { title: '단면과 연결해 보기', text: '위에서 「초점 비교」로 바꾸면 같은 수축·이완이 옆면 단면과 광선 초점 위치에 어떻게 나타나는지 확인할 수 있어요.' }
         ]
       },
-      TOGGLES: [['labels', '이름표'], ['arrows', '진행 방향']],
+      TOGGLES: {
+        path: [['labels', '이름표'], ['arrows', '진행 방향'], ['ciliary', '근육·인대']],
+        compare: [['labels', '이름표'], ['arrows', '힘·빛 방향'], ['ciliary', '근육·인대']],
+        ring: [['labels', '이름표'], ['arrows', '힘 방향']]
+      },
       PAL: {
         light: {
           bg: '#ffffff', labelBg: '#f7f8fa', ink: '#111111',
           field: '#f0f6fa', corneaFill: '#e1f4f6', wall: '#8297ab', axis: '#afbac7',
           cornea: '#038593', iris: '#385a79', lens: '#6456ae', lensFill: '#dad5f3', lensShine: '#f4f0ff',
-          retina: '#b34a65', retinaRim: '#f4ccd8', ray: '#ad560a', rayGlow: '#f7bb52', projection: '#766457'
+          retina: '#b34a65', retinaRim: '#f4ccd8', ray: '#ad560a', rayGlow: '#f7bb52', projection: '#766457',
+          muscleContract: '#cf382b', muscleContractFill: '#f4b5ad', muscleContractFiber: '#9c2218',
+          muscleRelax: '#8e7471', muscleRelaxFill: '#eadcd9',
+          ligamentTaut: '#1d7a5f', ligamentSlack: '#b57b17'
         },
         dark: {
           bg: '#17171c', labelBg: '#212128', ink: '#f2f4f6',
           field: '#242f3b', corneaFill: '#24434c', wall: '#879db5', axis: '#64768c',
           cornea: '#6fd6df', iris: '#9bbce2', lens: '#bfb1ff', lensFill: '#464273', lensShine: '#8076bc',
-          retina: '#ff96ad', retinaRim: '#66414f', ray: '#ffcb78', rayGlow: '#f4a83a', projection: '#d0ad87'
+          retina: '#ff96ad', retinaRim: '#66414f', ray: '#ffcb78', rayGlow: '#f4a83a', projection: '#d0ad87',
+          muscleContract: '#ff7b6b', muscleContractFill: '#6a2f2b', muscleContractFiber: '#ffb0a6',
+          muscleRelax: '#b59d99', muscleRelaxFill: '#3b3335',
+          ligamentTaut: '#5dd8a8', ligamentSlack: '#f2c265'
         }
       }
     };
@@ -372,24 +429,166 @@ class Component extends DCLogic {
   // 장면 만들기: I(그리기 항목)와 O(라벨)에 push만 해요. 진행값은 this.sim.f를 써요.
   buildScene(mode, I, O) {
     const pal = this.pal(), st = this.state;
-    const path = mode === 'path';
-    const f = this.sim.f;
-    const phase = path ? this.T.stageAt(f) : -1;
-    const near = !path && st.near;
-    const thick = !path && st.thick;
     const pt = (x, y) => [x, y, 0];
     const line = (p, q, w, c, a = 1, flat = false) => I.push({ k: 1, p, q, w, c, a, flat });
     const dot = (p, r, c, a = 1) => I.push({ k: 0, p, r, c, flat: true, a });
-    const trace = (curve, count, w, c) => {
+    const trace = (curve, count, w, c, a = 1) => {
       let p = curve(0);
       for (let i = 1; i <= count; i++) {
         const q = curve(i / count);
-        line(p, q, w, c);
+        line(p, q, w, c, a);
         p = q;
       }
     };
     const tag = (x, y, text, c, dx, dy) => O.push({ p: pt(x, y), text, c, dx, dy, lead: true });
     const halfWidth = (radius, y) => Math.sqrt(Math.max(0, 1 - (y / radius) ** 2));
+
+    // ---- 3번째 모드: 정면 360° 섬모체근 고리와 방사형 인대 ----
+    if (mode === 'ring') {
+      const f = this.sim.f;
+      const c = this.T.ringContraction(f);
+      const contracted = c >= 0.5;
+      const cy = -0.25;
+      const wallR = 4.35, mOut = 4.18, mIn = 3.52 - 0.88 * c;
+      const lensR = 2.08 - 0.34 * c;
+      const mStroke = contracted ? pal.muscleContract : pal.muscleRelax;
+      const mFill = this.mix(pal.muscleRelaxFill, pal.muscleContractFill, c);
+      const mBorder = this.mix(pal.muscleRelax, pal.muscleContract, c);
+      const ligCol = contracted ? pal.ligamentSlack : pal.ligamentTaut;
+
+      // 눈 내부 배경 원
+      for (let i = -36; i <= 36; i++) {
+        const dy = i * (wallR / 36.5);
+        const hw = wallR * halfWidth(wallR, dy);
+        line(pt(-hw, cy + dy), pt(hw, cy + dy), 0.135, pal.field, 1, true);
+      }
+      // 섬모체근 고리 채움(동심 띠)
+      const ringBands = Math.max(4, Math.round((mOut - mIn) / 0.14));
+      const bandW = (mOut - mIn) / ringBands + 0.05;
+      for (let b = 0; b < ringBands; b++) {
+        const r = mIn + (b + 0.5) * (mOut - mIn) / ringBands;
+        trace((t) => {
+          const a = t * 2 * Math.PI;
+          return pt(r * Math.cos(a), cy + r * Math.sin(a));
+        }, 64, bandW, mFill);
+      }
+      // 수축 시 고리 내부 근섬유 결
+      if (c > 0.25) {
+        const fiberR1 = mIn + (mOut - mIn) * 0.34;
+        const fiberR2 = mIn + (mOut - mIn) * 0.66;
+        for (const fr of [fiberR1, fiberR2]) {
+          for (let k = 0; k < 12; k++) {
+            const a0 = k * (Math.PI / 6) + 0.06, a1 = a0 + 0.34;
+            trace((t) => {
+              const a = a0 + (a1 - a0) * t;
+              return pt(fr * Math.cos(a), cy + fr * Math.sin(a));
+            }, 6, 0.055, pal.muscleContractFiber, 0.45 * c);
+          }
+        }
+      }
+      // 고리 안팎 윤곽 및 공막 테두리
+      trace((t) => { const a = t * 2 * Math.PI; return pt(mIn * Math.cos(a), cy + mIn * Math.sin(a)); }, 72, 0.12, mBorder);
+      trace((t) => { const a = t * 2 * Math.PI; return pt(mOut * Math.cos(a), cy + mOut * Math.sin(a)); }, 72, 0.09, mBorder);
+      trace((t) => { const a = t * 2 * Math.PI; return pt(wallR * Math.cos(a), cy + wallR * Math.sin(a)); }, 76, 0.10, pal.wall);
+
+      // 방사형 인대 12가닥 (이완: 팽팽한 직선 ↔ 수축: 물결치는 느슨한 곡선)
+      for (let k = 0; k < 12; k++) {
+        const a = k * (Math.PI / 6);
+        const ux = Math.cos(a), uy = Math.sin(a);
+        const nx = -uy, ny = ux;
+        const rStart = mIn - 0.03, rEnd = lensR + 0.03;
+        const amp = 0.15 * c;
+        trace((t) => {
+          const r = rStart + (rEnd - rStart) * t;
+          const wave = amp * Math.sin(t * Math.PI * 3) * Math.sin(t * Math.PI);
+          return pt(r * ux + wave * nx, cy + r * uy + wave * ny);
+        }, 14, contracted ? 0.068 : 0.078, ligCol);
+      }
+
+      // 중앙 수정체 (수축 시 반지름이 줄고 볼록 광택이 커짐)
+      for (let i = -24; i <= 24; i++) {
+        const dy = i * (lensR / 24.5);
+        const hw = lensR * halfWidth(lensR, dy);
+        line(pt(-hw, cy + dy), pt(hw, cy + dy), 0.10, pal.lensFill, 1, true);
+      }
+      // 볼록함 표현 동심 광택
+      const bulgeR = lensR * (0.48 + 0.24 * c);
+      trace((t) => {
+        const a = 2.0 + t * 2.1;
+        return pt(bulgeR * Math.cos(a), cy + bulgeR * Math.sin(a));
+      }, 18, 0.08 + 0.06 * c, pal.lensShine);
+      if (c > 0.35) {
+        const innerR = lensR * 0.42;
+        trace((t) => {
+          const a = 2.25 + t * 1.65;
+          return pt(innerR * Math.cos(a), cy + innerR * Math.sin(a));
+        }, 12, 0.07, pal.lensShine, 0.85 * c);
+      }
+      trace((t) => { const a = t * 2 * Math.PI; return pt(lensR * Math.cos(a), cy + lensR * Math.sin(a)); }, 60, 0.11 + 0.05 * c, pal.lens);
+      I.push({ k: 3, p: pt(0, cy), text: contracted ? '두꺼움 (구형)' : '얇음 (납작)', size: 0.44, c: pal.lens });
+
+      // 힘·움직임 방향 화살표 (대각 4방향: 수축 시 고리 바깥쪽에서 안쪽으로, 이완 시 인대 방향 바깥쪽으로)
+      if (st.arrows) {
+        const dirs = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+        for (const a of dirs) {
+          const ux = Math.cos(a), uy = Math.sin(a);
+          if (contracted) {
+            const r0 = wallR + 0.96, r1 = wallR + 0.14;
+            const p0 = pt(r0 * ux, cy + r0 * uy), p1 = pt(r1 * ux, cy + r1 * uy);
+            line(p0, p1, 0.10, pal.muscleContract);
+            I.push({ k: 4, p: this.lerp(p0, p1, 0.45), q: p1, c: pal.muscleContract });
+          } else {
+            const r0 = lensR + 0.22, r1 = mIn - 0.18;
+            const p0 = pt(r0 * ux, cy + r0 * uy), p1 = pt(r1 * ux, cy + r1 * uy);
+            line(p0, p1, 0.085, pal.ligamentTaut);
+            I.push({ k: 4, p: this.lerp(p0, p1, 0.52), q: p1, c: pal.ligamentTaut });
+          }
+        }
+      }
+
+      // 상단 상태 요약 텍스트
+      I.push({
+        k: 3, p: pt(0, 5.42),
+        text: contracted
+          ? '섬모체근 고리 수축(안지름 ↓)  →  인대 느슨(보충)  →  수정체 두꺼움'
+          : '섬모체근 고리 이완(안지름 ↑)  →  인대 팽팽(보충)  →  수정체 얇음',
+        size: 0.46, c: contracted ? pal.muscleContract : pal.ligamentTaut
+      });
+
+      if (st.labels) {
+        const mMid = (mIn + mOut) / 2;
+        const lMid = (mIn + lensR) / 2;
+        tag(-mMid * 0.88, cy + mMid * 0.46, '섬모체근 고리', mStroke, -44, -18);
+        tag(lMid * 0.96, cy + lMid * 0.26, '인대(보충)', ligCol, 56, -16);
+        tag(0, cy - lensR * 0.85, '수정체', pal.lens, 44, 34);
+      }
+      return;
+    }
+
+    // ---- 1·2번째 모드: 옆면 단면 (빛의 길 / 초점 비교) ----
+    const path = mode === 'path';
+    const f = this.sim.f;
+    const phase = path ? this.T.stageAt(f) : -1;
+    const near = !path && st.near;
+    const thick = !path && st.thick;
+
+    // compare 모드에서 이완↔수축 전환을 약 0.3초 부드럽게 보간 (reduced-motion·Node 검사에서는 즉시 스냅)
+    const targetC = thick ? 1 : 0;
+    let c = targetC;
+    if (!path && !this.reduceMotion && typeof performance !== 'undefined') {
+      const now = performance.now();
+      if (!this._cAnim) this._cAnim = { val: targetC, last: now };
+      const dtSec = Math.min(0.05, Math.max(0, (now - this._cAnim.last) / 1000));
+      this._cAnim.last = now;
+      const step = dtSec / 0.28;
+      if (Math.abs(targetC - this._cAnim.val) <= step) this._cAnim.val = targetC;
+      else this._cAnim.val += Math.sign(targetC - this._cAnim.val) * step;
+      c = this.sm(this._cAnim.val);
+    } else if (this._cAnim) {
+      this._cAnim.val = targetC;
+    }
+    const contracted = c >= 0.5;
+    const showCiliary = st.ciliary !== false;
 
     // Anterior corneal arc joins the sclera at the upper and lower limbus.
     const center = 1.4, eyeRX = 6.25, eyeRY = 4.30;
@@ -397,7 +596,10 @@ class Component extends DCLogic {
     const corneaH = eyeRY * Math.sin(limbus), corneaRX = 2.48;
     const corneaX = (y) => joinX - corneaRX * halfWidth(corneaH, y);
     const backX = (y) => center + eyeRX * halfWidth(eyeRY, y);
-    const lensCenter = -1.55, lensH = 2.30, lensRX = thick ? 1.03 : 0.57;
+    const eyeWallY = (x) => eyeRY * halfWidth(eyeRX, x - center);
+    const lensCenter = -1.55;
+    const lensH = 2.34 - 0.28 * c;
+    const lensRX = 0.55 + 0.52 * c;
     const irisX = -3.46;
     const retinaRX = 5.85, retinaRY = 3.96;
     const retinaX = (y) => center + retinaRX * halfWidth(retinaRY, y);
@@ -433,12 +635,79 @@ class Component extends DCLogic {
     for (let x = -9.1; x < retinaMid - 0.3; x += 0.46) {
       line(pt(x, 0), pt(x + 0.185, 0), 0.035, pal.axis, 0.72, true);
     }
+
+    // ---- 섬모체근(위·아래) 및 인대(진대, 교과서 보충) ----
+    const mHalfX = 0.84 - 0.24 * c;
+    const mThick = 0.36 + 0.56 * c;
+    const mFill = this.mix(pal.muscleRelaxFill, pal.muscleContractFill, c);
+    const mBorder = this.mix(pal.muscleRelax, pal.muscleContract, c);
+    const mLabelCol = contracted ? pal.muscleContract : pal.muscleRelax;
+    const ligCol = contracted ? pal.ligamentSlack : pal.ligamentTaut;
+    const muscleTopY = (u) => eyeWallY(lensCenter + u * mHalfX) - 0.12;
+    const muscleBotY = (u) => muscleTopY(u) - mThick * Math.sqrt(Math.max(0.06, 1 - 0.82 * u * u));
+
+    if (showCiliary) {
+      for (const sign of [-1, 1]) {
+        // 인대 3가닥 (이완: 팽팽한 직선 ↔ 수축: 물결 모양 느슨한 곡선)
+        for (const u of [-0.46, 0, 0.46]) {
+          const xStart = lensCenter + u * mHalfX * 0.72;
+          const yStart = muscleBotY(u * 0.72);
+          const xEnd = lensCenter + u * 0.36;
+          const yEnd = lensH * halfWidth(lensRX, xEnd - lensCenter) - 0.02;
+          const amp = 0.14 * c;
+          trace((t) => {
+            const bx = xStart + (xEnd - xStart) * t;
+            const by = yStart + (yEnd - yStart) * t;
+            const wave = amp * Math.sin(t * Math.PI * 3) * Math.sin(t * Math.PI);
+            return pt(bx + wave, sign * by);
+          }, 14, contracted ? 0.065 : 0.075, ligCol);
+        }
+
+        // 섬모체근 단면 채움
+        for (let i = -12; i <= 12; i++) {
+          const u = i / 12;
+          const x = lensCenter + u * mHalfX;
+          line(pt(x, sign * muscleBotY(u)), pt(x, sign * muscleTopY(u)), 0.105, mFill, 1, true);
+        }
+        // 수축 시 근섬유 결 강조
+        if (c > 0.3) {
+          for (const frac of [0.35, 0.65]) {
+            trace((t) => {
+              const u = (t * 2 - 1) * 0.72;
+              const x = lensCenter + u * mHalfX;
+              const yt = muscleTopY(u), yb = muscleBotY(u);
+              return pt(x, sign * (yb + (yt - yb) * frac));
+            }, 10, 0.048, pal.muscleContractFiber, 0.55 * c);
+          }
+        }
+        // 섬모체근 윤곽선
+        trace((t) => { const u = t * 2 - 1; return pt(lensCenter + u * mHalfX, sign * muscleTopY(u)); }, 16, 0.085, mBorder);
+        trace((t) => { const u = t * 2 - 1; return pt(lensCenter + u * mHalfX, sign * muscleBotY(u)); }, 16, 0.095, mBorder);
+        line(pt(lensCenter - mHalfX, sign * muscleBotY(-1)), pt(lensCenter - mHalfX, sign * muscleTopY(-1)), 0.085, mBorder);
+        line(pt(lensCenter + mHalfX, sign * muscleBotY(1)), pt(lensCenter + mHalfX, sign * muscleTopY(1)), 0.085, mBorder);
+
+        // compare 모드에서 근육 수축(안쪽) / 이완·인대 당김(바깥쪽) 화살표
+        if (!path && st.arrows) {
+          const ax = lensCenter + mHalfX + 0.42;
+          if (contracted) {
+            const p0 = pt(ax, sign * 3.45), p1 = pt(ax, sign * 2.55);
+            line(p0, p1, 0.075, pal.muscleContract);
+            I.push({ k: 4, p: this.lerp(p0, p1, 0.55), q: p1, c: pal.muscleContract });
+          } else {
+            const p0 = pt(ax, sign * 2.38), p1 = pt(ax, sign * 3.28);
+            line(p0, p1, 0.075, pal.ligamentTaut);
+            I.push({ k: 4, p: this.lerp(p0, p1, 0.55), q: p1, c: pal.ligamentTaut });
+          }
+        }
+      }
+    }
+
     for (const sign of [-1, 1]) {
       trace((t) => pt(irisX + 0.79 * t * t, sign * (1.94 + t * 1.27)), 16,
         phase === 1 ? 0.22 : 0.16, pal.iris);
     }
     for (let i = -22; i <= 22; i++) {
-      const y = i * 0.10, w = lensRX * halfWidth(lensH, y);
+      const y = i * (lensH / 22.5), w = lensRX * halfWidth(lensH, y);
       line(pt(lensCenter - w, y), pt(lensCenter + w, y), 0.12, pal.lensFill, 1, true);
     }
     trace((t) => {
@@ -457,7 +726,7 @@ class Component extends DCLogic {
     const innerSlope = near ? 0.102 : -0.075;
     const irisY = corneaY + (irisX - bendX) * innerSlope;
     const lensY = corneaY + (lensCenter - bendX) * innerSlope;
-    const focusX = retinaMid + (Number(near) - Number(thick)) * 2.15;
+    const focusX = retinaMid + (Number(near) - c) * 2.15;
     const rayYAt = (x) => lensY * (focusX - x) / (focusX - lensCenter);
     // Intersect with the curved retina so solid rays end at tissue even when the focus misses.
     let lo = lensCenter, hi = retinaMid;
@@ -466,7 +735,7 @@ class Component extends DCLogic {
       if (mid < retinaX(rayYAt(mid))) lo = mid;
       else hi = mid;
     }
-    const onRetina = near === thick;
+    const onRetina = Math.abs(focusX - retinaMid) < 0.06;
     const hitX = onRetina ? retinaMid : (lo + hi) / 2;
     const finishX = path ? this.T.stages[phase].end : hitX;
     const startX = phase > 0 ? this.T.stages[phase - 1].end : -8.38;
@@ -494,7 +763,7 @@ class Component extends DCLogic {
         if (path && !atEnd && end[0] >= headX - 0.0001) dot(end, 0.105, pal.ray);
       }
       if (!path && !onRetina) dot(pt(hitX, sign * rayYAt(hitX)), 0.111, pal.ray);
-      if (!path && near && !thick) {
+      if (!path && focusX > retinaMid + 0.06) {
         for (let x = hitX + 0.16; x < focusX - 0.08; x += 0.34) {
           const end = Math.min(focusX, x + 0.17);
           line(pt(x, sign * rayYAt(x)), pt(end, sign * rayYAt(end)), 0.075, pal.projection, 1, true);
@@ -502,7 +771,7 @@ class Component extends DCLogic {
       }
     }
     if (atEnd) {
-      if (focusX > retinaMid) {
+      if (focusX > retinaMid + 0.06) {
         dot(pt(focusX, 0), 0.188, pal.projection);
         dot(pt(focusX, 0), 0.115, pal.bg);
       } else {
@@ -510,20 +779,41 @@ class Component extends DCLogic {
         dot(pt(focusX, 0), 0.144, pal.ray);
       }
       tag(focusX, 0, path ? '빛이 모이는 점' : this.T.focusLabel(st),
-        focusX > retinaMid ? pal.projection : pal.ray, focusX > retinaMid ? -15 : 0, 37);
+        focusX > retinaMid + 0.06 ? pal.projection : pal.ray, focusX > retinaMid + 0.06 ? -15 : 0, 37);
     }
+
+    // compare 모드 상단 상태 배너
+    if (!path) {
+      I.push({
+        k: 3, p: pt(0.2, 5.55),
+        text: contracted
+          ? '섬모체근 수축  →  인대 느슨(보충)  →  수정체 두꺼움'
+          : '섬모체근 이완  →  인대 팽팽(보충)  →  수정체 얇음',
+        size: 0.46, c: contracted ? pal.muscleContract : pal.ligamentTaut
+      });
+    }
+
     if (st.labels) {
-      tag(bendX, corneaY, '각막', pal.cornea, -23, -34);
-      tag(irisX + 0.35, 2.77, '홍채', pal.iris, 9, -35);
-      tag(irisX, 0, '동공', pal.iris, -12, 37);
-      tag(lensCenter, -2.2, '수정체', pal.lens, 29, 32);
-      tag(center + retinaRX * 0.76, retinaRY * 0.65, '망막', pal.retina, 14, -28);
+      if (path) {
+        tag(bendX, corneaY, '각막', pal.cornea, -23, -34);
+        tag(irisX + 0.35, 2.77, '홍채', pal.iris, 9, -35);
+        tag(irisX, 0, '동공', pal.iris, -12, 37);
+        tag(lensCenter, -lensH + 0.1, '수정체', pal.lens, 29, 32);
+        tag(center + retinaRX * 0.76, retinaRY * 0.65, '망막', pal.retina, 14, -28);
+      } else {
+        if (showCiliary) {
+          tag(lensCenter - 0.15, (muscleTopY(0) + muscleBotY(0)) / 2, contracted ? '섬모체근 (수축)' : '섬모체근 (이완)', mLabelCol, -68, -10);
+          tag(lensCenter, -((muscleBotY(0) + lensH) / 2), contracted ? '인대·느슨(보충)' : '인대·팽팽(보충)', ligCol, -64, 30);
+        }
+        tag(lensCenter + lensRX * 0.6, -lensH * 0.62, '수정체', pal.lens, 40, 28);
+        tag(center + retinaRX * 0.76, retinaRY * 0.65, '망막', pal.retina, 14, -28);
+      }
     }
   }
 
   // 주제 전용 상태(보기 옵션 키 등). 공통 상태에 합쳐져요.
   extraState() {
-    return { labels: true, arrows: true, near: false, thick: false };
+    return { labels: true, arrows: true, ciliary: true, near: false, thick: false };
   }
 
   // 주제 전용 마크업 값. renderVals() 결과에 합쳐져요.
@@ -532,22 +822,49 @@ class Component extends DCLogic {
     const current = this.T.stageAt(st.f);
     const stage = this.T.stages[current];
     const compare = st.mode === 'compare';
+    const ring = st.mode === 'ring';
+    const ringC = this.T.ringContraction(st.f);
+    const ringPhaseNow = this.T.ringPhase(st.f);
+    const ringContracted = ringC >= 0.5;
+    const ringMid = ringPhaseNow === '수축 진행' || ringPhaseNow === '이완 진행';
     const options = (key, labels) => labels.map((label, i) => ({
       label, pressed: String(st[key] === Boolean(i)), pick: () => this.setState({ [key]: Boolean(i) })
     }));
+    const eyeTiles = compare ? [
+      { value: st.thick ? '수축' : '이완', label: '섬모체근' },
+      { value: st.thick ? '느슨함' : '팽팽함', label: '인대 (보충)' },
+      { value: st.thick ? '두꺼움' : '얇음', label: '수정체 두께' },
+      { value: this.T.focusLabel(st), label: '초점 위치' }
+    ] : ring ? [
+      { value: ringMid ? (ringPhaseNow === '수축 진행' ? '수축 중' : '이완 중') : (ringContracted ? '수축 (좁아짐)' : '이완 (넓어짐)'), label: '섬모체근 고리' },
+      { value: ringMid ? (ringPhaseNow === '수축 진행' ? '느슨해지는 중' : '팽팽해지는 중') : (ringContracted ? '느슨함' : '팽팽함'), label: '방사형 인대 (보충)' },
+      { value: ringMid ? (ringPhaseNow === '수축 진행' ? '두꺼워지는 중' : '얇아지는 중') : (ringContracted ? '두꺼움 (구형)' : '얇음 (납작)'), label: '수정체 모양' },
+      { value: ringContracted ? '가까운 곳' : '먼 곳', label: '초점 거리' }
+    ] : [
+      { value: (current + 1) + ' / 4', label: '현재 단계' },
+      { value: stage.part, label: '관찰할 구조' }
+    ];
+    const event = compare ? { c: st.thick ? pal.muscleContract : pal.ligamentTaut, text: this.T.compareEvent(st) }
+      : ring ? { c: ringContracted ? pal.muscleContract : pal.ligamentTaut, text: this.T.ringEvent(st.f) }
+      : { c: pal[stage.color], text: st.f === 0 ? '재생을 눌러 두 광선의 길을 따라가 보세요.' : stage.event };
     return {
-      eyeTiles: compare ? [
-        { value: this.T.focusLabel(st), label: '초점 위치' },
-        { value: st.thick ? '두꺼움' : '얇음', label: '수정체 두께' }
-      ] : [
-        { value: (current + 1) + ' / 4', label: '현재 단계' },
-        { value: stage.part, label: '관찰할 구조' }
-      ],
-      event: compare ? { c: pal.ray, text: this.T.compareEvent(st) }
-        : { c: pal[stage.color], text: st.f === 0 ? '재생을 눌러 두 광선의 길을 따라가 보세요.' : stage.event },
-      legend: { ray: pal.ray, retina: pal.retina, lens: pal.lens, iris: pal.iris },
+      eyeTiles,
+      event,
+      legend: {
+        muscleContract: pal.muscleContract,
+        muscleRelax: pal.muscleRelax,
+        ligamentTaut: pal.ligamentTaut,
+        ligamentSlack: pal.ligamentSlack,
+        lens: pal.lens,
+        ray: pal.ray,
+        retina: pal.retina,
+        iris: pal.iris
+      },
+      legendNote: ring
+        ? '수정체를 정면에서 본 고리 모형이에요(교과서 보충). 구조 이해를 돕기 위해 비율을 강조했어요.'
+        : '눈을 옆에서 자른 모형이에요. 인대 장력은 교과서 보충이며 거리와 굴절 각도는 설명용이에요.',
       distances: options('near', ['먼 곳', '가까운 곳']),
-      thicknesses: options('thick', ['얇게', '두껍게'])
+      muscles: options('thick', ['이완 · 얇게', '수축 · 두껍게'])
     };
   }
 
