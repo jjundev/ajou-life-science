@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>생명과학 정리노트 1215</title>
+  <meta name="description" content="시험예상문제 7장–18장 v2 풀이 기록 및 복기 대화 기반 · 불안정 2개·교정 12개·최초 통과 2개 반영">
+  <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('od-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,ignoredTags:['script','noscript','style','textarea','pre','code']})"></script>
+  <style>
+    /* ---------- 토큰 ---------- */
+    :root {
+      color-scheme: light;
+      --bg: #ffffff; --surface: #f7f8fa; --ink: #111111; --ink-2: #6b7280; --line: #d9dee7;
+      --accent: #1677ff; --accent-ink: #1b64da; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #b54708; --prof: #6941c6; --supp: #067647; --danger: #d92d20;
+      --scroll: #c9d0db; --scroll-hover: #9aa3b2;
+      --font: 'Pretendard', system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      --fs-title: clamp(28px, 6vw, 36px); --fs-h3: clamp(26px, 5.4vw, 32px); --fs-layer: 19px; --fs-lead: 22px; --fs-body: 17px; --fs-sub: 15px; --fs-small: 14px; --fs-label: 13px; --fs-fig: 12px;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+      --radius: 8px; --measure: 680px; --tap: 48px; --btn-min: 160px;
+      --dur: 220ms; --dur-exit: 150ms; --ease-out: cubic-bezier(.2, .8, .2, 1);
+      /* 예전 조각이 참조할 수 있는 이름 */
+      --surface-2: var(--surface); --accent-soft: var(--surface); --warn-soft: var(--surface);
+      --prof-soft: var(--surface); --supp-soft: var(--surface); --eli5: var(--accent-ink); --eli5-soft: var(--surface);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+        --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+        --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+        --scroll: #3f414b; --scroll-hover: #5b5e6a;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #17171c; --surface: #212128; --ink: #f2f4f6; --ink-2: #a3abb8; --line: #34353d;
+      --accent: #3182f6; --accent-ink: #6ea4ff; --btn-bg: #1b64da; --on-btn: #ffffff;
+      --warn: #f5a15c; --prof: #b69cff; --supp: #5fd39a; --danger: #ff6b61;
+      --scroll: #3f414b; --scroll-hover: #5b5e6a;
+    }
+
+    /* ---------- 기본 ---------- */
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: var(--font); font-size: var(--fs-body); line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .topbar-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--s4); display: flex; align-items: center; gap: var(--s3); min-height: 56px; }
+    .brand { flex: 1 1 auto; min-width: 0; font-size: var(--fs-body); font-weight: 700; white-space: nowrap; }
+    .text-btn { flex: none; min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 0; border-radius: var(--radius);
+      background: transparent; color: var(--ink); font: 600 var(--fs-small)/1 var(--font); cursor: pointer; }
+    .bar { height: 2px; background: var(--line); overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1 0 auto; width: 100%; max-width: var(--measure); margin: 0 auto; padding: var(--s6) var(--s5) var(--s7); }
+    .hero h1 { font-size: var(--fs-title); line-height: 1.3; margin: 0 0 var(--s3); letter-spacing: -0.02em; }
+    .hero p { color: var(--ink-2); margin: 0; }
+    section { margin-top: var(--s7); }
+    section > h2 { font-size: 22px; line-height: 1.4; margin: 0 0 var(--s4); }
+    .topic { padding: var(--s6) 0; border-top: 1px solid var(--line); }
+    .topic h3 { margin: 0 0 var(--s2); font-size: var(--fs-h3); font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; }
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+    .tag { font-size: var(--fs-label); line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+
+    /* 레이어: 배경 없이 라벨과 구분선으로 나눈다 */
+    .layer { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+    .layer.eli5 { margin-top: 0; padding-top: 0; border-top: 0; }
+    .layer > :first-child { margin-top: 0; }
+    .layer > :last-child { margin-bottom: 0; }
+    .layer-title { display: block; font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; color: var(--ink); margin-bottom: var(--s3); }
+    .layer.eli5 .layer-title { color: var(--accent-ink); }
+    .layer.eli5 .lead { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: -0.01em; margin: 0 0 var(--s4); }
+    /* 정확히 말하면: 본문 크기 그대로, 굵은 첫머리만 진하게 */
+    .layer.formal b { font-weight: 700; color: var(--ink); }
+    /* 교수님 말씀 · 주의: 보조 정보는 한 단계 작게 */
+    .layer.prof, .layer.warn, .layer.listen { font-size: var(--fs-sub); line-height: 1.7; }
+    .layer.prof blockquote { font-size: var(--fs-sub); }
+    .layer.prof .layer-title { color: var(--prof); }
+    .layer.warn, .layer.listen { background: var(--surface); border-top: 0; border-radius: var(--radius); padding: var(--s4); }
+    .layer.warn .layer-title { color: var(--warn); font-size: var(--fs-body); }
+    .layer.listen .layer-title { color: var(--accent-ink); font-size: var(--fs-body); }
+    .layer.supp .badge.supp { margin-bottom: var(--s2); }
+    .badge { display: inline-block; font-size: var(--fs-label); font-weight: 600; line-height: 1.5; padding: 2px var(--s2); border-radius: 6px; background: var(--surface); color: var(--ink-2); }
+    .badge.supp { color: var(--supp); }
+    .badge.exam { color: var(--warn); margin-right: var(--s1); }
+    blockquote { margin: var(--s3) 0; padding: 0 0 0 var(--s3); border-left: 2px solid var(--line); color: var(--ink-2); }
+    ol.steps { padding-left: 1.4em; }
+    ol.steps li { margin: var(--s2) 0; }
+
+    /* 본문 형식: 비교표 · 함정 표 · 한 줄 정의 · 사슬 · 접힘 */
+    table.compare, table.pairs { font-size: var(--fs-sub); }
+    table.compare { table-layout: fixed; }
+    table.compare th:first-child { width: 24%; }
+    table.compare tbody th, table.pairs tbody th { color: var(--ink); font-weight: 700; }
+    table.pairs del { color: var(--ink-2); }
+    .define { margin: var(--s3) 0; font-size: var(--fs-sub); color: var(--ink-2); }
+    .define strong, .define b { color: var(--ink); }
+    ol.chain { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) 0; margin: var(--s3) 0 var(--s4); padding: 0; font-size: var(--fs-sub); }
+    ol.chain > li { position: relative; margin: 0; padding: var(--s2) var(--s3); border-radius: var(--radius); background: var(--surface); }
+    ol.chain > li + li { margin-left: var(--s5); }
+    ol.chain > li + li::before { content: "→"; content: "→" / ""; position: absolute; top: 50%; left: calc(-1 * var(--s5)); width: var(--s5); transform: translateY(-50%); text-align: center; color: var(--ink-2); }
+    details.more { margin-top: var(--s4); font-size: var(--fs-sub); }
+    details.more > summary, .layer.prof > details > summary { cursor: pointer; padding: var(--s1) 0; }
+    details.more > summary { font-weight: 700; color: var(--ink-2); }
+    details.more ul { padding-left: 1.2em; }
+    .more-toggle {
+      margin-inline-start: .35em; min-height: 28px; padding: 0 .3em;
+      border: 0; background: transparent; color: var(--accent-ink);
+      font-family: inherit; font-size: var(--fs-label); font-weight: 600; line-height: 1.25;
+      white-space: nowrap; cursor: pointer; touch-action: manipulation;
+    }
+    @media (hover: hover) { .more-toggle:hover { text-decoration: underline; } }
+    .more-heading { margin-bottom: var(--s2); }
+    .more-heading > h3 { display: inline; }
+    .more-panel {
+      margin: var(--s2) 0 var(--s3); padding: var(--s2) var(--s3);
+      border-inline-start: 2px solid var(--line); background: var(--surface);
+      font-size: var(--fs-sub);
+    }
+    .layer.prof > details > summary.layer-title { display: list-item; margin-bottom: 0; }
+    .layer.prof > details[open] > summary.layer-title { margin-bottom: var(--s3); }
+
+    /* 그림 · 수식 · 표 */
+    .figure { margin: var(--s4) 0; text-align: center; }
+    .figure svg { width: 100%; height: auto; max-width: 560px; color: var(--ink); }
+    .figure img { max-width: 100%; height: auto; }
+    .figure figcaption { font-size: var(--fs-small); color: var(--ink-2); margin-top: var(--s1); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; }
+    .katex .hangul_fallback, .katex .cjk_fallback, .katex .text:has(.hangul_fallback) { font-family: var(--font); }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: var(--fs-small); }
+    th, td { border-bottom: 1px solid var(--line); padding: var(--s2); text-align: left; vertical-align: top; }
+    th { color: var(--ink-2); font-weight: 600; }
+    td:first-child, th:first-child { min-width: 6em; }
+
+    /* 위젯 */
+    .widget { background: var(--surface); border-radius: var(--radius); padding: var(--s4); margin: var(--s5) 0; }
+    .widget h4 { margin: 0 0 var(--s1); font-size: var(--fs-layer); line-height: 1.4; }
+    .widget-help { font-size: var(--fs-small); color: var(--ink-2); margin: 0 0 var(--s3); }
+    .controls { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: var(--s2); font-size: var(--fs-small); }
+    .controls label { display: flex; align-items: center; gap: var(--s2); min-height: 44px; }
+    .controls input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+    .widget svg { width: 100%; height: auto; background: var(--bg); border-radius: var(--radius); }
+    .readout { font-size: var(--fs-small); margin-top: var(--s2); }
+    .legend { font-size: var(--fs-label); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: var(--s3); }
+    .sw { display: inline-block; width: 14px; height: 4px; vertical-align: middle; margin-right: var(--s1); border-radius: 2px; }
+    .sw.truth { background: var(--ink-2); } .sw.fit { background: var(--accent); } .sw.train { background: var(--accent); height: 10px; width: 10px; border-radius: 50%; }
+    .sw.test { background: var(--warn); height: 10px; width: 10px; border-radius: 50%; } .sw.like { background: var(--accent); } .sw.prior { background: var(--prof); } .sw.post { background: var(--supp); }
+    .axis { stroke: var(--line); stroke-width: 1.5; }
+    .tick { fill: var(--ink-2); font-size: 11px; }
+    .plot-truth { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .plot-fit { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+    .pt-train { fill: var(--accent); }
+    .pt-test { fill: var(--warn); }
+    .plot-like { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .plot-prior { fill: none; stroke: var(--prof); stroke-width: 2; stroke-dasharray: 6 4; }
+    .plot-post { fill: none; stroke: var(--supp); stroke-width: 3; }
+    .mark-ml { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .mark-map { stroke: var(--supp); stroke-width: 1.5; stroke-dasharray: 3 3; }
+    .fig-ink { stroke: currentColor; fill: none; stroke-width: 2; }
+    .fig-accent { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+    .fig-danger { stroke: var(--danger); fill: none; stroke-width: 2.5; }
+    .fig-dot { fill: var(--accent); }
+    .fig-text { fill: currentColor; font-size: 13px; font-family: inherit; }
+    .fig-muted { fill: var(--ink-2); font-size: var(--fs-fig); font-family: inherit; }
+
+    footer { width: 100%; max-width: var(--measure); margin: 0 auto; padding: 0 var(--s5) var(--s6); color: var(--ink-2); font-size: var(--fs-small); }
+
+    /* ---------- 하단 이동 바 ---------- */
+    .pager { position: sticky; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .pager-inner { max-width: var(--measure); margin: 0 auto; padding: var(--s3) var(--s4); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s3); }
+    .pager-count { font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; min-width: 4em; }
+    .btn { min-height: var(--tap); min-width: var(--btn-min); padding: 0 var(--s6); border-radius: var(--radius); border: 0; font: 700 var(--fs-body)/1 var(--font); cursor: pointer; white-space: nowrap;
+      transition: background-color 150ms ease-out, opacity 150ms ease-out; }
+    .btn-ghost { justify-self: start; background: var(--surface); color: var(--ink); }
+    .btn-primary { justify-self: end; background: var(--btn-bg); color: var(--on-btn); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    @media (hover: hover) {
+      .text-btn:hover, .btn-ghost:not(:disabled):hover { background: var(--line); }
+      .btn-primary:not(:disabled):hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, .14); }
+    }
+
+    /* ---------- 목차 시트 ---------- */
+    .sheet { width: min(100%, var(--measure)); max-width: 100%; max-height: 80dvh; margin: auto auto 0; padding: 0; border: 0;
+      border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); }
+    .sheet::backdrop { background: rgba(0, 0, 0, .4); }
+    .sheet-inner { padding: var(--s4) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+    .sheet-head h2 { margin: 0; font-size: var(--fs-lead); }
+    .toc { display: flex; flex-direction: column; }
+    .toc > a, .toc-group > a { display: block; padding: var(--s3) 0 var(--s1); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); text-decoration: none; }
+    .toc-list { list-style: none; margin: 0 0 var(--s2); padding: 0; }
+    .toc-list a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3));
+      border-radius: var(--radius); color: var(--ink); text-decoration: none; line-height: 1.4; }
+    .toc-list a[aria-current="true"] { background: var(--surface); font-weight: 700; color: var(--accent-ink); }
+    .toc-list .toc-title { flex: 1 1 0; min-width: 0; }
+    @media (hover: hover) { .toc-list a:hover { background: var(--surface); } }
+
+    /* ---------- 한 화면에 하나씩 (JS가 켤 때만) ---------- */
+    html:not(.js) .pager, html:not(.js) #toc-open { display: none; }
+    html:not(.js) .sheet { display: block; position: static; width: 100%; max-height: none; margin: 0 auto; border-radius: 0; border-bottom: 1px solid var(--line); }
+    html:not(.js) .sheet-close { display: none; }
+    .js main > .hero:not(.is-current), .js main > section:not(.is-on), .js .screen:not(.is-current) { display: none; }
+    .js main > section { margin-top: 0; }
+    .js main > section > h2 { font-size: var(--fs-small); font-weight: 600; color: var(--accent-ink); margin: 0 0 var(--s2); }
+    .js .topic { padding: 0; border-top: 0; }
+    .js .hero { padding-top: 12vh; }
+    .js footer { display: none; }
+    .js body.at-end footer { display: block; }
+    .screen.enter-next { animation: enter-next var(--dur) var(--ease-out); }
+    .screen.enter-prev { animation: enter-prev var(--dur) var(--ease-out); }
+    @keyframes enter-next { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+    @keyframes enter-prev { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .screen.enter-next, .screen.enter-prev { animation: none; }
+      .bar > span, .btn { transition: none; }
+    }
+    @media (max-width: 480px) {
+      main { padding: var(--s5) var(--s4) var(--s6); }
+      footer { padding: 0 var(--s4) var(--s5); }
+      .btn { min-width: 120px; padding: 0 var(--s5); }
+    }
+    @media print {
+      .topbar, .pager, .sheet { display: none !important; }
+      .js main > .hero, .js main > section, .js .screen, .js footer { display: block !important; }
+    }
+
+    /* ---------- 좌우 패널 (drawer) ---------- */
+    :root { --panel-l: clamp(240px, 18vw, 320px); --panel-r-min: 320px; --panel-r-max: 720px; --scrollbar: 16px; --drawer-l: 304px; --drawer-r: 360px; --fs-panel: 16px; --scrim: rgba(0, 0, 0, .4); }
+    html { height: 100%; } body { height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+    .topbar-inner { max-width: none; padding: var(--s2) var(--s3); gap: var(--s2); }
+    .panel-toggle { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s2); }
+    .panel-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-toggle .strip { fill: transparent; stroke: none; transition: fill 150ms ease-out; }
+    .panel-toggle[aria-expanded="true"] { color: var(--accent-ink); }
+    .panel-toggle[aria-expanded="true"] .strip { fill: currentColor; }
+    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .theme-toggle .i-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+    }
+
+    .layout { display: grid; grid-template-columns: auto minmax(320px, 1fr) auto; min-height: 0; }
+    .content { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: var(--s4); }
+    .panel { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--bg); color: var(--ink); font-size: var(--fs-panel); line-height: 1.6; }
+    .panel-left { grid-column: 1; border-right: 1px solid var(--line); }
+    .content { grid-column: 2; }
+    .panel-right { grid-column: 3; border-left: 1px solid var(--line); }
+    .panel-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s6); }
+    .content::-webkit-scrollbar, .panel-inner::-webkit-scrollbar { width: 8px; }
+    .content::-webkit-scrollbar-track, .panel-inner::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb, .panel-inner::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid var(--bg); }
+    .content::-webkit-scrollbar-thumb:hover, .panel-inner::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+    @supports (scrollbar-color: auto) { .content, .panel-inner { scrollbar-width: thin; scrollbar-color: var(--scroll) transparent; } }
+    .panel-resize { display: none; }
+    .panel-head { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin-bottom: var(--s2); }
+    .panel-head h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-lead); line-height: 1.4; }
+    .panel-sub { margin: 0 0 var(--s4); font-size: var(--fs-layer); font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+    .panel-empty { margin: 0; color: var(--ink-2); }
+    .panel-label { display: block; margin: var(--s5) 0 var(--s2); font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+
+    /* 진행 상태 */
+    .panel-meta { margin: 0 0 var(--s2); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .panel-meta b { color: var(--ink); }
+    .progress { height: 4px; margin-bottom: var(--s3); border-radius: 2px; background: var(--line); overflow: hidden; }
+    .progress > span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-out); }
+    .panel .toc-list a { margin: 0 calc(-1 * var(--s2)); padding: var(--s2); font-size: var(--fs-panel); }
+    .toc-mark { flex: none; display: block; width: 20px; height: 20px; color: var(--ink-2); }
+    .toc-mark svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .toc-mark.is-done { color: var(--accent-ink); }
+
+    /* 복습문제: 원문 · 힌트 · 풀이 */
+    .aid details:last-of-type { border-bottom: 1px solid var(--line); }
+    .aid details.original > summary { font-size: var(--fs-panel); }
+    .solved-btn { display: flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s5); padding: 0 var(--s4);
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: 700 var(--fs-panel)/1.2 var(--font); cursor: pointer; }
+    .solved-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .solved-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+
+    /* 정리노트: 페이지 요약 */
+    .sum-supp { margin-top: var(--s4); }
+    .sum-lead { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: 1.6; }
+    .eq-list { list-style: none; margin: 0; padding: 0; }
+    .eq-list li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+    .eq-list li:first-child { padding-top: 0; }
+    .eq-name { display: block; font-size: var(--fs-label); font-weight: 600; color: var(--ink-2); }
+    .eq-list .katex-display { margin: var(--s1) 0 0; text-align: left; }
+    .eq-list .katex-display > .katex { text-align: left; }
+    .terms { margin: 0; }
+    .terms dt { font-size: var(--fs-panel); font-weight: 700; margin-top: var(--s4); }
+    .terms dt:first-child { margin-top: 0; }
+    .terms dd { margin: var(--s1) 0 0; font-size: var(--fs-sub); line-height: 1.6; color: var(--ink-2); }
+    .flow { margin: 0; padding-left: 1.4em; font-size: var(--fs-sub); }
+    .flow li { margin: var(--s2) 0; }
+
+    @media (hover: hover) { .solved-btn:hover { background: var(--surface); } }
+
+    /* 넓은 화면: 본문 옆에 붙는 패널 */
+    @media (min-width: 1024px) {
+      .layout { --l: var(--panel-l-user, var(--panel-l)); }
+      .layout[data-left="closed"] { --l: 0px; }
+      .panel-left { width: var(--l); }
+      /* 기본값: 왼쪽 패널과 본문 폭을 뺀 나머지를 오른쪽 패널이 차지 → 본문 옆 빈 여백이 생기지 않는다 */
+      .panel-right { width: var(--panel-r-user, clamp(var(--panel-r-min), calc(100vw - var(--l) - var(--measure) - var(--scrollbar)), var(--panel-r-max))); }
+      .panel-resize { display: block; position: absolute; top: 0; bottom: 0; z-index: 2; width: 12px; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+      .panel-left .panel-resize { right: 0; }
+      .panel-right .panel-resize { left: 0; }
+      .panel-resize::after { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); opacity: 0; transition: opacity 150ms ease-out; }
+      .panel-left .panel-resize::after { right: 0; }
+      .panel-right .panel-resize::after { left: 0; }
+      .panel-resize:focus-visible { outline: none; }
+      .panel-resize:focus-visible::after, .is-resizing .panel-resize:active::after { opacity: 1; }
+      @media (hover: hover) { .panel-resize:hover::after { opacity: 1; } }
+      body.is-resizing { cursor: col-resize; user-select: none; }
+      .layout[data-left="closed"] .panel-left, .layout[data-right="closed"] .panel-right { display: none; }
+      .panel.is-shown { animation: panel-fade var(--dur) var(--ease-out); }
+      .scrim, .panel-close { display: none; }
+    }
+    @keyframes panel-fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* 좁은 화면: 가장자리에서 밀려 나오는 drawer */
+    @media (max-width: 1023.98px) {
+      .panel { position: fixed; top: 0; bottom: 0; z-index: 40; visibility: hidden;
+        transition: transform var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .panel-left { left: 0; width: min(var(--drawer-l), 88vw); transform: translateX(-100%); }
+      .panel-right { right: 0; width: min(var(--drawer-r), 88vw); transform: translateX(100%); }
+      .panel.is-open { visibility: visible; transform: none; transition: transform var(--dur) var(--ease-out); }
+      .panel-inner { padding-top: calc(var(--s3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)); }
+      .scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); opacity: 0; visibility: hidden;
+        transition: opacity var(--dur-exit) ease-in, visibility 0s linear var(--dur-exit); }
+      .scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease-out); }
+      html:not(.js) .panel-left { display: none; }
+    }
+    @media (max-width: 480px) { .panel-toggle { padding: 0 var(--s1); } }
+    html:not(.js) .panel-toggle, html:not(.js) .panel-right, html:not(.js) .scrim { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.is-open, .scrim, .scrim.is-on, .progress > span, .panel-toggle .strip { transition: none; }
+      .panel.is-shown { animation: none; }
+      .panel-resize::after { transition: none; }
+    }
+    @media print {
+      body { display: block; height: auto; overflow: visible; }
+      .layout { display: block; }
+      .content { overflow: visible; }
+      .panel, .scrim { display: none !important; }
+    }
+  </style>
+</head>
+<body data-screens="article.topic" data-panels="note" data-range="1215">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="text-btn panel-toggle" id="toggle-left" type="button" aria-controls="panel-left" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="3" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg><span>목차</span></button>
+      <strong class="brand">정리노트</strong>
+      <button class="text-btn theme-toggle" id="theme-toggle" type="button" aria-label="다크 모드로 전환" title="다크 모드로 전환"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="text-btn panel-toggle" id="toggle-right" type="button" aria-controls="panel-right" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="strip" x="15" y="4" width="6" height="16" rx="1"/><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg><span>요약</span></button>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="pager-bar"></span></div>
+  </header>
+  <div class="layout" data-left="open" data-right="closed">
+    <aside class="panel panel-left" id="panel-left" aria-labelledby="panel-left-title">
+      <div class="panel-resize" data-side="left" role="separator" aria-orientation="vertical" aria-controls="panel-left" aria-label="왼쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-left-title">목차</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-meta">읽은 토픽 <b id="progress-n">0</b> / <span id="progress-total">0</span></p>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <nav class="toc" aria-label="목차"><a href="#s0">1 최우선 불안정</a><a href="#s1">2 신경·항상성·감각</a><a href="#s2">3 진화·종분화</a><a href="#s3">4 생태계·의태</a><a href="#s4">5 순환·적응면역</a><a href="#s5">6 압축·시험장 규칙</a></nav>
+      </div>
+    </aside>
+    <div class="content">
+  <main>
+    <div class="hero">
+      <h1>1215 맞춤 약점노트 — 7장–18장 시험 복기 대화 총정리 (v2)</h1>
+      <p>시험예상문제 7장–18장 v2 풀이 기록 및 복기 대화 기반 · 불안정 2개·교정 12개·최초 통과 2개 반영</p>
+    </div>
+    <section id="s0"><h2>1. 최우선 보강 — 아직 불안정한 2개</h2>
+<article class="topic" id="s0-three-domain">
+  <h3>rRNA 3영역 계통수와 분기 해석: 고세균은 진핵생물과 가장 최근에 갈라졌다</h3>
+  <div class="tags"><span class="tag date">최우선 불안정</span><span class="tag slide">계통분류 · p13</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">세균과 고세균은 둘 다 핵막이 없는 원핵생물처럼 보이지만, 리보솜 RNA(rRNA) 염기서열로 족보를 그려 보면 <strong>세균이 먼저 갈라지고 고세균과 진핵생물이 나중에 갈라졌어요</strong>.</p>
+    <p>가계도에서 가장 나중에(최근에) 갈라진 두 친척이 서로 가장 가까운 사이예요. 그래서 계통수 문제의 <strong>"가장 최근에 갈라졌다"</strong>는 말은 <strong>"가장 최근의 공통조상을 공유한다(= 유연관계가 가장 가깝다)"</strong>와 완전히 같은 뜻이에요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>표현</th><th>정확한 의미</th><th>3영역 계통수 판정</th></tr></thead>
+      <tbody>
+        <tr><th>가장 최근에 갈라졌다</th><td>공통 분기점이 현재에 가장 가까움 (= 더 가까운 유연관계)</td><td><strong>고세균 ↔ 진핵생물</strong>이 해당해요.</td></tr>
+        <tr><th>가장 최근의 공통조상 공유</th><td>다른 분류군보다 나중에 분화해 유전적 유사도가 높음</td><td>고세균은 진정세균보다 <strong>진핵생물</strong>과 공유해요.</td></tr>
+        <tr><th>둘 다 원핵생물(핵막 없음)</th><td>세포 구조의 겉모습 분류일 뿐 최근 분기의 증거가 아님</td><td>세균(진정세균)은 3영역 중 <strong>가장 먼저</strong> 갈라졌어요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>복기 대화에서 1차 질문 때는 "둘 다 원핵생물이므로 세균과 더 최근 공통조상" 함정에 빠졌고, 지연 재확인에서는 "고세균과 진핵생물이 더 유사하다"는 알았지만 <strong>"가장 최근에 갈라졌다"</strong> 표현에서 확신이 흔들렸어요. 시험장에서 <strong>"최근에 갈라짐 = 최근 공통조상 = 더 가까움 = 고세균–진핵생물"</strong>을 한 줄 등식으로 바로 연결하세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">rRNA 3영역 계통수에서 고세균은 진정세균(세균)보다 진핵생물과 더 최근에 갈라져 더 최근의 공통조상을 공유해요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>3영역 분류</dt><dd>rRNA 염기서열 비교를 바탕으로 생물을 세균(진정세균), 고세균, 진핵생물로 나눈 계통 분류예요.</dd>
+      <dt>고세균</dt><dd>핵막이 없는 원핵생물이지만, 계통수에서는 세균보다 진핵생물과 더 최근의 공통조상을 공유해요.</dd>
+      <dt>공통 분기점</dt><dd>계통수에서 두 분류군이 갈라진 지점으로, 가장 최근에 갈라질수록 유연관계가 가까워요.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="topic" id="s0-micelle">
+  <h3>담즙산의 지질 유화와 미세 입자 정확한 용어: 교질입자(미셀)</h3>
+  <div class="tags"><span class="tag date">최우선 불안정</span><span class="tag slide">소화계 · p71</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">담즙산은 지방을 화학적으로 분해하는 소화 효소가 아니라, 큰 기름 방울을 잘게 쪼개고 친수성 껍질로 감싸 물속에 띄워 주는 <strong>유화제</strong>예요. 이때 만들어진 작은 기름 운반 공이 바로 <strong>교질입자(미셀)</strong>예요.</p>
+    <p>복기 대화에서 "담즙산이 지방을 방울로 쪼개기만 하고 소화는 안 한다"는 기전은 이미 정확히 알고 있었어요. 이제 그 입자의 정확한 이름 2개만 철자 틀림없이 고정하면 끝나요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <ul>
+      <li><strong>강의노트 한글 4글자 용어:</strong> <strong>교질입자</strong> (허용: 교질 입자)</li>
+      <li><strong>외래어 용어:</strong> <strong>미셀</strong> (영어: <code>micelle</code>)</li>
+      <li><strong>역할:</strong> 소장에서 담즙산이 소수성 지질(지방) 방울 주변을 친수성 막으로 둘러싸 잘게 분산(유화)시키고, 지질 분해 산물을 소장 점막 털연변부 근처까지 운반해 흡수를 도와요.</li>
+    </ul>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>지연 재확인에서 <code>미세입자(미쉘)</code>로 답해 아깝게 1글자씩 어긋났어요. 한글 4글자는 <del>미세입자</del>가 아니라 <strong>교질입자</strong>, 외래어는 <del>미쉘</del>이 아니라 <strong>미셀(micelle)</strong>이에요. 시험 단답형에서 한글 4글자를 요구하면 <strong>교질입자</strong>, 외래어를 요구하면 <strong>미셀</strong>로 정확히 쓰세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">소장에서 담즙산이 지질 방울을 친수성 막으로 감싸 유화·운반하는 미세 입자는 교질입자(미셀)예요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>교질입자</dt><dd>담즙산이 소수성 지질을 친수성 막으로 감싸 유화시킨 미세 운반 입자의 강의노트 한글 용어예요.</dd>
+      <dt>미셀</dt><dd>교질입자의 외래어 명칭(micelle)이에요. '미쉘'이 아니라 '미셀'로 표기해요.</dd>
+      <dt>담즙산</dt><dd>소화 효소는 아니며 지질을 유화시켜 소화 효소(라이페이스) 작용과 흡수를 돕는 물질이에요.</dd>
+    </dl>
+  </div>
+</article>
+    </section>
+    <section id="s1"><h2>2. 신경·항상성·감각 조절 중추와 수용체</h2>
+<article class="topic" id="s1-chemoreceptor">
+  <h3>호흡 조절: 말초 화학수용체(목동맥·대동맥소체) vs 중추(연수·다리뇌)</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">호흡계 · p27</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">혈관 벽에 붙어 동맥혈의 산소 부족·이산화탄소 증가·pH 저하를 현장에서 <strong>직접 감지해 보고하는 센서</strong>가 <strong>목동맥소체·대동맥소체(말초 화학수용체)</strong>이고, 보고를 받아 호흡 리듬과 깊이를 지휘하는 사령탑이 <strong>연수·다리뇌(호흡 중추)</strong>예요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>구분</th><th>위치</th><th>주요 역할</th></tr></thead>
+      <tbody>
+        <tr><th>말초 화학수용체</th><td><strong>목동맥소체(경동맥소체)</strong>, <strong>대동맥소체</strong></td><td>동맥혈의 $\text{O}_2$ 분압 저하, $\text{CO}_2$ 분압 상승, pH 저하를 <strong>직접 감지</strong>해 호흡 중추로 신호 전달</td></tr>
+        <tr><th>호흡 조절 중추</th><td><strong>연수</strong>, <strong>다리뇌</strong> (뇌줄기)</td><td>호흡 리듬·깊이를 통합 조절. (참고: 연수 자체에도 뇌척수액의 $\text{CO}_2$/pH 변화를 감지하는 <strong>중추 화학수용체</strong>가 있음)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>원래 시험 p27에서 <strong>말초</strong> 화학수용체 위치를 묻는데 호흡 중추인 <code>연수, 다리뇌</code>를 골랐어요. 문제에 <strong>"말초 화학수용체"</strong>나 <strong>"동맥혈 $\text{O}_2$ 분압 저하 직접 감지"</strong>가 나오면 즉시 <strong>목동맥소체·대동맥소체</strong>로 확정하세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">동맥혈의 O₂ 저하·CO₂ 증가·pH 저하를 직접 감지하는 말초 화학수용체는 목동맥소체와 대동맥소체예요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>목동맥소체</dt><dd>목동맥에 위치해 동맥혈의 기체·pH 변화를 직접 감지하는 말초 화학수용체예요.</dd>
+      <dt>대동맥소체</dt><dd>대동맥궁에 위치해 동맥혈의 기체·pH 변화를 직접 감지하는 말초 화학수용체예요.</dd>
+      <dt>연수·다리뇌</dt><dd>뇌줄기에 위치해 호흡 운동의 리듬과 깊이를 조절하는 중추예요.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="topic" id="s1-hypothalamus">
+  <h3>체온 항상성 조절 중추: 간뇌의 시상하부 vs 뇌줄기 연수</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">신경·항상성 · p70</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">우리 몸의 보일러 온도 조절기처럼 심부 체온의 지정 온도를 재고, 더우면 땀·혈관 확장, 추우면 떨림·혈관 수축을 지시하는 <strong>간뇌의 사령탑</strong>이 바로 <strong>시상하부</strong>예요.</p>
+    <p>복기 대화에서 <strong>"시상하부가 간뇌야?"</strong>와 <strong>"연수도 체온 조절에 관여하지 않나?"</strong>라는 핵심 의문을 정확히 짚어냈어요. 뇌 구조를 간뇌와 뇌줄기로 갈라 두면 두 번 다시 섞이지 않아요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>뇌 구역</th><th>포함 구조</th><th>시험 핵심 조절 기능</th></tr></thead>
+      <tbody>
+        <tr><th>간뇌</th><td>시상 + <strong>시상하부</strong></td><td><strong>체온 항상성</strong>(지정 온도 감지·피부 혈관 확장/수축·발한·골격근 떨림 통합), 삼투압 등 항상성 사령탑</td></tr>
+        <tr><th>뇌줄기</th><td>중간뇌 + 다리뇌 + <strong>연수</strong></td><td><strong>연수</strong>는 호흡 운동, 심장박동, 혈압, 기침·삼키기 등 생명유지 반사 중추</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>원래 시험 p70에서 체온 중추를 <code>연수</code>로 적었고, 1차 확인에서도 <code>시상하부</code>가 바로 떠오르지 않았어요. 시험에서 <strong>"간뇌"</strong> 또는 <strong>"체온 지정 온도 감지·통합"</strong>이 보이면 고민 없이 <strong>시상하부</strong>, <strong>"호흡·심박 반사 중추"</strong>가 보이면 <strong>연수</strong>로 딱 잘라 구분하세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">체온 항상성의 지정 온도를 감지하고 발한·떨림·혈관 조절을 통합 지시하는 간뇌 부위는 시상하부예요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>시상하부</dt><dd>간뇌에 속하며 심부 체온·삼투압 등 항상성 보상 반응을 감지·통합하는 조절 중추예요.</dd>
+      <dt>간뇌</dt><dd>시상과 시상하부로 이루어진 뇌 부위로, 뇌줄기(중간뇌·다리뇌·연수)와 구별돼요.</dd>
+      <dt>연수</dt><dd>뇌줄기에 속하며 호흡·심장박동·소화·기침 등 생명유지 반사를 조절해요.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="topic" id="s1-hemisphere">
+  <h3>대뇌 좌·우 반구 기능 편재화</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">신경계 · p25</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">대뇌의 <strong>좌측 반구</strong>는 말하고 쓰고 계산하는 <strong>언어·논리·분석</strong> 담당이고, <strong>우측 반구</strong>는 그림·음악·길 찾기를 맡는 <strong>예술·공간·직관</strong> 담당이에요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>반구</th><th>주된 담당 기능</th><th>손상 시 상대적으로 덜 영향받는 기능</th></tr></thead>
+      <tbody>
+        <tr><th>좌측 반구</th><td>말하기, 쓰기, 언어 이해, 논리적 추론, 수학 문제 풀이</td><td>음악적·예술적 감각, 공간 인지, 얼굴 인식</td></tr>
+        <tr><th>우측 반구</th><td>음악적·예술적 능력, 공간 인지, 얼굴 인식</td><td>말하기, 쓰기, 수학 계산, 논리적 추론</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>문제가 <strong>"좌측 반구에서 조절하지 않는 능력"</strong>이나 <strong>"우측 반구 손상 시 저하되는 능력"</strong>처럼 긍정·부정을 뒤집어 나와요. 먼저 <strong>좌 = 언어·수학·논리 / 우 = 음악·예술·공간</strong> 두 축을 적어 둔 뒤 문제의 부정어를 확인하세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">대뇌 좌측 반구는 언어·논리·수학 계산을, 우측 반구는 음악·예술·공간 인지·얼굴 인식을 주로 담당해요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>좌측 반구</dt><dd>말하기, 쓰기, 논리적 추론, 수학 계산 등 언어·분석 기능을 주로 담당해요.</dd>
+      <dt>우측 반구</dt><dd>음악적·예술적 능력, 공간 인지, 얼굴 인식 등을 주로 담당해요.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="topic" id="s1-corti">
+  <h3>속귀 청각 구조: 달팽이관 내부의 코르티기관</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">감각계 · p65</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">귀 가장 안쪽(속귀)의 달팽이관 속에는 액체가 차 있어요. 소리가 액체를 흔들면 기저막과 덮개막 사이에 끼어 있는 <strong>털세포(모세포)</strong>가 휘어지며 전기 신호를 만드는데, 이 청각 장치 전체 이름이 <strong>코르티기관</strong>이에요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>귀 구조</th><th>위치</th><th>핵심 기능</th></tr></thead>
+      <tbody>
+        <tr><th>코르티기관</th><td>속귀 <strong>달팽이관 내부</strong> (기저막–덮개막 사이)</td><td>음파에 의한 액체 진동을 모세포(털세포)로 감지해 청각 전기 신호 생성</td></tr>
+        <tr><th>전정기관·반고리관</th><td>속귀 (달팽이관 옆)</td><td>몸의 기울기·가속·회전을 감지하는 <strong>평형감각</strong></td></tr>
+        <tr><th>유스타키오관(귀인두관)</th><td>중이 ↔ 인두 연결 통로</td><td>고막 안팎의 <strong>압력 조절</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>1차 확인에서 보기 없이는 바로 못 떠올렸다가 지연 재확인에서 독립 인출에 성공했어요. <strong>"달팽이관 + 기저막·덮개막 + 모세포"</strong> 세 단서가 나오면 평형감각 기관(전정·반고리관)과 헷갈리지 말고 <strong>코르티기관</strong>을 바로 적으세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">달팽이관 내부 기저막과 덮개막 사이에서 모세포가 소리 진동을 전기 신호로 바꾸는 청각 구조는 코르티기관이에요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>코르티기관</dt><dd>달팽이관 내부에 위치해 음파 진동을 감지하는 모세포를 포함한 청각 기관이에요.</dd>
+      <dt>모세포</dt><dd>기저막과 덮개막 사이에서 액체 진동에 의해 구부러지며 전기 신호를 발생시키는 청각 수용 세포예요.</dd>
+    </dl>
+  </div>
+</article>
+    </section>
+    <section id="s2"><h2>3. 진화·종분화·진화사상가</h2>
+<article class="topic" id="s2-microevolution">
+  <h3>유전적 부동 vs 유전자 흐름, 병목현상과 근친교배</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">집단유전학 · p4</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead"><strong>유전적 부동</strong>은 작은 집단에서 우연히 뽑히다 보니 색깔이 하나씩 빠져 <strong>집단 안의 다양성(변이성)이 줄어드는 현상</strong>이고, <strong>유전자 흐름</strong>은 이웃 집단과 꽃가루·개체가 오가며 섞여서 <strong>두 집단 사이의 차이가 줄어드는 현상</strong>이에요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>요인</th><th>작용 조건</th><th>집단에 나타나는 결과</th></tr></thead>
+      <tbody>
+        <tr><th>유전적 부동</th><td>개체군 크기가 <strong>작을수록</strong> 강하게 작용</td><td>우연한 표본 추출로 대립유전자 소실·고정 → 개체군 <strong>내</strong> 유전적 변이성 <strong>감소</strong></td></tr>
+        <tr><th>병목현상</th><td>재해 등으로 소수만 <strong>무작위 생존</strong></td><td>적응 형질의 선택이 아니라 우연한 생존 → 유전적 부동의 대표 사례</td></tr>
+        <tr><th>유전자 흐름</th><td>인접 집단 간 개체·배우자(꽃가루 등) 이동</td><td>유전자 풀이 섞여 두 개체군 <strong>사이의</strong> 유전적 차이 <strong>감소</strong></td></tr>
+        <tr><th>근친교배 (단독)</th><td>자연선택·돌연변이 없이 근친끼리 교배</td><td>동형접합자 비율 등 <strong>유전자형 비율만 변화</strong>, 대립유전자 빈도($p, q$) 자체는 변하지 않음</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>원래 시험 p4에서 "작은 개체군 → 우연한 표본 추출 → 변이성 <strong>증가</strong>"([A])를 골랐어요. 우연한 표본 추출(유전적 부동)은 변이성을 늘리는 게 아니라 <strong>줄인다</strong>는 방향, 그리고 근친교배 단독으로는 $p, q$가 바뀌지 않는다는 점을 반드시 확인하세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">유전적 부동은 작은 개체군에서 집단 내 변이성을 줄이고, 유전자 흐름은 집단 간 유전적 차이를 줄여요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>유전적 부동</dt><dd>작은 개체군에서 우연한 표본 추출로 대립유전자 빈도가 변동해 유전적 변이성이 감소하는 현상이에요.</dd>
+      <dt>유전자 흐름</dt><dd>개체나 배우자의 이동으로 대립유전자가 교환되어 집단 간 유전적 차이가 줄어드는 과정이에요.</dd>
+      <dt>병목현상</dt><dd>급격한 개체 수 감소로 소수가 무작위 생존하면서 일어나는 유전적 부동이에요.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="topic" id="s2-postzygotic">
+  <h3>접합후 생식적 격리 3종: 잡종 생존불능 · 잡종불임 · 잡종붕괴</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">종분화 · p58</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">수정란이 만들어진 뒤(접합후) 어디서 막히는지만 보면 3가지가 한눈에 갈라져요: <strong>F₁ 생존에 문제 → 잡종 생존불능 / F₁이 바로 번식 불가 → 잡종불임 / F₁은 한 번 번식하지만 F₂에서 무너짐 → 잡종붕괴</strong>예요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>접합후 격리 기구</th><th>문제가 드러나는 세대</th><th>핵심 특징</th></tr></thead>
+      <tbody>
+        <tr><th>잡종 생존불능</th><td><strong>잡종 1대(F₁)</strong></td><td>F₁ 배아 발달 장애·허약·성체 전 조기 사망 (F₁ 자체의 생명 지장)</td></tr>
+        <tr><th>잡종불임</th><td><strong>잡종 1대(F₁)</strong></td><td>F₁은 건강하게 생존하지만 생식 능력이 없어 자손을 남기지 못함</td></tr>
+        <tr><th>잡종붕괴</th><td><strong>잡종 2대(F₂)</strong></td><td>F₁은 정상 생존·번식하지만, 다음 세대(F₂)에서 염색체 이상 등으로 생존력·생식력 저하</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>원래 시험 p58에서는 F₂ 저하 사례에 <code>잡종불임</code>을 적었고, 1차 대화에서는 <code>잡종붕괴</code>를 "생명에 지장"으로만 묶어 <code>잡종 생존불능</code>과 경계가 겹쳤어요. 항상 <strong>"F₁인가 F₂인가"</strong> 세대부터 먼저 동그라미 치고 답을 고르세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">접합후 격리는 F₁ 조기 사망(잡종 생존불능), F₁ 생식 불가(잡종불임), F₁ 정상·F₂ 저하(잡종붕괴)로 나뉘어요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>잡종 생존불능</dt><dd>잡종 1대(F₁) 자체가 발달 이상이나 허약으로 조기 사망하는 접합후 격리예요.</dd>
+      <dt>잡종불임</dt><dd>잡종 1대(F₁)는 생존하지만 생식 능력이 없는 접합후 격리예요.</dd>
+      <dt>잡종붕괴</dt><dd>잡종 1대(F₁)는 정상 생존·번식하나 잡종 2대(F₂)에서 생존력·생식력이 떨어지는 접합후 격리예요.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="topic" id="s2-evolutionists">
+  <h3>진화사상가 5인 핵심 주장 정리</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">진화사상 · p2</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">지질 변화가 천천히 쌓인다는 <strong>허튼(점진론)</strong>과 큰 재해로 한꺼번에 멸종했다는 <strong>퀴비에(격변설)</strong>가 정반대 짝이고, <strong>뷔퐁</strong>은 안 쓰는 흔적기관, <strong>라마르크</strong>는 용불용설·획득형질 유전, <strong>월리스</strong>는 자연선택 독자 발견이에요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>학자</th><th>핵심 키워드</th><th>구분 포인트</th></tr></thead>
+      <tbody>
+        <tr><th>허튼</th><td><strong>점진론</strong></td><td>지질학적 과정이 오랜 시간에 걸쳐 천천히 누적됨</td></tr>
+        <tr><th>퀴비에</th><td><strong>격변설</strong></td><td>화석은 홍수·지진 같은 대사건으로 죽은 생물의 잔유물</td></tr>
+        <tr><th>뷔퐁</th><td><strong>흔적기관</strong></td><td>현재 사용하지 않는 흔적기관이 과거에는 기능을 했을 것이라 언급</td></tr>
+        <tr><th>라마르크</th><td><strong>용불용설 · 획득형질 유전</strong></td><td>살아 있는 동안 얻은 형질이 다음 세대로 유전된다고 주장</td></tr>
+        <tr><th>러셀 월리스</th><td><strong>자연선택 독자 발견</strong></td><td>다윈과 독립적으로 자연선택 메커니즘을 발견</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>퀴비에(격변설)와 라마르크(용불용설)는 익숙하지만 <strong>허튼(점진론)</strong>과 <strong>뷔퐁(흔적기관)</strong>이 낯설어 오답 선지를 거르기 어려웠어요. 특히 시험에서는 <strong>허튼 ↔ 퀴비에</strong>를 서로 바꿔 놓는 함정이 자주 나와요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">허튼은 점진론, 퀴비에는 격변설, 뷔퐁은 흔적기관, 라마르크는 획득형질 유전, 월리스는 자연선택 독자 발견이에요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>허튼</dt><dd>지질학적 변화가 오랜 시간에 걸쳐 점진적으로 일어난다는 점진론을 주장한 학자예요.</dd>
+      <dt>퀴비에</dt><dd>대사건에 의한 급격한 멸종과 변화를 설명하는 격변설을 주장한 학자예요.</dd>
+      <dt>뷔퐁</dt><dd>현재 쓰지 않는 흔적기관이 과거에는 기능을 했을 것이라고 언급한 학자예요.</dd>
+    </dl>
+  </div>
+</article>
+    </section>
+    <section id="s3"><h2>4. 생태계 순환과 포식 방어</h2>
+<article class="topic" id="s3-biogeochemical">
+  <h3>상위 용어 vs 하위 예시: 생지화학적 순환</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">생태계 · p75</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">생태계에서 에너지는 한 방향으로 흐르다 열로 빠져나가지만, 탄소·질소·물 같은 원소는 <strong>생물학적·지질학적·화학적</strong> 경로를 거쳐 계속 되돌아다녀요. 이 원소 순환 전체를 묶어 부르는 이름이 <strong>생지화학적 순환</strong>이에요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <ul>
+      <li><strong>상위 통칭 용어:</strong> <strong>생지화학적 순환</strong> (biogeochemical cycle) — 생물학적(bio) + 지질학적(geo) + 화학적(chemical) 과정을 거쳐 비생물 환경과 생물 사이를 원소가 되풀이 이동하는 과정 전반이에요.</li>
+      <li><strong>하위 예시:</strong> <strong>탄소 순환</strong>, 질소 순환, 물 순환, 인 순환 등 특정 원소 하나의 순환이에요.</li>
+    </ul>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>원래 시험 p75에서 문제 본문에 "탄소·질소·물 같은 원소"가 나열되었는데 맨 앞 단어에 끌려 <code>탄소 순환</code>으로 적었어요. 단답형에서 여러 예시를 묶어 <strong>"이러한 원소 순환 과정"</strong>을 물으면 반드시 상위 용어인 <strong>생지화학적 순환</strong>을 적으세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">탄소·질소·물 등 원소가 생물학적·지질학적·화학적 과정을 거쳐 순환하는 전체 과정은 생지화학적 순환이에요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>생지화학적 순환</dt><dd>원소가 생물학적·지질학적·화학적 과정을 통해 비생물 환경과 생물 사이를 되풀이 이동하는 과정이에요.</dd>
+      <dt>탄소 순환</dt><dd>생지화학적 순환에 속하는 여러 원소 순환 중 하나의 하위 예시예요.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="topic" id="s3-batesian">
+  <h3>포식 방어 의태: 베이츠 의태 (철자 확정)</h3>
+  <div class="tags"><span class="tag date">교정 완료 · 철자 주의</span><span class="tag slide">군집생태 · p73</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">독도 침도 없는 <strong>무해한 종</strong>이 포식자를 속이기 위해 독이 있는 <strong>유독한 종의 경고색이나 겉모습을 흉내 내는 전략</strong>이 <strong>베이츠 의태</strong>예요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>방어 전략</th><th>방어 능력 유무</th><th>핵심 특징</th></tr></thead>
+      <tbody>
+        <tr><th>베이츠 의태 (Batesian)</th><td>무해한 종 → 유독한 종 모방</td><td>실제 독·침이 없는 종이 유독종의 경고색·외형을 흉내 냄</td></tr>
+        <tr><th>뮐러 의태 (Müllerian)</th><td>유독한 종 ↔ 유독한 종</td><td>실제로 독이나 방어 수단이 있는 여러 종이 비슷한 경고색을 공유함</td></tr>
+        <tr><th>경고색 / 은폐색</th><td>단독 색채 전략</td><td>경고색은 독성을 드러냄, 은폐색은 배경에 숨어 위장함</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>지연 재확인에서 개념은 보기 없이 바로 떠올렸지만 <code>베이즈 의태</code>로 1글자가 어긋났어요. 통계의 베이즈(Bayes)가 아니라 생물학자 <strong>베이츠(Bates)</strong>에서 온 이름이므로 <strong>베이츠 의태</strong>로 철자를 꼭 확인하세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">무해한 종이 유독한 종의 경고색이나 외형을 흉내 내어 포식을 피하는 전략은 베이츠 의태예요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>베이츠 의태</dt><dd>방어 수단이 없는 무해한 종이 유독한 종의 외형·경고색을 모방해 포식자를 피하는 전략이에요.</dd>
+      <dt>뮐러 의태</dt><dd>서로 유독하거나 방어 수단이 있는 종들이 비슷한 경고색을 공유하는 전략이에요.</dd>
+    </dl>
+  </div>
+</article>
+    </section>
+    <section id="s4"><h2>5. 순환계와 적응면역</h2>
+<article class="topic" id="s4-pulmonary">
+  <h3>폐순환 혈관: 심장 출입 기준의 폐동맥 vs 폐정맥</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">순환계 · p67</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">혈관 이름에 붙는 <strong>동맥·정맥</strong>은 산소가 많은지 적은지가 아니라, 오직 <strong>심장에서 나가면 동맥, 심장으로 들어오면 정맥</strong>이라는 방향 규칙으로만 결정돼요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <ol class="chain">
+      <li>우심실</li>
+      <li><strong>폐동맥</strong> (정맥혈 · 심장에서 나감)</li>
+      <li>폐포 모세혈관 (가스 교환)</li>
+      <li><strong>폐정맥</strong> (동맥혈 · 심장으로 들어옴)</li>
+      <li>좌심방</li>
+    </ol>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>"산소가 풍부한 동맥혈을 운반한다"는 문구만 보고 <code>폐동맥</code>으로 착각하기 쉬워요. 항상 <strong>"심장에서 나가는가(동맥) / 심장으로 들어오는가(정맥)"</strong>를 먼저 판정한 뒤 답을 쓰세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">폐순환에서 우심실→폐는 폐동맥(정맥혈), 폐→좌심방은 폐정맥(동맥혈)이에요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>폐동맥</dt><dd>우심실에서 산소가 적은 혈액을 폐로 내보내는 혈관이에요.</dd>
+      <dt>폐정맥</dt><dd>폐포 모세혈관에서 산소가 풍부해진 혈액을 심장의 좌심방으로 들여보내는 혈관이에요.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="topic" id="s4-bcr-tcr">
+  <h3>적응면역 림프구 수용체: BCR과 TCR은 서로 다른 유전자</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">면역계 · p37</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">B세포와 T세포는 둘 다 적응면역 림프구이고 표면에 항원 수용체(BCR, TCR)를 달고 있지만, <strong>두 수용체를 만드는 설계도(유전자)는 서로 완전히 달라요</strong>.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <ul>
+      <li><strong>유전자 차이:</strong> <strong>BCR</strong>은 면역글로불린 유전자, <strong>TCR</strong>은 T세포 수용체 유전자로 <strong>서로 다른 유전자</strong>에 의해 암호화돼요.</li>
+      <li><strong>공통 특성:</strong> 두 림프구 모두 항원을 만나기 전부터 세포막에 특정 항원의 <strong>에피톱</strong>과 결합하는 수용체를 발현하며, 림프조직 등에서 항원을 만나면 활성화되어 세포분열(클론 증식)을 해요.</li>
+    </ul>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>"B세포와 T세포는 모두 적응면역 림프구이므로 BCR과 TCR을 암호화하는 유전자가 같다"는 단골 오답 선지예요. <strong>BCR 유전자 ≠ TCR 유전자</strong>를 바로 체크하세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">BCR과 TCR은 모두 특정 항원의 에피톱을 인식하지만 서로 다른 유전자에 의해 암호화돼요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>BCR</dt><dd>B세포 세포막의 항원 수용체로 면역글로불린 유전자에 의해 암호화돼요.</dd>
+      <dt>TCR</dt><dd>T세포 세포막의 항원 수용체로 BCR과는 다른 T세포 수용체 유전자에 의해 암호화돼요.</dd>
+      <dt>에피톱</dt><dd>항원 분자에서 BCR이나 TCR, 항체가 실제로 결합해 인식하는 특정 부위예요.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="topic" id="s4-perforin">
+  <h3>세포독성 T세포의 분비 단백질: 퍼포린과 그랜자임</h3>
+  <div class="tags"><span class="tag date">교정 완료</span><span class="tag slide">면역계 · p69</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">바이러스에 감염된 숙주세포를 처리할 때, 세포독성 T세포는 먼저 <strong>퍼포린</strong>으로 세포막에 구멍을 뚫고(영어 <em>perforate</em> = 구멍 뚫다), 그 구멍으로 <strong>그랜자임</strong>을 넣어 세포자살을 일으켜요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>분비 단백질</th><th>작용 위치</th><th>핵심 역할</th></tr></thead>
+      <tbody>
+        <tr><th>퍼포린 (perforin)</th><td>표적 세포의 원형질막</td><td>막에 <strong>구멍(통로)</strong>을 형성함</td></tr>
+        <tr><th>그랜자임 (granzyme)</th><td>표적 세포 내부</td><td>퍼포린이 만든 통로로 들어가 <strong>세포자살(apoptosis)</strong> 유도</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>기전은 알지만 단백질 이름이 순간 막히기 쉬운 단답형이에요. <strong>"구멍(perforate) = 퍼포린 / 세포자살 효소 = 그랜자임"</strong> 쌍으로 기억하면 바로 인출돼요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">세포독성 T세포는 퍼포린으로 표적 세포막에 구멍을 뚫고 그랜자임으로 세포자살을 유도해요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>퍼포린</dt><dd>세포독성 T세포가 분비해 감염 숙주세포의 원형질막에 구멍(통로)을 뚫는 단백질이에요.</dd>
+      <dt>그랜자임</dt><dd>퍼포린이 만든 구멍을 통해 표적 세포 안으로 들어가 세포자살을 일으키는 효소예요.</dd>
+    </dl>
+  </div>
+</article>
+    </section>
+    <section id="s5"><h2>6. 최초 통과 압축 점검 &amp; 시험장 행동 규칙</h2>
+<article class="topic" id="s5-halflife-heart">
+  <h3>최초 통과 2개 압축 점검: 탄소-14 반감기 계산과 심장 자발박동</h3>
+  <div class="tags"><span class="tag date">최초 통과 · 압축</span><span class="tag slide">진화·순환 · p59, p28</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">두 개념 모두 복기 대화에서 원리를 한 번에 통과했어요. 다만 반감기 단답형에서는 <strong>어림값 대신 끝자리까지 곱해 적는 습관</strong>만 챙기면 돼요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <ul>
+      <li><strong>$^{14}\text{C}$ 반감기 계산 (p59):</strong> 잔존 비율이 $(1/2)^n$이면 반감기가 $n$회 경과한 것이며, 경과 시간은 $5{,}730 \times n$년이에요. (예: $1/4 \rightarrow 11{,}460$년, $1/8 \rightarrow 17{,}190$년, $1/16 \rightarrow 22{,}920$년)</li>
+      <li><strong>심장 자발박동과 심장주기 (p28):</strong> 우심방 벽의 <strong>굴심방결절(박동원)</strong>이 자발적으로 전기 신호를 만들고, <strong>방실결절</strong>에서 잠시 지연되어 심방 수축 후 심실이 수축해요. 자율신경·호르몬은 박동 속도만 조절할 뿐 매 박동을 일으키는 필수 조건이 아니에요.</li>
+    </ul>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>원래 시험 p59에서 $5{,}730 \times 3 = 17{,}190$을 어림잡아 <code>17000</code>으로 적어 감점되었어요. 계산 원리를 알더라도 단답형은 <strong>십의 자리·일의 자리까지 끝까지 곱해</strong> 적으세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">반감기 단답형은 5,730×n을 끝자리까지 정확히 계산하고, 심장은 굴심방결절의 자발 전기 신호와 방실결절 지연으로 박동해요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>반감기</dt><dd>방사성 동위원소 양이 절반으로 줄어드는 데 걸리는 시간으로, 탄소-14는 5,730년이에요.</dd>
+      <dt>굴심방결절</dt><dd>우심방 벽에서 자발적으로 전기 신호를 만들어 심장 박동을 시작하는 박동원이에요.</dd>
+      <dt>방실결절</dt><dd>전기 신호를 잠시 지연시켜 심방이 먼저 수축한 뒤 심실이 수축하도록 조절하는 구조예요.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="topic" id="s5-exam-rules">
+  <h3>시험장 행동 규칙 4줄 &amp; 내일 1분 셀프 테스트</h3>
+  <div class="tags"><span class="tag date">최종 체크리스트</span><span class="tag slide">시험장 규칙</span></div>
+
+  <div class="layer eli5">
+    <span class="layer-title">쉽게 말하면</span>
+    <p class="lead">이번 복기에서 반복된 4가지 함정 패턴을 시험장 행동 규칙으로 압축했어요. 시험 직전 1분 동안 아래 표와 셀프 테스트 3문항만 훑고 들어가세요.</p>
+  </div>
+
+  <div class="layer formal">
+    <span class="layer-title">정확한 기준</span>
+    <table class="compare">
+      <thead><tr><th>시험장 조건 (문제 유형)</th><th>바로 실행할 확인 행동</th></tr></thead>
+      <tbody>
+        <tr><th>조절 중추·수용체 문항</th><td><strong>말초 감지(목동맥·대동맥소체)</strong> / <strong>호흡·심박 중추(뇌줄기 연수)</strong> / <strong>체온 중추(간뇌 시상하부)</strong> 위치와 역할부터 가른다.</td></tr>
+        <tr><th>3영역·계통수 문항</th><td>"둘 다 원핵생물" 직관을 끊고 <strong>고세균–진핵생물이 가장 최근에 갈라졌다(= 최근 공통조상)</strong>를 먼저 적용한다.</td></tr>
+        <tr><th>접합후 격리·소진화 문항</th><td>격리는 <strong>F₁/F₂ 세대</strong>로, 소진화는 <strong>집단 내 변이성↓(부동)</strong> vs <strong>집단 간 차이↓(흐름)</strong> 방향부터 표시한다.</td></tr>
+        <tr><th>단답형 용어·계산 문항</th><td>상위 통칭 용어(<code>생지화학적 순환</code>)인지 확인하고, 철자(<code>교질입자</code>·<code>미셀</code>·<code>베이츠 의태</code>)와 숫자 끝자리를 어림하지 않고 정확히 적는다.</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>내일 1분 셀프 테스트 3문항</strong></p>
+    <ol class="steps">
+      <li>rRNA 3영역 계통수에서 <strong>고세균</strong>은 세균(진정세균)과 진핵생물 중 어느 쪽과 <strong>가장 최근에 갈라졌는가</strong>?</li>
+      <li>소장에서 담즙산이 지방 방울을 친수성 막으로 감싸 유화시킬 때 형성되는 미세 입자의 <strong>한글 4글자 용어</strong>와 <strong>외래어 용어</strong>를 각각 쓰시오.</li>
+      <li>(a) 체온 항상성을 통합하는 <strong>간뇌</strong> 부위, (b) 동맥혈 $\text{O}_2$ 저하를 직접 감지하는 <strong>말초 화학수용체</strong> 2곳, (c) 무해한 종이 유독한 종을 흉내 내는 전략의 정확한 한글 명칭을 쓰시오.</li>
+    </ol>
+    <details>
+      <summary>정답 보기 (풀고 나서 펼쳐 확인)</summary>
+      <p><strong>1.</strong> 진핵생물 / <strong>2.</strong> 교질입자, 미셀(micelle) / <strong>3.</strong> (a) 시상하부, (b) 목동맥소체·대동맥소체, (c) 베이츠 의태</p>
+    </details>
+  </div>
+
+  <div class="layer warn">
+    <span class="layer-title">시험장 함정</span>
+    <p>이번 복기에서 최종까지 불안정했던 2개(<strong>고세균–진핵생물 최근 분기 표현</strong>, <strong>교질입자/미셀</strong>)와 철자 1개(<strong>베이츠 의태</strong>)는 아래 <a href="복습문제_1215_Weakness_Exam7_18_v2.html">맞춤 확인문제 20선</a>의 Part A·B 초반에 집중 배치했으니 바로 풀어 보세요.</p>
+  </div>
+
+  <div class="sum" hidden>
+    <p class="sum-lead">조절 중추·수용체 분리, 고세균–진핵생물 최근 분기, F₁/F₂ 세대 판정, 단답형 철자·끝자리 정확도 4가지를 시험장 행동 규칙으로 고정해요.</p>
+    <p class="panel-label">용어</p>
+    <dl class="terms">
+      <dt>교질입자 · 미셀</dt><dd>담즙산이 지질을 유화시켜 만든 미세 운반 입자의 정확한 한글·외래어 용어예요.</dd>
+      <dt>시상하부</dt><dd>체온 항상성 지정 온도를 감지·통합하는 간뇌 조절 중추예요.</dd>
+      <dt>베이츠 의태</dt><dd>무해한 종이 유독한 종의 경고색·외형을 모방하는 방어 전략이에요.</dd>
+    </dl>
+  </div>
+</article>
+    </section>
+  </main>
+  <footer>출처: 시험예상문제_7장-18장_v2.html 풀이 기록 및 1215 복기 대화 진단. 불안정 2개(3영역 계통수 분기 표현·교질입자/미셀), 지연 재확인 교정 12개, 최초 이해 확인 2개를 3단 비중으로 정리했어요.</footer>
+    </div>
+    <aside class="panel panel-right" id="panel-right" aria-labelledby="panel-right-title">
+      <div class="panel-resize" data-side="right" role="separator" aria-orientation="vertical" aria-controls="panel-right" aria-label="오른쪽 패널 너비 조절. 좌우 화살표로 조절, Home으로 자동 너비" tabindex="0"></div>
+      <div class="panel-inner">
+        <div class="panel-head">
+          <h2 id="panel-right-title">페이지 요약</h2>
+          <button class="text-btn panel-close" type="button" data-panel-close>닫기</button>
+        </div>
+        <p class="panel-empty" id="sum-empty">페이지를 넘기면 그 페이지의 핵심 식과 용어가 여기에 나옵니다.</p>
+        <div class="sums" id="sum-for"></div>
+      </div>
+    </aside>
+  </div>
+  <div class="scrim" id="panel-scrim" aria-hidden="true"></div>
+  <nav class="pager" aria-label="화면 이동">
+    <div class="pager-inner">
+      <button class="btn btn-ghost" id="pager-prev" type="button">이전</button>
+      <span class="pager-count" id="pager-count"></span>
+      <button class="btn btn-primary" id="pager-next" type="button">시작하기</button>
+    </div>
+  </nav>
+  <p class="sr-only" id="pager-status" aria-live="polite"></p>
+  <script id="more-ui">
+document.querySelectorAll('.more-toggle').forEach((button) => {
+  const panel = document.getElementById(button.getAttribute('aria-controls'));
+  if (!panel) return;
+
+  panel.hidden = true;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const expanded = panel.hidden;
+    panel.hidden = !expanded;
+    button.setAttribute('aria-expanded', String(expanded));
+    button.textContent = expanded ? '− 보충' : '+ 보충';
+  });
+});
+</script>
+  <script id="theme-ui">
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const sysDark = matchMedia('(prefers-color-scheme: dark)');
+      const KEY = 'od-theme';
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
+      function label() {
+        const next = isDark() ? '라이트 모드로 전환' : '다크 모드로 전환';
+        btn.setAttribute('aria-label', next);
+        btn.title = next;
+      }
+      btn.addEventListener('click', () => {
+        const t = isDark() ? 'light' : 'dark';
+        // 시스템 설정과 같아지면 저장을 지워 다시 시스템을 따른다
+        if ((t === 'dark') === sysDark.matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY); } catch (e) {} }
+        else { root.dataset.theme = t; try { localStorage.setItem(KEY, t); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+        label();
+      });
+      sysDark.addEventListener('change', label);
+      window.addEventListener('storage', (e) => {
+        if (e.key !== KEY) return;
+        if (e.newValue === 'light' || e.newValue === 'dark') root.dataset.theme = e.newValue; else delete root.dataset.theme;
+        label();
+      });
+      label();
+    })();
+  </script>
+  <script id="panels-ui">
+    (function () {
+      const body = document.body;
+      const layout = document.querySelector('.layout');
+      const kind = body.dataset.panels;
+      const panels = { left: document.getElementById('panel-left'), right: document.getElementById('panel-right') };
+      const toggles = { left: document.getElementById('toggle-left'), right: document.getElementById('toggle-right') };
+      const scrim = document.getElementById('panel-scrim');
+      const blockers = [document.querySelector('.topbar'), document.querySelector('.content'), document.querySelector('.pager')];
+      const wideMq = matchMedia('(min-width: 1024px)');
+      const roomyMq = matchMedia('(min-width: 1280px)');
+      const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      // 푼 기록은 탭(세션) 단위로만 유지: 뒤로가기·새로고침엔 남고, 창을 닫고 다시 열면 초기화
+      const tabStore = {
+        get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가: 이번 방문에만 유지 */ } }
+      };
+      const PREF = 'od-panels:' + kind;
+      // 팩마다 문제·토픽 id가 p1, s1-…로 겹치므로 진행 기록은 기간별로 나눈다
+      const RANGE = body.dataset.range || '';
+      const ICON_TODO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>';
+      const ICON_DONE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 10"/></svg>';
+      let overlay = null;
+
+      // ---------- 열고 닫기 ----------
+      function docked() {
+        const pref = store.get(PREF, {});
+        return { left: pref.left ?? true, right: pref.right ?? roomyMq.matches };
+      }
+      function sync() {
+        const wide = wideMq.matches;
+        const d = docked();
+        ['left', 'right'].forEach((side) => {
+          const open = wide ? d[side] : overlay === side;
+          const p = panels[side];
+          layout.dataset[side] = open ? 'open' : 'closed';
+          p.classList.toggle('is-open', !wide && open);
+          p.inert = !open;
+          if (!wide && open) { p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); }
+          else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); }
+          toggles[side].setAttribute('aria-expanded', String(open));
+        });
+        const drawer = !wide && overlay !== null;
+        scrim.classList.toggle('is-on', drawer);
+        body.classList.toggle('drawer-open', drawer);
+        blockers.forEach((el) => { el.inert = drawer; });
+      }
+      function openDrawer(side) {
+        overlay = side;
+        sync();
+        requestAnimationFrame(() => panels[side].querySelector('[data-panel-close]').focus());
+      }
+      function closeDrawer(refocus) {
+        if (overlay === null) return;
+        const side = overlay;
+        overlay = null;
+        sync();
+        if (refocus) toggles[side].focus();
+      }
+      function toggle(side) {
+        if (wideMq.matches) {
+          const d = docked();
+          d[side] = !d[side];
+          store.set(PREF, d);
+          sync();
+          if (d[side]) { const p = panels[side]; p.classList.remove('is-shown'); void p.offsetWidth; p.classList.add('is-shown'); }
+        } else if (overlay === side) closeDrawer(true);
+        else openDrawer(side);
+      }
+
+      toggles.left.addEventListener('click', () => toggle('left'));
+      toggles.right.addEventListener('click', () => toggle('right'));
+      scrim.addEventListener('click', () => closeDrawer(true));
+      document.querySelectorAll('[data-panel-close]').forEach((b) => b.addEventListener('click', () => closeDrawer(true)));
+      panels.left.addEventListener('click', (e) => { if (e.target.closest('.toc a')) closeDrawer(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay !== null) { e.preventDefault(); closeDrawer(true); } });
+
+      // ---------- 패널 너비: 기본은 화면 폭에 맞춰 자동, 경계를 끌면 직접 조절 ----------
+      const WIDTH = { left: { min: 220, max: 480, prop: '--panel-l-user' }, right: { min: 280, max: 720, prop: '--panel-r-user' } };
+      function applyWidths() {
+        const w = store.get(PREF + ':w', {});
+        ['left', 'right'].forEach((side) => {
+          if (w[side]) layout.style.setProperty(WIDTH[side].prop, w[side] + 'px');
+          else layout.style.removeProperty(WIDTH[side].prop);
+        });
+      }
+      function maxFor(side) {
+        const other = side === 'left' ? panels.right : panels.left;
+        const otherW = layout.dataset[side === 'left' ? 'right' : 'left'] === 'open' ? other.getBoundingClientRect().width : 0;
+        return Math.max(WIDTH[side].min, Math.min(WIDTH[side].max, window.innerWidth - otherW - 400));
+      }
+      function setWidth(side, px, save) {
+        const v = Math.round(Math.min(Math.max(px, WIDTH[side].min), maxFor(side)));
+        layout.style.setProperty(WIDTH[side].prop, v + 'px');
+        panels[side].querySelector('.panel-resize').setAttribute('aria-valuenow', String(v));
+        if (save) { const w = store.get(PREF + ':w', {}); w[side] = v; store.set(PREF + ':w', w); }
+      }
+      function resetWidth(side) {
+        const w = store.get(PREF + ':w', {});
+        delete w[side];
+        store.set(PREF + ':w', w);
+        layout.style.removeProperty(WIDTH[side].prop);
+      }
+      document.querySelectorAll('.panel-resize').forEach((handle) => {
+        const side = handle.dataset.side;
+        const dir = side === 'left' ? 1 : -1;
+        handle.setAttribute('aria-valuemin', String(WIDTH[side].min));
+        handle.setAttribute('aria-valuemax', String(WIDTH[side].max));
+        handle.addEventListener('pointerdown', (e) => {
+          if (!wideMq.matches || e.button !== 0) return;
+          e.preventDefault();
+          const startX = e.clientX;
+          const startW = panels[side].getBoundingClientRect().width;
+          handle.setPointerCapture(e.pointerId);
+          body.classList.add('is-resizing');
+          const move = (ev) => setWidth(side, startW + dir * (ev.clientX - startX), false);
+          const up = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('pointerup', up);
+            handle.removeEventListener('pointercancel', up);
+            body.classList.remove('is-resizing');
+            setWidth(side, panels[side].getBoundingClientRect().width, true);
+          };
+          handle.addEventListener('pointermove', move);
+          handle.addEventListener('pointerup', up);
+          handle.addEventListener('pointercancel', up);
+        });
+        handle.addEventListener('dblclick', () => resetWidth(side));
+        handle.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 64 : 16;
+          const cur = panels[side].getBoundingClientRect().width;
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            setWidth(side, cur + (e.key === 'ArrowRight' ? step : -step) * dir, true);
+          } else if (e.key === 'Home') { e.preventDefault(); resetWidth(side); }
+        });
+      });
+      applyWidths();
+      const onMq = () => { overlay = null; sync(); };
+      wideMq.addEventListener('change', onMq);
+      roomyMq.addEventListener('change', onMq);
+
+      // ---------- 목차의 진행 표시 ----------
+      const progressN = document.getElementById('progress-n');
+      const progressBar = document.getElementById('progress-bar');
+      const progressTotal = document.getElementById('progress-total');
+      function markToc(done, total, doneLabel) {
+        panels.left.querySelectorAll('.toc-list a').forEach((a) => {
+          const id = decodeURIComponent(a.getAttribute('href').slice(1));
+          let mark = a.querySelector('.toc-mark');
+          if (!mark) {
+            mark = document.createElement('span');
+            mark.className = 'toc-mark';
+            mark.setAttribute('aria-hidden', 'true');
+            const state = document.createElement('span');
+            state.className = 'sr-only toc-state';
+            a.append(mark, state);
+          }
+          const isDone = done.has(id);
+          mark.classList.toggle('is-done', isDone);
+          mark.innerHTML = isDone ? ICON_DONE : ICON_TODO;
+          a.querySelector('.toc-state').textContent = isDone ? ' (' + doneLabel + ')' : '';
+        });
+        progressN.textContent = String(done.size);
+        progressTotal.textContent = String(total);
+        progressBar.style.transform = 'scaleX(' + (total ? done.size / total : 0) + ')';
+      }
+      function revealCurrent() {
+        const link = panels.left.querySelector('.toc-list a[aria-current="true"]');
+        if (link && layout.dataset.left === 'open') link.scrollIntoView({ block: 'nearest' });
+      }
+
+      // ---------- 복습문제: 오른쪽 = 원문 · 힌트 · 풀이 ----------
+      function setupReview() {
+        const KEY = 'od-review-solved:' + RANGE;
+        const cards = Array.from(document.querySelectorAll('main article.card'));
+        const aids = panels.right.querySelector('.aids');
+        const empty = panels.right.querySelector('.panel-empty');
+        const btn = document.getElementById('solved-btn');
+        const groups = {};
+        const solved = new Set(tabStore.get(KEY, []).filter((id) => cards.some((c) => c.id === id)));
+        cards.forEach((card) => {
+          const g = document.createElement('div');
+          g.className = 'aid';
+          g.hidden = true;
+          card.querySelectorAll(':scope > details').forEach((d) => g.appendChild(d));
+          aids.appendChild(g);
+          groups[card.id] = g;
+        });
+        let curId = null;
+        function paintBtn() {
+          const on = solved.has(curId);
+          btn.setAttribute('aria-pressed', String(on));
+          btn.innerHTML = (on ? ICON_DONE : ICON_TODO) + '<span>' + (on ? '푼 문제 · 표시 해제' : '푼 문제로 표시') + '</span>';
+        }
+        btn.addEventListener('click', () => {
+          if (!curId) return;
+          if (solved.has(curId)) solved.delete(curId); else solved.add(curId);
+          tabStore.set(KEY, Array.from(solved));
+          paintBtn();
+          markToc(solved, cards.length, '푼 문제');
+        });
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          curId = s.matches('article.card') ? s.id : null;
+          Object.keys(groups).forEach((id) => { groups[id].hidden = id !== curId; });
+          empty.hidden = Boolean(curId);
+          btn.hidden = !curId;
+          if (curId) paintBtn();
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(solved, cards.length, '푼 문제');
+          revealCurrent();
+        });
+      }
+
+      // ---------- 정리노트: 오른쪽 = 페이지(토픽)별 요약 ----------
+      function setupNote() {
+        const KEY = 'od-note-read:' + RANGE;
+        const topics = Array.from(document.querySelectorAll('main article.topic'));
+        const read = new Set(store.get(KEY, []).filter((id) => topics.some((t) => t.id === id)));
+        // 조각의 <div class="sum" hidden> 을 오른쪽 패널로 옮긴다. 없으면 안내 문구만 보인다.
+        const box = panels.right.querySelector('.sums');
+        const sums = {};
+        topics.forEach((t) => {
+          const el = t.querySelector(':scope > .sum');
+          if (!el) return;
+          el.hidden = true;
+          box.appendChild(el);
+          sums[t.id] = el;
+        });
+        const empty = document.getElementById('sum-empty');
+        document.addEventListener('od:screen', (e) => {
+          const s = e.detail.screen;
+          const key = s.matches('article.topic') ? s.id : 'intro';
+          Object.keys(sums).forEach((id) => { sums[id].hidden = id !== key; });
+          empty.hidden = Boolean(sums[key]);
+          if (s.matches('article.topic') && !read.has(s.id)) { read.add(s.id); store.set(KEY, Array.from(read)); }
+          panels.right.querySelector('.panel-inner').scrollTop = 0;
+          markToc(read, topics.length, '읽음');
+          revealCurrent();
+        });
+      }
+
+      if (kind === 'review') setupReview();
+      if (kind === 'note') setupNote();
+      sync();
+    })();
+  </script>
+  <script id="pager-ui">
+    (function () {
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const hero = main.querySelector('.hero');
+      const screens = [hero].concat(Array.from(main.querySelectorAll(document.body.dataset.screens)));
+      if (screens.length < 2) { root.classList.remove('js'); return; }
+      screens.forEach((s) => s.classList.add('screen'));
+
+      const last = screens.length - 1;
+      const prevBtn = document.getElementById('pager-prev');
+      const nextBtn = document.getElementById('pager-next');
+      const count = document.getElementById('pager-count');
+      const bar = document.getElementById('pager-bar');
+      const status = document.getElementById('pager-status');
+      const toc = document.querySelector('#panel-left .toc');
+      const scroller = document.querySelector('.content');
+      const titleOf = (s) => ((s.querySelector('h3') || s.querySelector('h1') || {}).textContent || '').trim();
+      let cur = -1;
+
+      // 목차: 섹션 링크 아래에 화면(토픽·카드) 목록을 붙인다
+      const tocLinks = [];
+      Array.from(toc.querySelectorAll(':scope > a')).forEach((a) => {
+        const sec = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+        const group = document.createElement('div');
+        group.className = 'toc-group';
+        a.replaceWith(group);
+        group.appendChild(a);
+        if (!sec) return;
+        const list = document.createElement('ol');
+        list.className = 'toc-list';
+        screens.forEach((s, i) => {
+          if (!sec.contains(s)) return;
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '#' + s.id;
+          link.innerHTML = '<span class="toc-title"></span>';
+          link.firstChild.textContent = titleOf(s);
+          li.appendChild(link);
+          list.appendChild(li);
+          tocLinks[i] = link;
+        });
+        group.appendChild(list);
+      });
+
+      function indexFor(hash) {
+        const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+        const el = id && document.getElementById(id);
+        if (!el || !main.contains(el)) return { i: 0 };
+        const i = screens.findIndex((s) => s.contains(el) || el.contains(s));
+        return { i: Math.max(i, 0), target: i >= 0 && screens[i].contains(el) && screens[i] !== el ? el : null };
+      }
+
+      function render(i, target) {
+        const dir = cur < 0 ? '' : i > cur ? 'enter-next' : 'enter-prev';
+        if (i !== cur) {
+          if (cur >= 0) screens[cur].classList.remove('is-current', 'enter-next', 'enter-prev');
+          main.querySelectorAll(':scope > section.is-on').forEach((sec) => sec.classList.remove('is-on'));
+          const s = screens[i];
+          const sec = s.closest('section');
+          if (sec) sec.classList.add('is-on');
+          s.classList.add('is-current');
+          if (dir) { s.classList.remove('enter-next', 'enter-prev'); void s.offsetWidth; s.classList.add(dir); }
+          cur = i;
+          document.body.classList.toggle('at-end', i === last);
+          prevBtn.disabled = i === 0;
+          nextBtn.textContent = i === 0 ? '시작하기' : i === last ? '처음으로' : '다음';
+          count.textContent = i === 0 ? '' : i + ' / ' + last;
+          bar.style.transform = 'scaleX(' + (i / last) + ')';
+          status.textContent = i === 0 ? titleOf(s) : i + ' / ' + last + ', ' + titleOf(s);
+          tocLinks.forEach((link, k) => link && link.setAttribute('aria-current', String(k === i)));
+          document.dispatchEvent(new CustomEvent('od:screen', { detail: { index: i, screen: s } }));
+        }
+        if (target) target.scrollIntoView({ block: 'start' });
+        else scroller.scrollTo(0, 0);
+      }
+
+      function go(i) {
+        i = Math.min(Math.max(i, 0), last);
+        if (i === cur) return;
+        const url = i === 0 ? location.pathname + location.search : '#' + screens[i].id;
+        history.pushState(null, '', url);
+        render(i);
+      }
+
+      prevBtn.addEventListener('click', () => go(cur - 1));
+      nextBtn.addEventListener('click', () => go(cur === last ? 0 : cur + 1));
+      const fromUrl = () => { const r = indexFor(location.hash); render(r.i, r.target); };
+      window.addEventListener('hashchange', fromUrl);
+      window.addEventListener('popstate', fromUrl);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || document.body.classList.contains('drawer-open')) return;
+        if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      });
+
+      // 좌우로 밀어서 넘기기 (가로로 스크롤되는 영역은 제외)
+      let sx = 0, sy = 0, skip = true;
+      main.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY;
+        skip = e.touches.length > 1 || Boolean(e.target.closest('.widget, .katex-display, .table-wrap, svg, input, details, .more-toggle, .more-panel'));
+      }, { passive: true });
+      main.addEventListener('touchend', (e) => {
+        if (skip) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) go(cur + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      fromUrl();
+    })();
+  </script>
+</body>
+</html>
