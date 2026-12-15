@@ -637,7 +637,7 @@ class Component extends DCLogic {
         }, 12, 0.07, pal.lensShine, 0.85 * c);
       }
       trace((t) => { const a = t * 2 * Math.PI; return pt(lensR * Math.cos(a), cy + lensR * Math.sin(a)); }, 60, 0.11 + 0.05 * c, pal.lens);
-      I.push({ k: 3, p: pt(0, cy), text: contracted ? '두꺼움 (구형)' : '얇음 (납작)', size: 0.44, c: pal.lens });
+      I.push({ k: 3, p: pt(0, cy), text: contracted ? '두꺼움 (구형)' : '얇음 (납작)', size: 14, c: pal.lens });
 
       // 힘·움직임 방향 화살표 (대각 4방향: 수축 시 고리 바깥쪽에서 안쪽으로, 이완 시 인대 방향 바깥쪽으로)
       if (st.arrows) {
@@ -658,13 +658,15 @@ class Component extends DCLogic {
         }
       }
 
-      // 상단 상태 요약 텍스트
-      I.push({
-        k: 3, p: pt(0, 5.42),
+      // 상단 상태 요약 배지 (O 오버레이로 16px / 모바일 13px 또렷하게 표시)
+      O.push({
+        p: pt(0, 5.48),
         text: contracted
-          ? '섬모체근 고리 수축(안지름 ↓)  →  인대 느슨(보충)  →  수정체 두꺼움'
-          : '섬모체근 고리 이완(안지름 ↑)  →  인대 팽팽(보충)  →  수정체 얇음',
-        size: 0.46, c: contracted ? pal.muscleContract : pal.ligamentTaut
+          ? '고리 수축(안지름 ↓) → 인대 느슨(보충) → 수정체 두꺼움'
+          : '고리 이완(안지름 ↑) → 인대 팽팽(보충) → 수정체 얇음',
+        size: st.narrow ? 12.5 : 16,
+        c: contracted ? pal.muscleContract : pal.ligamentTaut,
+        lead: false
       });
 
       if (st.labels) {
@@ -894,14 +896,16 @@ class Component extends DCLogic {
         focusX > retinaMid + 0.06 ? pal.projection : pal.ray, focusX > retinaMid + 0.06 ? -15 : 0, 37);
     }
 
-    // compare 모드 상단 상태 배너
+    // compare 모드 상단 상태 배지 (O 오버레이로 16px / 모바일 13px 또렷하게 표시)
     if (!path) {
-      I.push({
-        k: 3, p: pt(0.2, 5.55),
+      O.push({
+        p: pt(0.2, 5.65),
         text: contracted
-          ? '섬모체근 수축  →  인대 느슨(보충)  →  수정체 두꺼움'
-          : '섬모체근 이완  →  인대 팽팽(보충)  →  수정체 얇음',
-        size: 0.46, c: contracted ? pal.muscleContract : pal.ligamentTaut
+          ? '섬모체근 수축 → 인대 느슨(보충) → 수정체 두꺼움'
+          : '섬모체근 이완 → 인대 팽팽(보충) → 수정체 얇음',
+        size: st.narrow ? 12.5 : 16,
+        c: contracted ? pal.muscleContract : pal.ligamentTaut,
+        lead: false
       });
     }
 
