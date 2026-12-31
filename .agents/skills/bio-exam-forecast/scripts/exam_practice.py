@@ -64,7 +64,11 @@ def render_practice(exam, pack):
     template = re.sub(r'\s*<a class="top-link"[^\n]+', '', template)
     css = '<style>.short-input{display:grid;gap:12px;margin:24px 0}.short-input input{width:100%;min-width:0;padding:12px 16px;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px}.short-input button{justify-self:start;min-height:44px}.short-input [hidden]{display:none!important}</style>'
     template = template.replace('</head>', css+'</head>')
-    scripts = '<script>window.ReviewShortCasefold=' + json.dumps(casefold_map(), ensure_ascii=True) + ';</script>'
+    # Mirror the exam's table rules; exams published before them rerender unchanged.
+    tables = re.search(r'<style id="exam-tables">.*?</style>', head, re.S)
+    if tables:
+        template = template.replace('</head>', tables[0]+'</head>')
+    scripts ='<script>window.ReviewShortCasefold=' + json.dumps(casefold_map(), ensure_ascii=True) + ';</script>'
     summary, toc, parts = exam_sections(pack, cards)
     values = dict(PAGE_TITLE='시험 예상문제 '+html.escape(pack['range']), DESCRIPTION='문항마다 답을 확인하고 보기별 이유를 비교해요.',
         RANGE='exam-practice-'+pack['range']+'-v'+str(pack['version']), TITLE='시험 예상문제 '+html.escape(pack['range']),
